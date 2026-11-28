@@ -1,5 +1,8 @@
 package dev.damda.global.error;
 
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
@@ -17,7 +20,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 @Slf4j
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    private final Tracer tracer;
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ProblemDetail> handleBusiness(BusinessException e) {
@@ -25,10 +31,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ResponseEntity<ProblemDetail> respond(ErrorCode errorCode, Exception e) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(errorCode.status(), errorCode.message());
-        problem.setProperty("code", errorCode.name());
+        ProblemDetail problem = problemOf(errorCode.status(), errorCode);
         log.atLevel(errorCode.logLevel()).log("{}: {}", errorCode.name(), e.getMessage());
         return ResponseEntity.status(errorCode.status()).body(problem);
+    }
+
+    private ProblemDetail problemOf(HttpStatusCode status, ErrorCode errorCode) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, errorCode.message());
+        problem.setProperty("code", errorCode.name());
+        problem.setProperty("traceId", currentTraceId());
+        return problem;
     }
 
     @ExceptionHandler(AuthenticationException.class)
@@ -49,8 +61,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleException(Exception e) {
         ErrorCode errorCode = CommonErrorCode.INTERNAL_ERROR;
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(errorCode.status(), errorCode.message());
-        problem.setProperty("code", errorCode.name());
+        ProblemDetail problem = problemOf(errorCode.status(), errorCode);
         log.error("처리하지 못한 예외", e);
         return ResponseEntity.status(errorCode.status()).body(problem);
     }
@@ -59,8 +70,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected @Nullable ResponseEntity<Object> handleExceptionInternal(
             Exception ex, @Nullable Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
         ErrorCode errorCode = resolveErrorCode(ex, statusCode);
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(statusCode, errorCode.message());
-        problem.setProperty("code", errorCode.name());
+        ProblemDetail problem = problemOf(statusCode, errorCode);
 
         if (ex instanceof MethodArgumentNotValidException manv) {
             problem.setProperty(
@@ -92,5 +102,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case 405 -> CommonErrorCode.METHOD_NOT_ALLOWED;
             default -> CommonErrorCode.INVALID_REQUEST;
         };
+    }
+
+    private @Nullable String currentTraceId() {
+        Span span = tracer.currentSpan();
+
+        if (span == null) {
+            return null;
+        }
+
+        return span.context().traceId();
     }
 }

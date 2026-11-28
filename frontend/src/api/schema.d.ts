@@ -232,6 +232,7 @@ export interface components {
             /** Format: int32 */
             status: number;
             title: string;
+            traceId: string;
             /** Format: uri */
             type: string;
         };

@@ -47,6 +47,10 @@ dependencies {
 	// API 계약 (ADR-0006, springdoc 3.x = Boot 4용)
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
 
+	// 추적 번호 traceId (ADR-0006 결정 5, #63): 보내는 부품 없이
+	implementation 'org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry'
+	runtimeOnly 'io.micrometer:micrometer-tracing-bridge-otel'
+
 	//QueryDSL (OpenFeign 포크, ADR-0003)
 	implementation "io.github.openfeign.querydsl:querydsl-jpa:${querydslVersion}"
 	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${querydslVersion}:jpa"

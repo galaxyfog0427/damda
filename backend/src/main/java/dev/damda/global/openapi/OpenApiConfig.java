@@ -70,12 +70,13 @@ public class OpenApiConfig {
                 .addProperty("status", new Schema<>().types(Set.of("integer")).format("int32"))
                 .addProperty("detail", new Schema<>().types(Set.of("string")))
                 .addProperty("code", new Schema<>().types(Set.of("string"))._enum(errorCodeNames()))
+                .addProperty("traceId", new Schema<>().types(Set.of("string")))
                 .addProperty(
                         "errors",
                         new Schema<>()
                                 .types(Set.of("array"))
                                 .items(new Schema<>().$ref("#/components/schemas/FieldErrorResponse")))
-                .required(List.of("type", "title", "status", "detail", "code"));
+                .required(List.of("type", "title", "status", "detail", "code", "traceId"));
 
         openApi.getComponents()
                 .addSchemas("FieldErrorResponse", fieldErrorResponseSchema)
