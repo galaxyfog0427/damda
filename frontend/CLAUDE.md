@@ -32,8 +32,8 @@
 
 - API 타입은 생성된 `src/api/schema.d.ts`에서만 가져온다. API 타입을 손으로 쓰지 않고, `as`나 `any`로 계약을 피하지 않는다.
 - 계약에 없는 것이 필요하거나 응답이 이상하면 **우회하지 말고 멈추고 보고한다.** 응답 고쳐 쓰기, 에러 무시, 클라이언트에서 몰래 거르거나 계산하기는 금지다.
-- 성공 응답은 감싸지 않은 데이터 그대로다. 실패는 ProblemDetail(`type`, `title`, `status`, `detail`, `code`, 검증 실패면 `errors`)이고 Content-Type은 `application/problem+json`이다.
-- 화면 문장은 `detail`을 그대로 보여 준다. 화면 동작이 달라져야 할 때만 `code`로 나눈다(예: 401이면 로그인 화면으로). 입력 검증 실패는 `errors`의 필드별 문장을 그 입력칸 옆에 보여 준다. 500은 일반 문장을 보여 주고, `traceId`가 있으면 작게 함께 보여 준다.
+- 성공 응답은 감싸지 않은 데이터 그대로다. 실패는 ProblemDetail(`type`, `title`, `status`, `detail`, `code`, `traceId`, 검증 실패면 `errors`)이고 Content-Type은 `application/problem+json`이다.
+- 화면 문장은 `detail`을 그대로 보여 준다. 화면 동작이 달라져야 할 때만 `code`로 나눈다(예: 401이면 로그인 화면으로). 입력 검증 실패는 `errors`의 필드별 문장을 그 입력칸 옆에 보여 준다. 500은 일반 문장과 함께 `traceId`를 작게 보여 준다.
 - 목록은 `content` + `page`(`number`, `size`, `totalElements`, `totalPages`) 모양이다.
 - 시각은 UTC ISO-8601 문자열로 온다. 화면에서 한국 시간으로 바꿔 보여 준다.
 - 값이 없는 필드는 빠지지 않고 `null`로 온다.
