@@ -66,8 +66,8 @@
 | 병목 | 전체 속도를 붙잡는 가장 좁은 곳 | 부하 테스트로 찾는다 |
 | ArchUnit | 패키지 규칙(누가 누구를 부를 수 있나)을 테스트로 검사하는 도구 | ADR-0004. 규칙을 어기면 테스트가 실패한다 |
 | Problem Details | 에러 응답의 업계 표준 양식(RFC 9457). Spring에서는 `ProblemDetail` 클래스로 만든다 | ADR-0004. 표준 칸에 `code`·`traceId`·`errors`를 더한다. `code`의 목록은 계약에 enum으로 싣는다(ADR-0006) |
-| traceId | 요청 하나에 붙는 추적 번호. 택배 운송장 번호처럼, 로그에서 그 요청의 기록을 찾을 때 쓴다 | Spring Boot의 추적 기능이 W3C 형식(32자리 16진수)으로 만든다. 에러 본문의 `traceId`와 응답 헤더 `X-Trace-Id`로 돌려준다(ADR-0006) |
-| W3C Trace Context | traceId의 업계 표준 형식과, 요청 사이에 번호를 넘기는 헤더(`traceparent`) 규칙 | 밖에서 들어온 `traceparent`는 Nginx가 지운다(ADR-0006) |
+| traceId | 요청 하나에 붙는 추적 번호. 택배 운송장 번호처럼, 로그에서 그 요청의 기록을 찾을 때 쓴다 | Spring Boot의 추적 기능(Micrometer Tracing + OpenTelemetry)이 W3C 형식(32자리 16진수)으로 만든다. 표본(기본 10%)에 들지 않은 요청에도 붙는다(#63에서 확인). 에러 본문의 `traceId`와 응답 헤더 `X-Trace-Id`로 돌려주고, 로그 줄에는 `[traceId-spanId]`로 찍힌다(ADR-0006) |
+| W3C Trace Context | traceId의 업계 표준 형식과, 요청 사이에 번호를 넘기는 헤더(`traceparent`) 규칙 | 앱은 이 형식만 읽는다(`management.tracing.propagation.type: w3c`. Boot 기본값은 B3 헤더도 읽는다, #63). 밖에서 들어온 `traceparent`는 Nginx가 지운다(ADR-0006, ADR-0013) |
 | 표본 (샘플링) | 추적 데이터를 모아 보는 서버로 보낼 요청을 일부만 고르는 것. Spring Boot의 기본값은 10% | v1에는 보낼 서버가 없다. 표본이 아닌 요청에도 번호가 붙는지 뼈대 때 확인(ADR-0006) |
 | 마일스톤 | 날짜와 눈으로 확인할 수 있는 상태로 정한 중간 도착 지점 | M1~M4 |
 | 범위 층 | 기능과 작업을 v1(필수), v2(차별화), v3(여유)로 나눈 것 | 인계 문서 5·6번 |

@@ -387,6 +387,8 @@ components:
           format: int32
         title:
           type: string
+        traceId:
+          type: string
         type:
           type: string
           format: uri
@@ -395,6 +397,7 @@ components:
       - detail
       - status
       - title
+      - traceId
       - type
     FieldErrorResponse:
       type: object
