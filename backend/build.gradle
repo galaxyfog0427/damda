@@ -1,6 +1,6 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '4.1.2'
+	id 'org.springframework.boot' version '4.1.3'
 	id 'io.spring.dependency-management' version '1.1.7'
 	id 'com.diffplug.spotless' version '8.11.0'
 }
@@ -45,7 +45,7 @@ dependencies {
 	testAnnotationProcessor 'org.projectlombok:lombok'
 
 	// API 계약 (ADR-0006, springdoc 3.x = Boot 4용)
-	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 
 	// 추적 번호 traceId (ADR-0006 결정 5, #63): 보내는 부품 없이
 	implementation 'org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry'
