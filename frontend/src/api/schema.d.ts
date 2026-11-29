@@ -229,12 +229,12 @@ export interface components {
             code: "ACCESS_DENIED" | "CSRF_TOKEN_INVALID" | "DROP_ONLY_TEMPLATE" | "INTERNAL_ERROR" | "INVALID_REQUEST" | "INVALID_SIGNUP_CODE" | "INVALID_SIGNUP_TOKEN" | "LIBRARY_ITEM_NOT_FOUND" | "LOGIN_FAILED" | "METHOD_NOT_ALLOWED" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PASSWORD_MISMATCH" | "TEMPLATE_NOT_DOWNLOADABLE" | "TEMPLATE_NOT_FOUND" | "TOO_MANY_REQUESTS" | "UNAUTHENTICATED" | "VALIDATION_FAILED" | "WITHDRAWAL_NOT_ALLOWED";
             detail: string;
             errors?: components["schemas"]["FieldErrorResponse"][];
+            /** Format: uri-reference */
+            instance: string;
             /** Format: int32 */
             status: number;
             title: string;
             traceId: string;
-            /** Format: uri */
-            type: string;
         };
         FieldErrorResponse: {
             field: string;

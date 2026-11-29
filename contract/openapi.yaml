@@ -382,6 +382,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/FieldErrorResponse"
+        instance:
+          type: string
+          format: uri-reference
         status:
           type: integer
           format: int32
@@ -389,16 +392,13 @@ components:
           type: string
         traceId:
           type: string
-        type:
-          type: string
-          format: uri
       required:
       - code
       - detail
+      - instance
       - status
       - title
       - traceId
-      - type
     FieldErrorResponse:
       type: object
       properties:
