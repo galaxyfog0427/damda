@@ -7,11 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.damda.TestcontainersConfiguration;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,10 +34,8 @@ public class ErrorResponseTest {
     JsonMapper jsonMapper;
 
     private static final List<String> ERROR_KEYS = List.of("title", "status", "detail", "code", "traceId", "instance");
-    private static final List<String> ERROR_KEYS_WITH_ERRORS = Stream.concat(
-            ERROR_KEYS.stream(),
-            Stream.of("errors")
-    ).toList();
+    private static final List<String> ERROR_KEYS_WITH_ERRORS =
+            Stream.concat(ERROR_KEYS.stream(), Stream.of("errors")).toList();
 
     @Test
     @DisplayName("401 에러 본문은 계약의 칸만 갖는다")
