@@ -65,7 +65,7 @@ public class OpenApiConfig {
 
         Schema<?> errorResponseSchema = new Schema<>()
                 .types(Set.of("object"))
-                .addProperty("type", new Schema<>().types(Set.of("string")).format("uri"))
+                .addProperty("instance", new Schema<>().types(Set.of("string")).format("uri-reference"))
                 .addProperty("title", new Schema<>().types(Set.of("string")))
                 .addProperty("status", new Schema<>().types(Set.of("integer")).format("int32"))
                 .addProperty("detail", new Schema<>().types(Set.of("string")))
@@ -76,7 +76,7 @@ public class OpenApiConfig {
                         new Schema<>()
                                 .types(Set.of("array"))
                                 .items(new Schema<>().$ref("#/components/schemas/FieldErrorResponse")))
-                .required(List.of("type", "title", "status", "detail", "code", "traceId"));
+                .required(List.of("instance", "title", "status", "detail", "code", "traceId"));
 
         openApi.getComponents()
                 .addSchemas("FieldErrorResponse", fieldErrorResponseSchema)
