@@ -281,7 +281,7 @@ dev.damda.
 | | 패스키 등록 [잠정: 5주 차] | [잠정] |
 
   - 가입 화면에서 이용약관은 동의를 받고(필수), 처리방침은 링크로 안내한다(동의 대상이 아님, A-1 [확인 필요: 5주 차]).
-  - `/me`, `/library`, `/studio/**`, `/admin/**`는 robots.txt와 noindex로 검색에서 뺀다(N-12).
+  - `/me`, `/library`, `/studio/**`, `/admin/**`는 noindex로 검색에서 뺀다(robots.txt로 막지 않음, N-12).
   - API 이름은 껍데기에서 정한다(기획 3의 5-1). 목록·상세는 #36에서 정했다(`GET /api/v1/templates`, `GET /api/v1/templates/{id}`, `contract/openapi.yaml`).
 
 ## 7. M2 데이터: Flyway 시드
