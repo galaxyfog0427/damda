@@ -1,0 +1,63 @@
+name: Deploy
+
+# main의 CI가 통과하면 이미지 둘을 만들어 GHCR에 올린다 (ADR-0013 결정 6·7).
+# 서버에 배포하는 job은 다음 PR에서 더한다 (#70).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  images:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: 이름표 = 커밋 앞 7자리 (ADR-0013 결정 6)
+        id: tag
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: echo "tag=${SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: api 이미지
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/galaxyfog0427/damda-api:${{ steps.tag.outputs.tag }}
+          labels: org.opencontainers.image.source=https://github.com/galaxyfog0427/damda
+
+      - name: web 이미지
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/web.Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/galaxyfog0427/damda-web:${{ steps.tag.outputs.tag }}
+          labels: org.opencontainers.image.source=https://github.com/galaxyfog0427/damda

@@ -38,6 +38,8 @@
       "Edit(/README.md)",
       "Edit(/.gitignore)",
       "Edit(/.nvmrc)",
+      "Edit(/docker/**)",
+      "Edit(/tools/**)",
       "Read(**/.env)",
       "Read(**/.env.*)"
     ],
