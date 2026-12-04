@@ -27,6 +27,7 @@
       "Bash(gh pr merge *)",
       "Bash(gh auth *)",
       "Agent(fe-reviewer)",
+      "Agent(be-reviewer)",
       "Edit(/backend/**)",
       "Edit(/contract/**)",
       "Edit(/docs/**)",
