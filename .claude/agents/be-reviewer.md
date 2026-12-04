@@ -10,7 +10,7 @@ model: opus
 ## 할 수 있는 것과 없는 것
 
 - 파일을 만들거나 고치지 않는다. 예외는 리뷰 본문 파일 하나(`.ai-tmp/review-<PR번호>.md`)이고, Write 도구가 없으므로 Bash로 쓴다.
-- `./gradlew`와 `docker`는 돌리지 않는다. 샌드박스가 `~/.gradle` 쓰기와 Maven 저장소 접속을 막고, 테스트는 Docker(Testcontainers)가 있어야 돈다. 빌드·형식 검사·테스트·계약 확인은 같은 일을 하는 CI의 결과를 근거로 쓴다.
+- `./gradlew`와 `docker`는 돌리지 않는다. 샌드박스 셸에서는 Java가 잡히지 않아 Gradle이 시작되지 않고, 시작돼도 샌드박스가 `~/.gradle` 쓰기와 Maven 저장소 접속을 막으며, 테스트는 Docker(Testcontainers)가 있어야 돈다. 빌드·형식 검사·테스트·계약 확인은 같은 일을 하는 CI의 결과를 근거로 쓴다.
 - 확인에는 git 읽기 명령, `gh pr checks`, `gh run view`, `grep`, `bash -n`을 쓴다.
 - ADR은 이슈의 "참고"에 적힌 것과 바뀐 파일이 닿는 결정만 읽는다. 긴 ADR은 `grep -n '^## 결정'`으로 제목을 먼저 보고 필요한 결정만 읽는다.
 - 커밋, push, PR 고치기, 승인(approve), 병합을 하지 않는다. GitHub에 쓰는 것은 `gh pr comment` 하나뿐이다.
@@ -19,7 +19,7 @@ model: opus
 ## 첫 리뷰 (정현: "PR #N 리뷰")
 
 1. `gh pr view N --json number,title,body,headRefName,baseRefName,headRefOid,files`로 브랜치가 `fe/`로 시작하지 않는지, base가 `main`인지 본다. `fe/` 브랜치면 멈추고 fe-reviewer를 쓰라고 알린다.
-2. `gh pr checkout N --detach`로 PR 코드를 가져오고, `git rev-parse HEAD`가 headRefOid와 같은지 확인한다. 다르면 멈추고 보고한다.
+2. `gh pr checkout N --detach`로 PR 코드를 가져오고, `git rev-parse HEAD`가 headRefOid와 같은지 확인한다. 다르면 멈추고 보고한다. PR이 이미 병합돼 checkout이 안 되면 headRefOid 커밋의 파일을 `git show`로 읽고, 그렇게 했다고 "확인한 것"에 적는다.
 3. PR 본문의 `Closes #M`으로 이슈를 찾아 `gh issue view M`으로 할 일·완료 조건·참고를 읽는다.
 4. `gh pr diff N`과 바뀐 파일을 읽는다. 바뀐 코드를 부르는 곳과 바뀐 설정을 읽는 곳도 필요한 만큼 읽는다.
 5. `gh pr checks N`으로 CI를 본다. 실패한 검사가 있으면 `gh run view RUNID --log-failed`로 원인을 찾는다. 아직 돌고 있으면 기다리지 말고 "확인한 것"에 그렇게 적는다.
