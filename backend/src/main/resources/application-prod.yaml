@@ -12,3 +12,22 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+# 관리 주소는 8081에만 (ADR-0013 결정 10). Nginx는 이 포트를 모르고, 서버의 127.0.0.1에만 열린다
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true                         # 쿠버네티스 밖이라 직접 켠다: /actuator/health/liveness, /readiness
+      group:
+        readiness:
+          include: readinessState,db          # 준비됨 = 앱 준비 + DB 연결. (2부) redis를 더한다
+  health:
+    mail:
+      enabled: false                          # 메일 서버 상태로 준비됨이 흔들리지 않게 (ADR-0011)

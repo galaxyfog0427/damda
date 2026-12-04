@@ -1,0 +1,46 @@
+# 운영 Compose (ADR-0013 결정 2·10). 서버에서는 /opt/damda에 두고 같은 폴더의 .env를 읽는다.
+# 로그는 서버 Docker의 기본(daemon.json: journald)으로 간다 (ADR-0014 결정 4)
+name: damda
+
+services:
+  web:
+    image: ghcr.io/galaxyfog0427/damda-web:${TAG:?TAG가 필요합니다}
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+  api:
+    image: ghcr.io/galaxyfog0427/damda-api:${TAG:?TAG가 필요합니다}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/damda
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:8081:8081"          # 관리 주소: 서버 안에서만 (deploy.sh의 준비됨 확인)
+    depends_on:
+      mysql:
+        condition: service_healthy
+    mem_limit: 1536m                   # [잠정] JVM은 이 값의 60%까지 힙 (Dockerfile)
+    stop_grace_period: 40s             # Spring의 우아한 종료(30초)보다 길게
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4.13.1
+    environment:
+      MYSQL_DATABASE: damda
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  mysql-data:

@@ -1,0 +1,7 @@
+.git/
+backend/
+contract/
+docs/
+frontend/node_modules/
+frontend/dist/
+**/.env*

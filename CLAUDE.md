@@ -16,6 +16,7 @@
 | `frontend/` | React + TypeScript + Vite, Node 24 | 프론트 AI만 |
 | `contract/openapi.yaml` | API 계약. 백엔드 코드에서 만든 사본 | 아니오 |
 | `docs/` | ADR, 요구사항, ERD, 용어 사전 | 아니오 |
+| `docker/` | 운영 Compose, Nginx 설정, 배포 스크립트 | 아니오 |
 | `.github/`, `.claude/`, 루트 파일 | CI, 템플릿, AI 설정 | 아니오 |
 
 ## 지킬 것

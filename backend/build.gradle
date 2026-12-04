@@ -28,6 +28,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'org.flywaydb:flyway-mysql'
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'com.mysql:mysql-connector-j'
@@ -64,6 +65,11 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+// 실행 jar 이름을 버전과 상관없이 고정한다 (backend/Dockerfile이 이 이름을 쓴다, #70)
+tasks.named('bootJar') {
+	archiveFileName = 'application.jar'
 }
 
 // 코드 모양 자동 정리 (11/14 결정: Spotless + palantir-java-format)
