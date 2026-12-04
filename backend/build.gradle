@@ -66,6 +66,11 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+// 실행 jar 이름을 버전과 상관없이 고정한다 (backend/Dockerfile이 이 이름을 쓴다, #70)
+tasks.named('bootJar') {
+	archiveFileName = 'application.jar'
+}
+
 // 코드 모양 자동 정리 (11/14 결정: Spotless + palantir-java-format)
 // Java 25의 import module, compact source file, 이름 없는 패턴(_)은 아직 포매터가 처리하지 못해 쓰지 않는다
 spotless {
