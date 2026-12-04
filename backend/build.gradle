@@ -6,7 +6,7 @@ plugins {
 }
 
 ext {
-	querydslVersion = '7.7'
+	querydslVersion = '7.8.2'
 }
 
 group = 'dev.damda'
