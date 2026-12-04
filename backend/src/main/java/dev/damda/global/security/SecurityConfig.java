@@ -14,7 +14,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, ProblemDetailSecurityHandler securityHandler) {
         http.authorizeHttpRequests(auth -> auth.requestMatchers(
-                        "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error", "/v3/api-docs.yaml")
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html",
+                        "/error",
+                        "/v3/api-docs.yaml",
+                        "/actuator/health/**")
                 .permitAll()
                 .requestMatchers("/api/*/admin/**")
                 .hasRole("ADMIN")
