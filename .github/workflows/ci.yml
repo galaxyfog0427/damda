@@ -150,8 +150,11 @@ jobs:
           load: true
           tags: damda-web:ci
 
-      - name: Nginx 설정 검사 (nginx -t)
-        run: docker run --rm --entrypoint nginx damda-web:ci -t
+      - name: Nginx 설정 검사 (nginx -t, 1일짜리 시험 인증서)
+        run: |
+          mkdir -p "$RUNNER_TEMP/tls/live/damda.dev"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=damda.dev" -keyout "$RUNNER_TEMP/tls/live/damda.dev/privkey.pem" -out "$RUNNER_TEMP/tls/live/damda.dev/fullchain.pem"
+          docker run --rm -v "$RUNNER_TEMP/tls/live:/etc/letsencrypt/live:ro" --entrypoint nginx damda-web:ci -t
 
   fe-boundary:
     if: startsWith(github.head_ref, 'fe/')

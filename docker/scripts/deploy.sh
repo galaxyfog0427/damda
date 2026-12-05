@@ -12,8 +12,12 @@ trap '' HUP PIPE
 APP_DIR=/opt/damda
 LOCK_FILE="$APP_DIR/.deploy.lock"
 READY_URL=http://127.0.0.1:8081/actuator/health/readiness
-WEB_URL=http://127.0.0.1/
-API_URL=http://127.0.0.1/api/v1/templates
+SITE=damda.dev
+WEB_URL="http://$SITE/"
+API_URL="http://$SITE/api/v1/templates"
+# 손님처럼 http로 들어가, https로 넘겨 주면 한 번만 따라간다 (옛 상자는 http에서 바로 답한다).
+# 주소록(DNS) 대신 이 서버(127.0.0.1)로 가고, 인증서는 진짜로 검사한다 (-k 없음)
+SITE_CURL=(--resolve "$SITE:80:127.0.0.1" --resolve "$SITE:443:127.0.0.1" --location --max-redirs 1 --proto-redir "=https")
 READY_SECONDS=90
 API_RETRY_SECONDS=30   # api가 막 떠서 8080을 열기 전에는 502일 수 있다 (#80)
 LOG_TAG=damda-deploy
@@ -40,14 +44,14 @@ notify() {
     --data "{\"text\":\"$(hostname): $1\"}" "$url" || log "Slack 보내기 실패"
 }
 
-# 상태 코드만. 서버에 닿지 못하면 000
+# 상태 코드만. 서버에 닿지 못하면 000. 받은 것(옵션·주소)을 그대로 curl에 넘긴다
 http_code() {
-  curl -s -o /dev/null -w '%{http_code}' -m 3 "$1" || true
+  curl -s -o /dev/null -w '%{http_code}' -m 3 "$@" || true
 }
 
 # 준비됨 → 화면 → API 순서로 확인. 실패하면 FAIL_STEP에 이유를 남기고 1
 check() {
-  local code=000 body
+  local code=000 body rc=0
 
   SECONDS=0
   while [ "$SECONDS" -lt "$READY_SECONDS" ]; do
@@ -64,7 +68,13 @@ check() {
   fi
   log "준비됨 200 (${SECONDS}초)"
 
-  body=$(curl -sf -m 5 "$WEB_URL" || true)
+  # curl 실패 번호: 7 연결 안 됨, 22 4xx·5xx, 35 TLS 연결 실패, 60 인증서 검사 실패, 47 넘김이 너무 많음, 1 https가 아닌 곳으로 넘김
+  body=$(curl -sf -m 5 "${SITE_CURL[@]}" "$WEB_URL") || rc=$?
+  if [ "$rc" != 0 ]; then
+    FAIL_STEP="화면 확인 실패 (curl $rc)"
+    log "$FAIL_STEP"
+    return 1
+  fi
   if ! grep -q '/assets/' <<<"$body"; then
     FAIL_STEP="화면에 /assets/ 없음"
     log "$FAIL_STEP"
@@ -72,13 +82,13 @@ check() {
   fi
   log "화면 통과"
 
-  # 5xx면 실패(Nginx가 api에 못 닿거나 앱이 고장). 501(아직 만들지 않은 기능)만 예외
+  # 5xx면 실패(Nginx가 api에 못 닿거나 앱이 고장). 3xx는 https로 따라가지 못하고 멈춘 것. 501(아직 만들지 않은 기능)만 예외
   SECONDS=0
   while :; do
-    code=$(http_code "$API_URL")
+    code=$(http_code "${SITE_CURL[@]}" "$API_URL")
     case "$code" in
       501) log "API 통과 ($code, 아직 만들지 않은 기능)"; return 0 ;;
-      000|5??) ;;
+      000|3??|5??) ;;
       *) log "API 통과 ($code)"; return 0 ;;
     esac
     if [ "$SECONDS" -ge "$API_RETRY_SECONDS" ]; then
