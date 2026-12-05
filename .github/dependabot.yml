@@ -28,3 +28,36 @@ updates:
       timezone: Asia/Seoul
     commit-message:
       prefix: "ci"
+
+  - package-ecosystem: docker
+    directories:
+      - /backend
+      - /docker
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    commit-message:
+      prefix: "chore"
+    ignore:
+      # ADR-0013: LTS·안정판 줄 안의 패치만 받는다
+      - dependency-name: "eclipse-temurin"
+        update-types: [ "version-update:semver-major" ]
+      - dependency-name: "node"
+        update-types: [ "version-update:semver-major" ]
+      - dependency-name: "nginx"
+        update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
+
+  - package-ecosystem: docker-compose
+    directory: /docker
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    commit-message:
+      prefix: "chore"
+    ignore:
+      - dependency-name: "mysql"
+        update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
