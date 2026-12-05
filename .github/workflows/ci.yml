@@ -19,6 +19,7 @@ jobs:
     outputs:
       backend: ${{ steps.diff.outputs.backend }}
       frontend: ${{ steps.diff.outputs.frontend }}
+      docker: ${{ steps.diff.outputs.docker }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +37,7 @@ jobs:
           if [ "$EVENT" = "push" ]; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
             echo "frontend=$has_frontend" >> "$GITHUB_OUTPUT"
+            echo "docker=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -52,6 +54,12 @@ jobs:
           fi
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+
+          docker=false
+          if echo "$changed" | grep -qE '^(docker/|backend/|frontend/|\.github/workflows/)'; then
+            docker=true
+          fi
+          echo "docker=$docker" >> "$GITHUB_OUTPUT"
 
   backend:
     needs: changes
@@ -106,6 +114,44 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+
+  docker:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 배포 스크립트 검사 (shellcheck)
+        run: shellcheck docker/scripts/deploy.sh
+
+      - name: Compose 문법 (이름표는 시험용 값)
+        env:
+          TAG: ci
+        run: docker compose -f docker/compose.yaml config --quiet
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: api 이미지 (올리지 않음)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          platforms: linux/amd64
+          push: false
+
+      - name: web 이미지 (올리지 않고 Nginx 검사용으로 불러옴)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/web.Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: damda-web:ci
+
+      - name: Nginx 설정 검사 (nginx -t)
+        run: docker run --rm --entrypoint nginx damda-web:ci -t
 
   fe-boundary:
     if: startsWith(github.head_ref, 'fe/')

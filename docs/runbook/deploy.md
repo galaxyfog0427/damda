@@ -1,0 +1,106 @@
+# 런북: 배포·되돌리기
+
+ADR-0013 결정 7·8. 공개 문서라 IP, 메일, tailnet 이름은 적지 않는다.
+
+## 1. 평소: 자동 배포
+
+main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
+
+```
+병합 → CI(push) 통과 → Deploy 워크플로
+  images job: 이미지 둘을 GHCR에 (이름표 = 커밋 앞 7자리)
+  deploy job (production 환경): Tailscale 신원 연동(tag:ci) → 배포 열쇠로 서버 접속 → deploy.sh "이름표 지문"
+```
+
+서버의 `/opt/damda/deploy.sh`가 하는 일:
+
+| # | 단계 | 실패하면 |
+| --- | --- | --- |
+| 1 | 입력 모양 검사(이름표, CI면 지문도) | 거절, 아무것도 안 바뀜 |
+| 2 | 운영 파일 지문 대조(CI만) | 멈춤 + Slack, 아무것도 안 바뀜 → 4번 |
+| 3 | 잠금(배포는 한 번에 하나) | "다른 배포가 도는 중" |
+| 4 | 지금 떠 있는 api의 이름표를 "이전"으로 기억 | |
+| 5 | 이미지 받기 → 띄우기 | 받기 실패면 멈춤 + Slack, 떠 있는 것은 그대로 |
+| 6 | 준비됨(최대 90초) → 화면에 `/assets/` → API가 5xx가 아님(501은 아직 만들지 않은 기능이라 예외) | 이전 이름표로 되돌림 + Slack |
+| 7 | 성공: 만든 지 7일 넘은 이미지 중 지금 쓰지 않는 것을 정리. 직전 이미지도 지워질 수 있지만, 되돌릴 때 GHCR에서 다시 받는다 | |
+
+결과 보는 곳:
+
+- Actions의 Deploy 실행 로그(`[deploy]`로 시작하는 줄)
+- 저장소 첫 화면의 Deployments
+- 서버: `sudo journalctl -t damda-deploy --no-pager` (docker의 받기·띄우기 출력도 여기에 있다. Actions 로그에는 `[deploy]` 단계 줄만 나온다)
+- Slack `#damda-alerts`: 실패만 온다
+
+## 2. 실패 알림을 받았을 때
+
+| Slack 글 | 뜻 | 할 일 |
+| --- | --- | --- |
+| 배포 멈춤: compose.yaml·deploy.sh가 저장소와 다름 | 운영 파일을 바꾼 PR이 병합됐는데 서버 파일은 옛것 | 4번으로 올린 뒤 Actions에서 Re-run failed jobs |
+| 배포 실패: 새것 (이유) → 이전 것 으로 되돌림 | 사이트는 이전 버전으로 돌고 있다 | 아래 명령으로 원인을 보고, 고치는 PR |
+| … / Flyway 실패 의심 | DB 바꾸기가 중간에 실패했을 수 있다. 표가 반쯤 바뀌었을 수 있다 | ERD 7번: 손으로 되돌림 → `repair` → 다시 배포 |
+| 되돌리기도 실패, 되돌릴 다른 상자 없음 | 사이트가 멈췄을 수 있다 | 바로 서버를 본다 |
+| 이미지를 받지 못함 | 그 이름표의 이미지가 GHCR에 없다 | 이름표를 확인한다 |
+
+서버에서 원인 보기(맥에서 `ssh damda` 뒤):
+
+```
+sudo -iu deploy
+```
+
+```
+cd /opt/damda
+```
+
+```
+export TAG=지금이름표
+```
+
+compose 명령은 모두 이 `export` 뒤에 친다. 없으면 `required variable TAG is missing a value`가 난다. 지금 이름표는 `docker inspect --format '{{.Config.Image}}' damda-api-1`의 `:` 뒤다.
+
+```
+docker compose ps
+```
+
+```
+docker compose logs api --tail 100
+```
+
+로그를 이슈·채팅에 붙일 때는 `Using generated security password` 줄과 사용자 정보를 지운다. 같은 이유로 deploy.sh는 Actions 로그(공개)에 앱 로그를 찍지 않는다.
+
+## 3. 되돌리기
+
+기본: GitHub → Actions → Deploy → Run workflow → 이름표 칸에 되돌릴 이름표 → Run workflow. 평소 배포와 같은 길이라 지문 대조와 확인을 모두 거친다.
+
+되돌릴 이름표 찾기: 서버 `sudo journalctl -t damda-deploy --no-pager`의 `성공: A → B` 줄, 또는 GitHub 패키지 화면(`damda-api`)의 이름표 목록.
+
+비상(GitHub이나 Tailscale 신원 연동이 안 될 때): `ssh damda` → `sudo -iu deploy` → `/opt/damda/deploy.sh 이름표`. 손으로 부르면 지문 대조는 건너뛴다.
+
+DB는 되돌리지 않는다(결정 8). 표를 바꾸는 변경은 "더하기 → 옮기기 → 빼기"를 서로 다른 배포로 나눈다.
+
+## 4. 운영 파일 올리기
+
+`docker/compose.yaml`이나 `docker/scripts/deploy.sh`를 바꾼 PR을 병합하면, 자동 배포가 2단계에서 "지문 다름"으로 멈춘다. 정상이다. CI는 서버 파일을 바꿀 수 없게 해 두었다(CI 열쇠로 compose를 바꿀 수 있으면 서버 root를 얻을 수 있다).
+
+맥, main을 최신으로 받은 저장소 맨 위에서:
+
+```
+scp docker/compose.yaml docker/scripts/deploy.sh damda:/tmp/
+```
+
+서버에서:
+
+```
+sudo install -o deploy -g deploy -m 640 /tmp/compose.yaml /opt/damda/compose.yaml
+```
+
+```
+sudo install -o deploy -g deploy -m 750 /tmp/deploy.sh /opt/damda/deploy.sh
+```
+
+```
+rm /tmp/compose.yaml /tmp/deploy.sh
+```
+
+그다음 Actions의 멈춘 Deploy 실행에서 Re-run failed jobs.
+
+새 비밀값 이름이 생기는 PR은 병합 전에 서버 `.env`에 먼저 넣는다(server.md 4번).
