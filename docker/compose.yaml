@@ -5,6 +5,8 @@ name: damda
 services:
   web:
     image: ghcr.io/galaxyfog0427/damda-web:${TAG:?TAG가 필요합니다}
+    depends_on:
+      - api
     ports:
       - "80:80"
     restart: unless-stopped

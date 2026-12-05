@@ -15,7 +15,7 @@ READY_URL=http://127.0.0.1:8081/actuator/health/readiness
 WEB_URL=http://127.0.0.1/
 API_URL=http://127.0.0.1/api/v1/templates
 READY_SECONDS=90
-API_RETRY_SECONDS=10   # Nginx가 api 주소를 다시 찾기까지 최대 10초 (resolver valid=10s)
+API_RETRY_SECONDS=30   # api가 막 떠서 8080을 열기 전에는 502일 수 있다 (#80)
 LOG_TAG=damda-deploy
 API_CONTAINER=damda-api-1
 CI_PATTERN='^([0-9a-f]{7,40}) ([0-9a-f]{64})$'
