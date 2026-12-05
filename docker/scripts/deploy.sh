@@ -17,7 +17,7 @@ WEB_URL="http://$SITE/"
 API_URL="http://$SITE/api/v1/templates"
 # 손님처럼 http로 들어가, https로 넘겨 주면 한 번만 따라간다 (옛 상자는 http에서 바로 답한다).
 # 주소록(DNS) 대신 이 서버(127.0.0.1)로 가고, 인증서는 진짜로 검사한다 (-k 없음)
-SITE_CURL=(--resolve "$SITE:80:127.0.0.1" --resolve "$SITE:443:127.0.0.1" --location --max-redirs 1 --proto-redir =https)
+SITE_CURL=(--resolve "$SITE:80:127.0.0.1" --resolve "$SITE:443:127.0.0.1" --location --max-redirs 1 --proto-redir "=https")
 READY_SECONDS=90
 API_RETRY_SECONDS=30   # api가 막 떠서 8080을 열기 전에는 502일 수 있다 (#80)
 LOG_TAG=damda-deploy
