@@ -6,6 +6,9 @@
 # 공개 저장소의 Actions 로그에 찍히므로 단계·상태 코드·초만 출력하고 앱 로그는 찍지 않는다.
 set -euo pipefail
 
+# 러너가 끊겨도(취소·시간 초과·tailnet 끊김) 끝까지 가서 되돌리기·Slack을 마친다 (#76 리뷰 1)
+trap '' HUP PIPE
+
 APP_DIR=/opt/damda
 LOCK_FILE="$APP_DIR/.deploy.lock"
 READY_URL=http://127.0.0.1:8081/actuator/health/readiness
@@ -21,7 +24,7 @@ FAIL_STEP=""
 
 # 화면(Actions 로그)과 journald에 같은 한 줄을 남긴다
 log() {
-  echo "[deploy] $*"
+  echo "[deploy] $*" 2>/dev/null || true
   logger -t "$LOG_TAG" -- "$*" || true
 }
 
@@ -69,12 +72,13 @@ check() {
   fi
   log "화면 통과"
 
-  # 지금은 501이 정상. Nginx → api 길이 살아 있는지만 본다 (목록 API가 생기면 200으로 좁힌다)
+  # 5xx면 실패(Nginx가 api에 못 닿거나 앱이 고장). 501(아직 만들지 않은 기능)만 예외
   SECONDS=0
   while :; do
     code=$(http_code "$API_URL")
     case "$code" in
-      000|502|503|504) ;;
+      501) log "API 통과 ($code, 아직 만들지 않은 기능)"; return 0 ;;
+      000|5??) ;;
       *) log "API 통과 ($code)"; return 0 ;;
     esac
     if [ "$SECONDS" -ge "$API_RETRY_SECONDS" ]; then
@@ -134,14 +138,14 @@ prev="${prev_image##*:}"
 cd "$APP_DIR"
 log "시작: ${prev:-없음} → $tag"
 export TAG="$tag"
-if ! docker compose pull --quiet; then
+if ! docker compose pull --quiet 2>&1 | logger -t "$LOG_TAG"; then
   log "이미지 받기 실패"
   notify "배포 실패: $tag 이미지를 받지 못함 (떠 있는 것은 그대로)"
   exit 1
 fi
 
-if docker compose up -d && check; then
-  docker image prune -af --filter until=168h >/dev/null || log "이미지 정리 실패"
+if docker compose up -d 2>&1 | logger -t "$LOG_TAG" && check; then
+  docker image prune -af --filter until=168h 2>&1 | logger -t "$LOG_TAG" || log "이미지 정리 실패"
   log "성공: ${prev:-없음} → $tag"
   exit 0
 fi
@@ -160,7 +164,7 @@ if [ -z "$prev" ] || [ "$prev" = "$tag" ]; then
 fi
 
 export TAG="$prev"
-if docker compose up -d && check; then
+if docker compose up -d 2>&1 | logger -t "$LOG_TAG" && check; then
   log "되돌림 성공: $prev"
   notify "배포 실패: $tag (${FAIL_STEP:-띄우기 실패}${flyway}) → $prev 로 되돌림"
 else
