@@ -82,13 +82,13 @@ check() {
   fi
   log "화면 통과"
 
-  # 5xx면 실패(Nginx가 api에 못 닿거나 앱이 고장). 501(아직 만들지 않은 기능)만 예외
+  # 5xx면 실패(Nginx가 api에 못 닿거나 앱이 고장). 3xx는 https로 따라가지 못하고 멈춘 것. 501(아직 만들지 않은 기능)만 예외
   SECONDS=0
   while :; do
     code=$(http_code "${SITE_CURL[@]}" "$API_URL")
     case "$code" in
       501) log "API 통과 ($code, 아직 만들지 않은 기능)"; return 0 ;;
-      000|5??) ;;
+      000|3??|5??) ;;
       *) log "API 통과 ($code)"; return 0 ;;
     esac
     if [ "$SECONDS" -ge "$API_RETRY_SECONDS" ]; then
