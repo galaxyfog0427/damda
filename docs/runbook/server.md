@@ -16,6 +16,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 10. 자동 보안 업데이트, Docker(공식 저장소), journald 89일, 스왑 2GB, `/opt/damda/.env`, 안 쓰는 문 닫기
 11. 재부팅 시험
 12. 첫 배포(손으로), 배포 열쇠, 자동 배포(deploy.md)
+13. 인증서: certbot, 첫 발급, 갱신 타이머(cert.md)
 
 ## 2. NCP 이미지에서 손본 것 (ubuntu-24.04-base, 2026-12)
 
@@ -29,6 +30,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 | rpcbind(111번) | 켜짐 | 끄고 막음 |
 | rsyslog | 켜짐 | 끄고 막음(로그는 journald 하나로) |
 | 스왑 | 없음 | 2GB, swappiness 10 |
+| snapd | 없음 | 설치(certbot을 snap으로, cert.md) |
 
 ## 3. 서버의 파일 자리
 
@@ -42,6 +44,11 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 | `/etc/systemd/journald.conf.d/zz-damda.conf` | root | 로그 89일 |
 | `/etc/sysctl.d/99-damda.conf` | root | swappiness 10 |
 | `/etc/docker/daemon.json` | root | 컨테이너 로그도 journald로 |
+| `/etc/letsencrypt/` | root | 인증서(certbot이 씀). web에는 `live`·`archive`만 읽기 전용으로 연결 |
+| `/var/www/certbot/` | root, 755 | 인증서 확인 쪽지(webroot). web에 읽기 전용으로 연결 |
+| `/usr/local/sbin/damda-renew` | root, 755 | 저장소 `docker/scripts/renew.sh`의 사본 |
+| `/etc/letsencrypt/renewal-hooks/deploy/damda-reload-nginx.sh` | root, 755 | 저장소 `docker/scripts/reload-nginx.sh`의 사본 |
+| `/etc/systemd/system/damda-renew.service`·`.timer` | root, 644 | 저장소 `docker/systemd/`의 사본 |
 
 ## 4. 비밀값
 
