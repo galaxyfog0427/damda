@@ -1,0 +1,10 @@
+# 서버 자리: /etc/systemd/system/damda-renew.service (root, 644). damda-renew.timer가 부른다
+[Unit]
+Description=damda 인증서 갱신과 확인
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/damda-renew
+SyslogIdentifier=damda-renew

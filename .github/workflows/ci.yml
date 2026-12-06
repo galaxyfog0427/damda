@@ -123,8 +123,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 배포 스크립트 검사 (shellcheck)
-        run: shellcheck docker/scripts/deploy.sh
+      - name: 서버 스크립트 검사 (shellcheck)
+        run: shellcheck docker/scripts/*.sh
 
       - name: Compose 문법 (이름표는 시험용 값)
         env:
