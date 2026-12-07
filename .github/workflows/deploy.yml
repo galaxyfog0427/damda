@@ -1,12 +1,18 @@
 name: Deploy
 
-# main의 CI가 통과하면 이미지 둘을 만들어 GHCR에 올린다 (ADR-0013 결정 6·7).
-# 서버에 배포하는 job은 다음 PR에서 더한다 (#70).
+# main의 CI가 통과하면 이미지 둘을 만들어 GHCR에 올리고 서버에 배포한다 (ADR-0013 결정 6·7).
+# Run workflow 버튼: 이름표를 넣어 손 배포·되돌리기 (결정 8). production 환경은 main에서만 쓸 수 있다.
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 배포할 이름표 (커밋 앞 7자리)
+        required: true
+        type: string
 
 permissions: {}
 
@@ -16,7 +22,7 @@ concurrency:
 
 jobs:
   images:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -61,3 +67,66 @@ jobs:
           push: true
           tags: ghcr.io/galaxyfog0427/damda-web:${{ steps.tag.outputs.tag }}
           labels: org.opencontainers.image.source=https://github.com/galaxyfog0427/damda
+
+  deploy:
+    needs: images
+    if: >-
+      !cancelled() &&
+      (needs.images.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && needs.images.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: 이름표와 운영 파일 지문
+        id: order
+        env:
+          RUN_TAG: ${{ needs.images.outputs.tag }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="${RUN_TAG:-$INPUT_TAG}"
+          if ! [[ "$tag" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "::error::이름표 모양이 아닙니다. 커밋 앞 7자리(0-9, a-f)를 넣으세요."
+            exit 1
+          fi
+          sum=$(cat docker/compose.yaml docker/scripts/deploy.sh | sha256sum | cut -c1-64)
+          echo "이름표 $tag, 운영 파일 지문 $sum"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sum=$sum" >> "$GITHUB_OUTPUT"
+
+      - name: tailnet 들어가기 (신원 연동, tag:ci)
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+
+      - name: 배포 열쇠와 서버 호스트 키
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: 서버의 deploy.sh 부르기
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          TAG: ${{ steps.order.outputs.tag }}
+          SUM: ${{ steps.order.outputs.sum }}
+        run: >-
+          ssh -i ~/.ssh/deploy_key
+          -o IdentitiesOnly=yes
+          -o StrictHostKeyChecking=yes
+          -o ConnectTimeout=20
+          -o ServerAliveInterval=15
+          "deploy@$DEPLOY_HOST" "$TAG $SUM"
