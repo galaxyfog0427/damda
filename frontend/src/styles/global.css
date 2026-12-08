@@ -1,0 +1,134 @@
+/* SUIT (OFL-1.1, src/assets/fonts/SUIT-OFL.txt). 같은 주소에서만 불러온다 (CSP font-src 'self'). */
+@font-face {
+  font-family: 'SUIT';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/SUIT-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'SUIT';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/SUIT-Bold.woff2') format('woff2');
+}
+
+:root {
+  /* 귤: 면과 기호에만. 글자에는 다홍 또는 먹. */
+  --tangerine: #f26b1d;
+  --vermilion: #c8511b;
+  /* 옅은 살구색 바탕 위의 작은 글씨 */
+  --vermilion-deep: #a8461a;
+  --ink: #22201e;
+  --ink-body: #3a3632;
+  --ink-mid: #4a4540;
+  --ink-soft: #6e6760;
+  --line: #e8e2dc;
+  --line-soft: #efeae4;
+  --paper: #faf8f5;
+  --peach: #fff1e6;
+
+  font-family: 'SUIT', system-ui, sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background: #fff;
+}
+
+/* 카테고리 색: --cat은 점·띠(브랜드 값), --cat-text는 글자·아이콘(흰 바탕 대비 4.5 이상), --cat-tint는 옅은 바탕. */
+.cat-ALL {
+  --cat: #c8511b;
+  --cat-text: #c8511b;
+  --cat-tint: #fff1e6;
+}
+.cat-PLANNER {
+  --cat: #337ea9;
+  --cat-text: #2f759d;
+  --cat-tint: #eef4f8;
+}
+.cat-STUDY {
+  --cat: #448361;
+  --cat-text: #3f795a;
+  --cat-tint: #eef5f1;
+}
+.cat-CAREER {
+  --cat: #e07a7a;
+  --cat-text: #a63d40;
+  --cat-tint: #fbefef;
+}
+.cat-WORK {
+  --cat: #9f6b53;
+  --cat-text: #93634d;
+  --cat-tint: #f5efec;
+}
+.cat-LIFE {
+  --cat: #cb912f;
+  --cat-text: #8f6621;
+  --cat-tint: #faf3e6;
+}
+.cat-PRESENTATION {
+  --cat: #787774;
+  --cat-text: #706f6c;
+  --cat-tint: #f2f2f1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: var(--vermilion);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+/* 화면 전환 (목록 ↔ 상세). 이름이 붙은 부분만 움직이고 나머지 화면은 그대로 둔다. */
+::view-transition-group(.thumb-morph) {
+  animation-duration: 250ms;
+}
+
+::view-transition-old(.thumb-morph),
+::view-transition-new(.thumb-morph) {
+  height: 100%;
+  animation-duration: 250ms;
+}
+
+::view-transition-old(.page-fade),
+::view-transition-new(.page-fade) {
+  animation-duration: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

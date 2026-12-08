@@ -1,36 +1,81 @@
+import { delay } from 'msw'
 import { createOpenApiHttp } from 'openapi-msw'
 import type { paths } from '../api/schema'
+import { templates } from './fixtures'
 
 const http = createOpenApiHttp<paths>()
 
-// GET /api/v1/templates 가짜 응답. 본문 모양은 계약 타입으로 검사된다.
-// 계약에 없는 동작은 지어내지 않는다.
+const PAGE_SIZE = 20
+const PROBLEM = { 'Content-Type': 'application/problem+json' }
+
+// 본문 모양은 계약 타입으로 검사된다. 계약에 없는 동작은 지어내지 않는다.
 export const handlers = [
-  http.get('/api/v1/templates', ({ response }) =>
-    response(200).json({
-      content: [
+  http.get('/api/v1/templates', async ({ query, response }) => {
+    await delay(400) // 불러오는 중 화면 확인용
+    const number = Number(query.get('page') ?? 0)
+    const category = query.get('category')
+    const format = query.get('format')
+    const q = query.get('q')?.toLowerCase()
+    const found = templates.filter(
+      (template) =>
+        (category === null || template.category === category) &&
+        (format === null || template.format === format) &&
+        (q === undefined || template.title.toLowerCase().includes(q)),
+    )
+    const content = found
+      .slice(number * PAGE_SIZE, (number + 1) * PAGE_SIZE)
+      .map(({ id, title, format, category, accessType, downloadCount, thumbnailUrl, creator }) => ({
+        id,
+        title,
+        format,
+        category,
+        accessType,
+        downloadCount,
+        thumbnailUrl,
+        creator,
+      }))
+    return response(200).json({
+      content,
+      page: {
+        number,
+        size: PAGE_SIZE,
+        totalElements: found.length,
+        totalPages: Math.ceil(found.length / PAGE_SIZE),
+      },
+    })
+  }),
+
+  http.get('/api/v1/templates/{id}', async ({ params, response }) => {
+    await delay(400)
+    const instance = `/api/v1/templates/${params.id}`
+    // 500 화면 확인용: /templates/500
+    if (params.id === '500') {
+      return response('default').json(
         {
-          id: 1,
-          title: '취업 준비 플래너',
-          format: 'NOTION',
-          category: 'CAREER',
-          accessType: 'GENERAL',
-          downloadCount: 37,
-          thumbnailUrl: null,
-          creator: { name: 'damda', official: true },
+          instance,
+          title: 'Internal Server Error',
+          status: 500,
+          detail: '서버 오류가 났습니다.',
+          code: 'INTERNAL_ERROR',
+          traceId: 'mock0123456789abcdef',
         },
+        { status: 500, headers: PROBLEM },
+      )
+    }
+    const template = templates.find(({ id }) => String(id) === params.id)
+    if (!template) {
+      return response('default').json(
         {
-          id: 2,
-          title: '발표용 깔끔한 PPT 세트',
-          format: 'PPT',
-          category: 'PRESENTATION',
-          accessType: 'GENERAL',
-          downloadCount: 12,
-          thumbnailUrl: null,
-          creator: { name: 'damda', official: true },
+          instance,
+          title: 'Not Found',
+          status: 404,
+          detail: '템플릿을 찾을 수 없습니다.',
+          code: 'TEMPLATE_NOT_FOUND',
+          traceId: 'mockfedcba9876543210',
         },
-      ],
-      page: { number: 0, size: 20, totalElements: 2, totalPages: 1 },
-    }),
-  ),
+        { status: 404, headers: PROBLEM },
+      )
+    }
+    return response(200).json(template)
+  }),
 ]

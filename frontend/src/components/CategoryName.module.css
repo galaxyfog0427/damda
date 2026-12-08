@@ -1,0 +1,15 @@
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cat-text);
+  font-weight: 700;
+}
+
+.name::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cat);
+}
