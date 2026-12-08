@@ -1,7 +1,17 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 12px;
+}
+
+/* 8개 이하: 타일 개수만큼 칸을 똑같이 나눈다. */
+.fit {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+/* 9개 이상: 8칸(7개 + 더보기), 펼치면 다음 줄로 넘어간다. */
+.wrap {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 
 .tile {

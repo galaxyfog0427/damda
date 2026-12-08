@@ -17,6 +17,8 @@
   /* 귤: 면과 기호에만. 글자에는 다홍 또는 먹. */
   --tangerine: #f26b1d;
   --vermilion: #c8511b;
+  /* 옅은 살구색 바탕 위의 작은 글씨 */
+  --vermilion-deep: #a8461a;
   --ink: #22201e;
   --ink-body: #3a3632;
   --ink-mid: #4a4540;

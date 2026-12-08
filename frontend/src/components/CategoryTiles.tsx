@@ -19,7 +19,7 @@ export default function CategoryTiles({ selected, onSelect }: Props) {
   const shown = tooMany && !open ? tiles.slice(0, LIMIT - 1) : tiles
 
   return (
-    <div role="group" aria-label="카테고리" className={styles.grid}>
+    <div role="group" aria-label="카테고리" className={`${styles.grid} ${tooMany ? styles.wrap : styles.fit}`}>
       {shown.map((category) => (
         <button
           key={category ?? 'ALL'}

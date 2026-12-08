@@ -45,7 +45,7 @@
   height: 32px;
   border-radius: 50%;
   background: var(--peach);
-  color: #a8461a;
+  color: var(--vermilion-deep);
   font-size: 14px;
   font-weight: 700;
 }
