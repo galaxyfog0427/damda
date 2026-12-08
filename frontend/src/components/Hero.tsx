@@ -30,22 +30,18 @@ export default function Hero() {
 }
 
 // 거르지 않은 목록 첫 쪽의 앞 3개. 가장 새 것이 맨 앞(아래쪽)에 온다.
+// 실패하면 보이지 않는다. 오류 안내(traceId 포함)는 목록 영역이 한다.
 function Collage() {
-  const { data, error } = useQuery(templateListQuery({ page: 0 }))
-  const newest = data?.content.slice(0, 3) ?? []
+  const { data, error, isPending } = useQuery(templateListQuery({ page: 0 }))
 
-  if (error) {
-    return (
-      <p className={styles.collage} role="alert">
-        {error.message}
-      </p>
-    )
-  }
-  // 불러오는 중에는 자리만 둔다(아래 내용이 밀리지 않게).
-  if (data && newest.length === 0) return null
+  // 불러오는 중에는 빈 자리만 둔다(아래 내용이 밀리지 않게).
+  if (isPending) return <div className={`${styles.collage} ${styles.placeholder}`} aria-hidden="true" />
+  if (error || data.content.length === 0) return null
 
-  const label = (
-    <>
+  const newest = data.content.slice(0, 3)
+
+  return (
+    <Link to={`/templates/${newest[0].id}`} className={styles.collage} aria-label="새로 담은 템플릿 보기">
       <div className={styles.label}>
         <span className={styles.new}>NEW</span>새로 담은 템플릿
       </div>
@@ -64,14 +60,6 @@ function Collage() {
           ))
           .reverse()}
       </div>
-    </>
-  )
-
-  return newest.length > 0 ? (
-    <Link to={`/templates/${newest[0].id}`} className={styles.collage} aria-label="새로 담은 템플릿 보기">
-      {label}
     </Link>
-  ) : (
-    <div className={styles.collage}>{label}</div>
   )
 }

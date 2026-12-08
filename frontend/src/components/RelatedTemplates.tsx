@@ -8,7 +8,7 @@ import styles from './RelatedTemplates.module.css'
 import Thumbnail from './Thumbnail'
 
 // 같은 카테고리 목록의 첫 쪽에서 지금 보는 템플릿만 빼고 3개.
-// 계약에 "이 id 제외" 조건이 없어서 화면에서 뺀다(docs/design/README.md 3).
+// 계약에 "이 id 제외" 조건이 없어서 화면에서 뺀다(frontend/design/README.md 3).
 export default function RelatedTemplates({ id, category }: { id: number; category: Category }) {
   const { data, error, refetch } = useQuery(templateListQuery({ category, page: 0 }))
   const related = data?.content.filter((template) => template.id !== id).slice(0, 3) ?? []

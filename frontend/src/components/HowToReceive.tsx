@@ -1,8 +1,10 @@
-import { HOW_TO, type Format } from '../labels'
+import { HOW_TO, type DeliveryType } from '../labels'
 import styles from './HowToReceive.module.css'
 
-export default function HowToReceive({ format }: { format: Format }) {
-  const { lead, steps } = HOW_TO[format]
+export default function HowToReceive({ deliveryType }: { deliveryType: DeliveryType }) {
+  // 서버가 계약에 없는 값을 주면 섹션을 숨긴다.
+  if (!Object.hasOwn(HOW_TO, deliveryType)) return null
+  const { lead, steps } = HOW_TO[deliveryType]
 
   return (
     <section className={styles.section}>

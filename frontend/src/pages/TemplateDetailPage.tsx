@@ -10,7 +10,7 @@ import ProblemView from '../components/ProblemView'
 import RelatedTemplates from '../components/RelatedTemplates'
 import Thumbnail from '../components/Thumbnail'
 import { RECEIVE_OPEN } from '../flags'
-import { CATEGORY_NAMES, FORMAT_FACTS, FORMAT_NAMES } from '../labels'
+import { CATEGORY_NAMES, DELIVERY_TEXTS, FORMAT_NAMES, FORMAT_NEEDS } from '../labels'
 import { FIND_ID, listPath } from '../listParams'
 import { readPreview, type Preview } from '../navigation'
 import styles from './TemplateDetailPage.module.css'
@@ -89,7 +89,7 @@ function Detail({ id, preview }: { id: number; preview: Preview | null }) {
       </article>
       {data && (
         <>
-          <HowToReceive format={data.format} />
+          <HowToReceive deliveryType={data.deliveryType} />
           <RelatedTemplates id={id} category={data.category} />
         </>
       )}
@@ -113,8 +113,7 @@ function Breadcrumb({ category }: { category?: TemplateDetail['category'] }) {
 }
 
 function Info({ template }: { template: TemplateDetail }) {
-  const { title, category, format, downloadCount, creator } = template
-  const { delivery, needs } = FORMAT_FACTS[format]
+  const { title, category, format, deliveryType, downloadCount, creator } = template
 
   return (
     <aside className={styles.aside}>
@@ -129,10 +128,15 @@ function Info({ template }: { template: TemplateDetail }) {
         {creator.official && <span className={styles.official}>공식</span>}
       </div>
       <dl className={styles.facts}>
-        <dt>받는 방식</dt>
-        <dd>{delivery}</dd>
+        {/* 모르는 값이면 이 줄을 뺀다. */}
+        {Object.hasOwn(DELIVERY_TEXTS, deliveryType) && (
+          <>
+            <dt>받는 방식</dt>
+            <dd>{DELIVERY_TEXTS[deliveryType]}</dd>
+          </>
+        )}
         <dt>필요한 것</dt>
-        <dd>{needs}</dd>
+        <dd>{FORMAT_NEEDS[format]}</dd>
         {downloadCount >= 1 && (
           <>
             <dt>받은 수</dt>

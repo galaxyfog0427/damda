@@ -1,6 +1,6 @@
 import type { Category, Format } from './labels'
 
-// 시안(docs/design/home-a.html)의 아이콘 path. viewBox 0 0 24 24, 선으로 그린다.
+// 시안(frontend/design/home-a.html)의 아이콘 path. viewBox 0 0 24 24, 선으로 그린다.
 
 /** 둥근 모서리 사각형의 path */
 function rect(x: number, y: number, w: number, h: number, r: number): string {

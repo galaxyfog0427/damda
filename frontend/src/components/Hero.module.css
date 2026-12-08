@@ -57,6 +57,11 @@
   color: var(--ink);
 }
 
+/* 라벨(약 34px) + 묶음(300px) */
+.placeholder {
+  min-height: 334px;
+}
+
 .collage:hover {
   text-decoration: none;
 }
@@ -122,6 +127,10 @@
 
   .stack {
     height: 240px;
+  }
+
+  .placeholder {
+    min-height: 274px;
   }
 
   .sheet1 {
