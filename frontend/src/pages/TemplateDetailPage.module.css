@@ -1,0 +1,103 @@
+.back {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding-block: 8px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'media'
+    'info'
+    'description';
+  gap: 24px 40px;
+}
+
+.media {
+  grid-area: media;
+}
+
+.info {
+  grid-area: info;
+}
+
+.title {
+  margin: 8px 0;
+  font-size: 28px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 24px;
+  margin: 24px 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.free {
+  color: var(--vermilion);
+  font-weight: 700;
+}
+
+.receive {
+  width: 100%;
+  min-height: 52px;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-weight: 700;
+  cursor: not-allowed;
+}
+
+.note {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.description {
+  grid-area: description;
+  max-width: 36em;
+  margin: 0;
+  white-space: pre-line;
+}
+
+.skeletonMedia,
+.skeletonInfo {
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.skeletonMedia {
+  aspect-ratio: 1200 / 630;
+}
+
+.skeletonInfo {
+  min-height: 240px;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'media info'
+      'description info';
+    align-items: start;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+}
