@@ -1,40 +1,44 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  border-radius: 10px;
+  gap: 10px;
+  border-radius: 12px;
   color: var(--ink);
-  text-decoration: none;
 }
 
 .media {
   position: relative;
-  margin-bottom: 6px;
 }
 
-.drop {
+.badge {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  border-radius: 4px;
-  padding: 0 8px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  font-size: 13px;
   font-weight: 700;
 }
 
-.title {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.45;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+.format {
+  bottom: 10px;
+  left: 10px;
 }
 
-.card:hover .title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.drop {
+  top: 10px;
+  right: 10px;
+}
+
+.category {
+  font-size: 13px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
 }

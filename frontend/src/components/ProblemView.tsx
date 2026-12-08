@@ -10,7 +10,7 @@ export default function ProblemView({ error, onRetry }: { error: Error; onRetry:
       <p className={styles.message}>{error.message}</p>
       {traceId && <p className={styles.trace}>traceId: {traceId}</p>}
       <button type="button" className={styles.retry} onClick={onRetry}>
-        다시 불러오기
+        다시 시도
       </button>
     </div>
   )

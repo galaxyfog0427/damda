@@ -1,14 +1,14 @@
 import { Link } from 'react-router'
+import { FIND_ID, listPath, type ListParams } from '../listParams'
 import styles from './Pagination.module.css'
 
 const WINDOW = 5
 
-const toPage = (page: number) => (page === 1 ? '/' : `/?page=${page}`)
-
-/** current와 total은 화면 기준(1부터)이다. */
-export default function Pagination({ current, total }: { current: number; total: number }) {
+/** current와 total은 화면 기준(1부터)이다. 고른 조건은 유지한 채 쪽만 바꾼다. */
+export default function Pagination({ params, current, total }: { params: ListParams; current: number; total: number }) {
   if (total <= 1) return null
 
+  const toPage = (page: number) => `${listPath({ ...params, page })}#${FIND_ID}`
   const first = Math.max(1, Math.min(current - Math.floor(WINDOW / 2), total - WINDOW + 1))
   const numbers = Array.from({ length: Math.min(WINDOW, total) }, (_, index) => first + index)
 

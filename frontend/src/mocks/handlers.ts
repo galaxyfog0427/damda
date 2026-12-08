@@ -13,7 +13,16 @@ export const handlers = [
   http.get('/api/v1/templates', async ({ query, response }) => {
     await delay(400) // 불러오는 중 화면 확인용
     const number = Number(query.get('page') ?? 0)
-    const content = templates
+    const category = query.get('category')
+    const format = query.get('format')
+    const q = query.get('q')?.toLowerCase()
+    const found = templates.filter(
+      (template) =>
+        (category === null || template.category === category) &&
+        (format === null || template.format === format) &&
+        (q === undefined || template.title.toLowerCase().includes(q)),
+    )
+    const content = found
       .slice(number * PAGE_SIZE, (number + 1) * PAGE_SIZE)
       .map(({ id, title, format, category, accessType, downloadCount, thumbnailUrl, creator }) => ({
         id,
@@ -30,8 +39,8 @@ export const handlers = [
       page: {
         number,
         size: PAGE_SIZE,
-        totalElements: templates.length,
-        totalPages: Math.ceil(templates.length / PAGE_SIZE),
+        totalElements: found.length,
+        totalPages: Math.ceil(found.length / PAGE_SIZE),
       },
     })
   }),

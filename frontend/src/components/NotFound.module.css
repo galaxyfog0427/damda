@@ -1,0 +1,20 @@
+.box {
+  padding-block: 64px;
+  text-align: center;
+}
+
+.message {
+  margin: 0 0 24px;
+  font-size: 22px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  border-radius: 12px;
+  padding: 0 24px;
+  background: var(--vermilion);
+  color: #fff;
+  font-weight: 700;
+}

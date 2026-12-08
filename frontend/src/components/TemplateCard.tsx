@@ -1,28 +1,31 @@
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
 import type { TemplateSummary } from '../api/templates'
-import { scrollKeyOf, type DetailState } from '../navigation'
+import { FORMAT_ICONS } from '../icons'
+import { FORMAT_NAMES } from '../labels'
+import { previewState } from '../navigation'
+import CategoryName from './CategoryName'
+import Icon from './Icon'
 import styles from './TemplateCard.module.css'
-import { Creator, Kind } from './TemplateMeta'
 import Thumbnail from './Thumbnail'
 
 // 카드 전체가 링크 하나다.
 export default function TemplateCard({ template }: { template: TemplateSummary }) {
-  const location = useLocation()
-  const { id, title, thumbnailUrl, category, format, accessType, creator } = template
-  const state: DetailState = {
-    from: { search: location.search, scrollKey: scrollKeyOf(location) },
-    preview: { thumbnailUrl, category },
-  }
+  const { id, title, thumbnailUrl, category, format, accessType } = template
 
   return (
-    <Link to={`/templates/${id}`} state={state} className={styles.card}>
+    <Link to={`/templates/${id}`} state={previewState(template)} className={styles.card}>
       <div className={styles.media}>
-        <Thumbnail id={id} url={thumbnailUrl} category={category} />
-        {accessType === 'DROP_ONLY' && <span className={styles.drop}>드롭</span>}
+        <Thumbnail variant="card" transitionId={id} thumbnailUrl={thumbnailUrl} category={category} title={title} />
+        <span className={`${styles.badge} ${styles.format}`}>
+          <Icon d={FORMAT_ICONS[format]} size={14} />
+          {FORMAT_NAMES[format]}
+        </span>
+        {accessType === 'DROP_ONLY' && <span className={`${styles.badge} ${styles.drop}`}>드롭</span>}
       </div>
-      <Kind category={category} format={format} />
-      <h2 className={styles.title}>{title}</h2>
-      <Creator creator={creator} />
+      <span className={styles.category}>
+        <CategoryName category={category} />
+      </span>
+      <h3 className={styles.title}>{title}</h3>
     </Link>
   )
 }

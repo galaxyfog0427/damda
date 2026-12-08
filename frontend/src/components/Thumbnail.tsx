@@ -1,30 +1,36 @@
 import { useState, ViewTransition } from 'react'
-import type { TemplateSummary } from '../api/templates'
+import type { Preview } from '../navigation'
 import styles from './Thumbnail.module.css'
 
-interface Props {
-  id: number
-  url: string | null
-  category: TemplateSummary['category']
+interface Props extends Preview {
+  variant: 'card' | 'related' | 'detail' | 'hero'
+  /** 주면 같은 id의 썸네일끼리 화면 전환 때 이어진다. 한 화면에 같은 id가 둘이면 안 된다. */
+  transitionId?: number
 }
 
-// 1.91:1 썸네일. 주소가 없거나 불러오지 못하면 대체 모양을 그린다.
-// 같은 id의 목록 썸네일과 상세 썸네일은 화면 전환 때 서로 이어진다.
-export default function Thumbnail({ id, url, category }: Props) {
+// 1.91:1 썸네일. 주소가 없거나 불러오지 못하면 카테고리 색 바탕에 제목을 쓴다.
+export default function Thumbnail({ thumbnailUrl, category, title, variant, transitionId }: Props) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
 
-  return (
-    <ViewTransition name={`thumb-${id}`} default="none" share="thumb-morph">
-      <div className={`${styles.frame} cat-${category}`}>
-        {url !== null && url !== failedUrl ? (
-          // 제목이 바로 옆에 있어서 alt는 비운다.
-          <img className={styles.image} src={url} alt="" onError={() => setFailedUrl(url)} />
-        ) : (
-          <div className={styles.fallback}>
-            <img src="/brand/damda-mark.svg" alt="" />
-          </div>
-        )}
+  const picture =
+    thumbnailUrl !== null && thumbnailUrl !== failedUrl ? (
+      // 제목이 바로 옆에 있어서 alt는 비운다.
+      <img
+        className={`${styles.image} ${styles[variant]}`}
+        src={thumbnailUrl}
+        alt=""
+        onError={() => setFailedUrl(thumbnailUrl)}
+      />
+    ) : (
+      <div className={`${styles.fallback} ${styles[variant]} cat-${category}`} aria-hidden="true">
+        <span>{title}</span>
       </div>
+    )
+
+  if (transitionId === undefined) return picture
+  return (
+    <ViewTransition name={`thumb-${transitionId}`} default="none" share="thumb-morph">
+      {picture}
     </ViewTransition>
   )
 }
