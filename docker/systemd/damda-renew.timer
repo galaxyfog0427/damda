@@ -1,0 +1,13 @@
+# 서버 자리: /etc/systemd/system/damda-renew.timer (root, 644)
+# 하루 두 번(서버 시각 03시·15시) + 무작위로 최대 1시간 늦춤(Let's Encrypt에 정각 요청이 몰리지 않게).
+# Persistent: 서버가 꺼져 있어 놓친 때는 켜진 뒤 한 번 돈다
+[Unit]
+Description=damda 인증서 갱신 하루 두 번
+
+[Timer]
+OnCalendar=*-*-* 03,15:00:00
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

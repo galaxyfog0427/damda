@@ -5,8 +5,17 @@ name: damda
 services:
   web:
     image: ghcr.io/galaxyfog0427/damda-web:${TAG:?TAG가 필요합니다}
+    depends_on:
+      - api
     ports:
       - "80:80"
+      - "443:443"
+    volumes:
+      # 인증서 (ADR-0013 결정 3). live의 파일은 archive를 가리키는 바로가기라 둘 다 연결한다
+      - /etc/letsencrypt/live:/etc/letsencrypt/live:ro
+      - /etc/letsencrypt/archive:/etc/letsencrypt/archive:ro
+      # certbot(webroot)이 놓는 확인 쪽지
+      - /var/www/certbot:/var/www/certbot:ro
     restart: unless-stopped
 
   api:

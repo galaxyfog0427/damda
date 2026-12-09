@@ -1,0 +1,44 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+.media {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.format {
+  bottom: 10px;
+  left: 10px;
+}
+
+.drop {
+  top: 10px;
+  right: 10px;
+}
+
+.category {
+  font-size: 13px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+}

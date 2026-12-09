@@ -1,0 +1,53 @@
+.image,
+.fallback {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.91;
+}
+
+.image {
+  object-fit: cover;
+  border: 1px solid var(--line-soft);
+}
+
+.fallback {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-top: 6px solid var(--cat);
+  padding: 0 28px;
+  background: var(--cat-tint);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.fallback span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.card {
+  border-radius: 12px;
+}
+
+.related {
+  border-radius: 12px;
+}
+
+.fallback.related {
+  border-top-width: 5px;
+  padding: 0 22px;
+  font-size: 19px;
+}
+
+.detail {
+  border-radius: 16px;
+}
+
+.hero {
+  border-radius: 14px;
+}
