@@ -99,8 +99,44 @@ public class TemplateApiTest {
     }
 
     @Test
+    @DisplayName("내린 것도 404")
+    void detail_unpublished_404() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1005"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TEMPLATE_NOT_FOUND"));
+    }
+
+    @Test
     @DisplayName("HEAD도 공개")
     void head_list_200() throws Exception {
         mockMvc.perform(head("/api/v1/templates")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("한 쪽은 20개")
+    @Sql({"/sql/templates.sql", "/sql/templates-page.sql"})
+    void list_pageSize20() throws Exception {
+        mockMvc.perform(get("/api/v1/templates"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(20))
+                .andExpect(jsonPath("$.page.totalElements").value(21))
+                .andExpect(jsonPath("$.page.totalPages").value(2));
+    }
+
+    @Test
+    @DisplayName("다음 쪽에 나머지")
+    @Sql({"/sql/templates.sql", "/sql/templates-page.sql"})
+    void list_secondPage() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("page", "1"))
+                .andExpect(jsonPath("$.content[*].id").value(contains(1001)))
+                .andExpect(jsonPath("$.page.number").value(1));
+    }
+
+    @Test
+    @DisplayName("검색어 100자 초과는 400")
+    void list_queryTooLong_400() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("q", "가".repeat(101)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
     }
 }

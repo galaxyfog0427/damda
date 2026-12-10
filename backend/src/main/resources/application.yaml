@@ -22,4 +22,4 @@ management:
 
 damda:
   thumbnail:
-    base-url: https://kr.object.ncloudstorage.com/BUCKET
+    base-url: https://kr.object.ncloudstorage.com/damda-thumbnails
