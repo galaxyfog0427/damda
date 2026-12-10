@@ -65,5 +65,6 @@ export const templates: TemplateDetail[] = TITLES.map(([title, category, format]
     downloadCount: id % 4 === 0 ? 0 : id * 7,
     thumbnailUrl: thumbnail(id, category),
     creator: id % 5 === 0 ? { name: '민트노트', official: false } : { name: 'damda', official: true },
+    firstPublishedAt: new Date(Date.UTC(2026, 11, 1) - index * 86_400_000).toISOString(),
   }
 })

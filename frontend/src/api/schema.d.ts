@@ -317,6 +317,8 @@ export interface components {
             description: string;
             /** Format: int64 */
             downloadCount: number;
+            /** Format: date-time */
+            firstPublishedAt: string;
             /** @enum {string} */
             format: "NOTION" | "PPT";
             /** Format: int64 */
@@ -332,6 +334,8 @@ export interface components {
             creator: components["schemas"]["TemplateCreatorResponse"];
             /** Format: int64 */
             downloadCount: number;
+            /** Format: date-time */
+            firstPublishedAt: string;
             /** @enum {string} */
             format: "NOTION" | "PPT";
             /** Format: int64 */

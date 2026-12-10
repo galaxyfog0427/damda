@@ -24,7 +24,7 @@ export const handlers = [
     )
     const content = found
       .slice(number * PAGE_SIZE, (number + 1) * PAGE_SIZE)
-      .map(({ id, title, format, category, accessType, downloadCount, thumbnailUrl, creator }) => ({
+      .map(({ id, title, format, category, accessType, downloadCount, thumbnailUrl, creator, firstPublishedAt }) => ({
         id,
         title,
         format,
@@ -33,6 +33,7 @@ export const handlers = [
         downloadCount,
         thumbnailUrl,
         creator,
+        firstPublishedAt,
       }))
     return response(200).json({
       content,
