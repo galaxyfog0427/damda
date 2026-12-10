@@ -254,6 +254,8 @@ paths:
           type:
           - string
           - "null"
+          maxLength: 100
+          minLength: 0
       - in: query
         name: page
         required: false
@@ -618,6 +620,9 @@ components:
         downloadCount:
           type: integer
           format: int64
+        firstPublishedAt:
+          type: string
+          format: date-time
         format:
           type: string
           enum:
@@ -639,6 +644,7 @@ components:
       - deliveryType
       - description
       - downloadCount
+      - firstPublishedAt
       - format
       - id
       - thumbnailUrl
@@ -665,6 +671,9 @@ components:
         downloadCount:
           type: integer
           format: int64
+        firstPublishedAt:
+          type: string
+          format: date-time
         format:
           type: string
           enum:
@@ -684,6 +693,7 @@ components:
       - category
       - creator
       - downloadCount
+      - firstPublishedAt
       - format
       - id
       - thumbnailUrl
