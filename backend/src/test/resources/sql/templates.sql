@@ -1,4 +1,10 @@
 -- TemplateApiTest 데이터. 테스트마다 넣고 @Transactional이 되돌린다.
+
+-- 시드(V2)가 넣은 템플릿을 먼저 지운다. 테스트는 자기가 넣은 줄만 본다(ERD 7번). 테스트가 끝나면 되돌려져 시드는 남는다.
+-- 받은 수 줄이 템플릿을 가리키므로(외래 키) 받은 수부터 지운다. TRUNCATE는 외래 키에 막히고, 되돌릴 수도 없다.
+DELETE FROM template_stat;
+DELETE FROM template;
+
 INSERT INTO member (id, nickname, status, terms_version, created_at, updated_at)
 VALUES (1001, 'damda', 'ACTIVE', 'v1', NOW(6), NOW(6));
 
