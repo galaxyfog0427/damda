@@ -73,6 +73,8 @@ docker compose logs api --tail 100
 
 되돌릴 이름표 찾기: 서버 `sudo journalctl -t damda-deploy --no-pager`의 `성공: A → B` 줄, 또는 GitHub 패키지 화면(`damda-api`)의 이름표 목록.
 
+되돌릴 수 있는 이름표는 https가 들어간 `47de39c`(#86)부터다. 그 앞의 상자는 http에서 바로 답해서 배포 확인에서 실패한다(#87).
+
 비상(GitHub이나 Tailscale 신원 연동이 안 될 때): `ssh damda` → `sudo -iu deploy` → `/opt/damda/deploy.sh 이름표`. 손으로 부르면 지문 대조는 건너뛴다.
 
 DB는 되돌리지 않는다(결정 8). 표를 바꾸는 변경은 "더하기 → 옮기기 → 빼기"를 서로 다른 배포로 나눈다.

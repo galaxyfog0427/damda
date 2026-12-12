@@ -16,7 +16,7 @@ SITE=damda.dev
 WEB_URL="http://$SITE/"
 API_URL="http://$SITE/api/v1/templates"
 # 손님처럼 http로 들어가 https로 한 번 넘겨받고, 마지막에 닿은 주소가 https://인지 본다 (#87).
-# http에서 바로 답하면 실패다(https가 없던 b2c69f6 이전 상자로는 되돌릴 수 없다).
+# http에서 바로 답하면 실패다(https가 없던 47de39c 이전 상자로는 되돌릴 수 없다).
 # 주소록(DNS) 대신 이 서버(127.0.0.1)로 가고, 인증서는 진짜로 검사한다 (-k 없음)
 SITE_CURL=(--resolve "$SITE:80:127.0.0.1" --resolve "$SITE:443:127.0.0.1" --location --max-redirs 1 --proto-redir "=https")
 READY_SECONDS=90
