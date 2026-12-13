@@ -372,6 +372,7 @@ components:
           - NOT_FOUND
           - NOT_IMPLEMENTED
           - PASSWORD_MISMATCH
+          - PRELAUNCH_LOCKED
           - TEMPLATE_NOT_DOWNLOADABLE
           - TEMPLATE_NOT_FOUND
           - TOO_MANY_REQUESTS
