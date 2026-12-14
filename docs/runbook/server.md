@@ -13,7 +13,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 7. tailnet으로 접속하고 호스트 키 지문 대조
 8. root·비밀번호 로그인 끄기, `AllowUsers`
 9. ACG에서 22 지우기(여기까지가 22 열린 구간)
-10. 자동 보안 업데이트, Docker(공식 저장소), journald 89일, 스왑 2GB, `/opt/damda/.env`, 안 쓰는 문 닫기
+10. 자동 보안 업데이트, Docker(공식 저장소), journald 89일·합 2GB, 스왑 2GB, `/opt/damda/.env`, 안 쓰는 문 닫기
 11. 재부팅 시험
 12. 첫 배포(손으로), 배포 열쇠, 자동 배포(deploy.md)
 13. 인증서: certbot, 첫 발급, 갱신 타이머(cert.md)
@@ -41,7 +41,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 | `/opt/damda/.env` | deploy, 600 | 비밀값. 저장소에는 이름만(`docker/.env.example`) |
 | `/home/deploy/.ssh/authorized_keys` | deploy, 600 | CI 열쇠 한 줄. `restrict,from="100.64.0.0/10",command="/opt/damda/deploy.sh"` |
 | `/etc/ssh/sshd_config.d/00-damda.conf` | root | 열쇠 로그인만, root 금지, `AllowUsers` |
-| `/etc/systemd/journald.conf.d/zz-damda.conf` | root | 로그 89일 |
+| `/etc/systemd/journald.conf.d/zz-damda.conf` | root | 로그 89일, 합 2GB까지(ADR-0014 결정 4) |
 | `/etc/sysctl.d/99-damda.conf` | root | swappiness 10 |
 | `/etc/docker/daemon.json` | root | 컨테이너 로그도 journald로 |
 | `/etc/letsencrypt/` | root | 인증서(certbot이 씀). web에는 `live`·`archive`만 읽기 전용으로 연결 |
@@ -80,3 +80,18 @@ MySQL 비밀번호는 예외다(해 보지 않음). MySQL은 처음 켤 때만 `
 4. 고친 뒤 22 줄을 지운다.
 
 배포 열쇠는 `from=`으로 tailnet 주소에서만 받으므로, 22를 열어도 인터넷에서는 쓸 수 없다.
+
+## 6. 비용이 갑자기 늘 때
+
+ADR-0015 결정 5. 전송 요금만 세는 예산(월 3,000원)을 넘으면 운영 메일로 알림이 온다. 예산 자료는 하루 늦게 모인다.
+
+1. NCP 콘솔 → Cost Explorer → Cost Insight에서 늘어난 항목을 본다. `Network - Object Storage`면 창고에서 나간 것, `Network - Server&LoadBalancer`면 서버에서 나간 것이다.
+2. 창고면 썸네일 공개를 끈다: Object Storage → 썸네일 버킷 → 파일을 골라 공개 설정을 "공개 안 함"으로 바꾼다 [확인 필요: 여러 파일을 한 번에 바꾸는 메뉴]. 화면은 그림을 받지 못하면 카테고리 색과 제목을 보여 주므로 사이트는 그대로 돈다. 템플릿 파일은 비공개라 받으려면 만료 링크가 필요하고, 그 링크는 받기 API에서만 나온다.
+3. 서버면 접속 로그에서 요청이 많은 IP를 본다(접속 로그 줄의 첫 칸이 IP다).
+
+   ```
+   sudo journalctl -t damda-web-1 --since today -o cat | awk '{print $1}' | sort | uniq -c | sort -rn | head
+   ```
+
+   막는 길은 VPC의 Network ACL(거부 규칙)이다 [확인 필요: 처음 쓸 때 화면]. 레이트 리밋(11번)이 들어간 뒤에는 그쪽이 먼저 막는다.
+4. 진정되면 공개를 되돌리고, 원인과 막을 일을 주간 점검에 적는다. 같은 일이 다시 생기면 문지기(CDN 또는 Nginx, ADR-0015 결정 5)를 앞당긴다.
