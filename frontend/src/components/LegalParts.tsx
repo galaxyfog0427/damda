@@ -6,7 +6,8 @@ export function Mail({ address }: { address: string }) {
   return <a href={`mailto:${address}`}>{address}</a>
 }
 
-// 문구에 적힌 바깥 사이트 주소. 글자는 문구 그대로 두고, 주소에 https://만 붙인다.
+// 문구에 적힌 바깥 사이트 주소의 링크. 보이는 글자(children)는 문구 그대로 두고, 이동할 주소(href)는 부르는 쪽이 넘긴다.
+// 글자가 `www.kopico.go.kr`처럼 https://가 없는 곳은 href에만 https://를 붙여 넘긴다.
 export function Ext({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href}>{children}</a>
 }
