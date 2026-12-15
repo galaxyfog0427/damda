@@ -1,5 +1,5 @@
 import { ViewTransition } from 'react'
-import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import styles from './App.module.css'
 import DropStrip from './components/DropStrip'
 import SiteHeader from './components/SiteHeader'
@@ -22,7 +22,15 @@ export default function App() {
         </ViewTransition>
       </main>
       <footer className={styles.footer}>
-        <div className="container">
+        <div className={`container ${styles.footerInner}`}>
+          <nav aria-label="약관" className={styles.footerLinks}>
+            <Link to="/privacy" className={styles.privacyLink}>
+              개인정보 처리방침
+            </Link>
+            <Link to="/terms" className={styles.termsLink}>
+              이용약관
+            </Link>
+          </nav>
           damda는 개인이 운영하는 사이트로 Notion Labs, Inc.와 관계없어요. Notion은 Notion Labs, Inc.의 상표예요.
         </div>
       </footer>

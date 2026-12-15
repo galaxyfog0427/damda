@@ -16,3 +16,25 @@
   font-size: 13px;
   line-height: 1.7;
 }
+
+.footerInner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 14px;
+}
+
+.privacyLink {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.termsLink {
+  color: var(--ink-mid);
+}
