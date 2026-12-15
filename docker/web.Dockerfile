@@ -2,7 +2,7 @@
 #   docker build -f docker/web.Dockerfile -t damda-web:local .
 
 # ---- 1단계: 화면 빌드 (.nvmrc와 같은 Node 24) ----
-FROM node:24.23.0-alpine AS build
+FROM node:24.24.0-alpine AS build
 WORKDIR /src/frontend
 
 # 의존성 목록만 먼저 복사해 npm ci 층을 재사용한다
