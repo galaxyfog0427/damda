@@ -2,7 +2,7 @@
 #   docker build -f docker/web.Dockerfile -t damda-web:local .
 
 # ---- 1단계: 화면 빌드 (.nvmrc와 같은 Node 24) ----
-FROM node:24.23.0-alpine AS build
+FROM node:24.24.0-alpine AS build
 WORKDIR /src/frontend
 
 # 의존성 목록만 먼저 복사해 npm ci 층을 재사용한다
@@ -12,7 +12,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- 2단계: Nginx (upstream resolve 때문에 1.27.3 이상) ----
-FROM nginx:1.30.8-alpine
+FROM nginx:1.30.9-alpine
 
 # 이미지에 들어 있는 기본 사이트 설정을 지우고 우리 것만 둔다
 RUN rm /etc/nginx/conf.d/default.conf
