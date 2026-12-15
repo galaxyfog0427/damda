@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>A안 수정 첫 화면</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#C8511B;text-decoration:none}a:hover{text-decoration:underline}
+*{box-sizing:border-box}
+button{font:inherit}
+</style>
+</helmet>
+<div style="font-family:'Noto Sans KR',sans-serif;color:#22201E;word-break:keep-all;min-height:100vh;display:flex;flex-direction:column">
+  <sc-if value="{{drop}}" hint-placeholder-val="{{true}}">
+    <div style="background:#22201E;color:#fff">
+      <div style="max-width:1160px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px">
+        <span style="padding:2px 10px;border-radius:999px;background:#F26B1D;color:#22201E;font-weight:700">다음 드롭</span>
+        <strong style="font-size:15px">[날짜] [시각]</strong>
+        <span style="color:#D9D3CC">[드롭 템플릿 이름] · [수량]개 한정</span>
+        <a href="#" style="margin-left:auto;color:#FFB98A;font-weight:700">알림 받기</a>
+      </div>
+    </div>
+  </sc-if>
+
+  <header style="border-bottom:1px solid #E8E2DC">
+    <div style="max-width:1160px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:32px;flex-wrap:wrap">
+      <a href="#"><img src="BRAND_LOCKUP" alt="damda" style="height:30px;display:block"></a>
+      <nav style="display:flex;gap:24px;font-size:15px;font-weight:500">
+        <a href="#find" style="color:#22201E">템플릿 찾기</a>
+        <a href="#" style="color:#22201E">드롭</a>
+      </nav>
+      <label style="margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid #E8E2DC;border-radius:999px;padding:0 16px;height:44px;min-width:260px;color:#6E6760;font-size:14px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6760" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <input type="search" placeholder="템플릿 찾기 (예: 플래너)" aria-label="템플릿 찾기" style="border:0;outline:0;font:inherit;width:100%;background:transparent">
+      </label>
+    </div>
+  </header>
+
+  <section style="background:#FFF7F1">
+    <div style="max-width:1160px;margin:0 auto;padding:52px 24px;display:flex;gap:48px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1 1 420px;min-width:0">
+        <p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#C8511B">공부·취업·업무·생활에 바로 쓰는 템플릿</p>
+        <h1 style="margin:0;font-size:48px;line-height:1.25;letter-spacing:-0.02em">필요한 템플릿을<br>골라 담아 가세요</h1>
+        <p style="margin:20px 0 28px;font-size:18px;line-height:1.7;color:#4A4540;max-width:30em">템플릿마다 바로 쓸 수 있는 형식으로 만들어 두었어요. 열어 보고 마음에 들면 그대로 가져가세요.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a href="#find" style="display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:12px;background:#C8511B;color:#fff;font-weight:700;font-size:16px">템플릿 둘러보기</a>
+        </div>
+      </div>
+      <a href="Detail.dc.html" style="flex:1 1 460px;min-width:0;display:block;color:#22201E" aria-label="새로 담은 템플릿 보기">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:14px;font-weight:700">
+          <span style="padding:2px 10px;border-radius:999px;background:#22201E;color:#fff;font-size:12px">NEW</span>새로 담은 템플릿
+        </div>
+        <div style="position:relative;height:300px" aria-hidden="true">
+          <img src="THUMB_PLANNER" alt="" style="position:absolute;left:6%;top:0;width:76%;border-radius:14px;box-shadow:0 12px 32px rgba(60,40,20,.14);transform:rotate(-3deg)">
+          <img src="THUMB_STUDY" alt="" style="position:absolute;left:18%;top:60px;width:76%;border-radius:14px;box-shadow:0 12px 32px rgba(60,40,20,.14);transform:rotate(2deg)">
+          <img src="THUMB_WORK" alt="" style="position:absolute;left:2%;top:120px;width:76%;border-radius:14px;box-shadow:0 12px 32px rgba(60,40,20,.16)">
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section id="find" style="max-width:1160px;width:100%;margin:0 auto;padding:44px 24px 8px">
+    <h2 style="margin:0 0 18px;font-size:22px">무엇에 쓸 템플릿을 찾으세요?</h2>
+    <div role="group" aria-label="카테고리" style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+        <button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0;border:0;background:transparent;cursor:pointer;color:#22201E">
+          <span style="width:76px;height:76px;border-radius:24px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;box-shadow:{{c.ring}}" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="{{c.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
+          </span>
+          <span style="font-size:15px;font-weight:{{c.weight}}">{{c.short}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <sc-if value="{{hasSubs}}" hint-placeholder-val="{{false}}">
+      <div role="group" aria-label="세부 종류" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid #EFEAE4">
+        <sc-for list="{{subs}}" as="u" hint-placeholder-count="4">
+          <button type="button" onClick="{{u.pick}}" aria-pressed="{{u.on}}" style="height:38px;padding:0 16px;border-radius:999px;border:1px solid {{u.border}};background:{{u.bg}};color:{{u.fg}};font-size:14px;font-weight:500;cursor:pointer">{{u.name}}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </section>
+
+  <section style="max-width:1160px;width:100%;margin:0 auto;padding:28px 24px 64px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px">
+      <h2 style="margin:0;font-size:22px">{{heading}} <span style="font-size:15px;font-weight:500;color:#6E6760">{{shownCount}}개</span></h2>
+      <div role="group" aria-label="받는 형식" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <div style="display:flex;padding:4px;border-radius:14px;background:#F5F2EE;gap:4px">
+          <sc-for list="{{fmts}}" as="f" hint-placeholder-count="4">
+            <button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;border-radius:10px;background:{{f.bg}};box-shadow:{{f.shadow}};color:#22201E;font-size:14px;font-weight:{{f.weight}};cursor:pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22201E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.d}}"></path></svg>
+              {{f.name}} <span style="color:#6E6760;font-weight:400">{{f.count}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px">
+      <sc-for list="{{items}}" as="t" hint-placeholder-count="6">
+        <sc-if value="{{t.isAd}}" hint-placeholder-val="{{false}}">
+          <a href="#" style="display:flex;flex-direction:column;gap:10px;color:#22201E">
+            <div style="width:100%;aspect-ratio:1.91;border-radius:12px;background:#F5F2EE;border:1px dashed #CFC7BE;display:flex;align-items:center;justify-content:center;color:#6E6760;font-size:15px">[광고 그림 1200×630]</div>
+            <span style="align-self:flex-start;padding:1px 8px;border-radius:6px;border:1px solid #CFC7BE;font-size:12px;font-weight:700;color:#4A4540">광고</span>
+            <span style="font-size:18px;font-weight:700;line-height:1.4">{{t.title}}</span>
+          </a>
+        </sc-if>
+        <sc-if value="{{t.notAd}}" hint-placeholder-val="{{true}}">
+        <a href="Detail.dc.html" style="display:flex;flex-direction:column;gap:10px;color:#22201E">
+          <div style="position:relative">
+            <sc-if value="{{t.img}}" hint-placeholder-val="{{true}}">
+              <img src="{{t.img}}" alt="" style="width:100%;aspect-ratio:1.91;object-fit:cover;border-radius:12px;border:1px solid #EFEAE4;display:block">
+            </sc-if>
+            <sc-if value="{{t.noImg}}" hint-placeholder-val="{{false}}">
+              <div style="width:100%;aspect-ratio:1.91;border-radius:12px;background:{{t.tint}};border-top:6px solid {{t.color}};display:flex;align-items:center;padding:0 28px;font-size:21px;font-weight:700;line-height:1.35">{{t.title}}</div>
+            </sc-if>
+            <span style="position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.95);box-shadow:0 1px 3px rgba(0,0,0,.12);font-size:13px;font-weight:700">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22201E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.fd}}"></path></svg>{{t.fmt}}
+            </span>
+            <sc-if value="{{t.isNew}}" hint-placeholder-val="{{false}}">
+              <span style="position:absolute;right:10px;top:10px;padding:2px 9px;border-radius:999px;background:#22201E;color:#fff;font-size:12px;font-weight:700">NEW</span>
+            </sc-if>
+          </div>
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:{{t.ink}};font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:{{t.color}}"></span>{{t.cat}}</span>
+          <span style="font-size:18px;font-weight:700;line-height:1.4">{{t.title}}</span>
+        </a>
+        </sc-if>
+      </sc-for>
+    </div>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+      <p style="margin:24px 0 0;padding:32px;border-radius:16px;background:#FAF8F5;text-align:center;color:#4A4540;font-size:16px">이 조건에 맞는 템플릿은 아직 없어요. 형식이나 카테고리를 바꿔 보세요.</p>
+    </sc-if>
+  </section>
+
+  <footer style="margin-top:auto;border-top:1px solid #E8E2DC;background:#FAF8F5">
+    <div style="max-width:1160px;margin:0 auto;padding:28px 24px;font-size:13px;line-height:1.7;color:#6E6760">damda는 개인이 운영하는 사이트로 Notion Labs, Inc.와 관계없어요. Notion은 Notion Labs, Inc.의 상표예요.</div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dropScheduled":{"editor":"boolean","default":true},"pdfExists":{"editor":"boolean","default":true},"showAd":{"editor":"boolean","default":false},"manyCategories":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":2000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cat: 'ALL', fmt: 'ALL', more: false, sub: 'ALL' }; }
+  renderVals() {
+    const rr = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + r + 'h' + (2 * r - w) + 'a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + (-r) + 'v' + (2 * r - h) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + (-r) + 'z';
+    const grid4 = rr(4, 4, 7, 7, 1.5) + rr(13, 4, 7, 7, 1.5) + rr(4, 13, 7, 7, 1.5) + rr(13, 13, 7, 7, 1.5);
+    const C = {
+      ALL: ['전체', '전체', '#C8511B', '#C8511B', '#FFF1E6', grid4],
+      PLANNER: ['플래너', '플래너·일정', '#337EA9', '#2F759D', '#EEF4F8', rr(3, 5, 18, 16, 2.5) + 'M3 10h18M8 3v4M16 3v4M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01'],
+      STUDY: ['공부', '공부·노트', '#448361', '#3F795A', '#EEF5F1', 'M2.5 6.6c2.8-1.6 6-1.6 9.5.8 3.5-2.4 6.7-2.4 9.5-.8v12c-2.8-1.4-6-1.4-9.5.8-3.5-2.2-6.7-2.2-9.5-.8zM12 7.4v12'],
+      CAREER: ['취업', '취업·커리어', '#C9585B', '#A63D40', '#FBEFEF', rr(3, 8, 18, 12, 2.5) + 'M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13.5h18'],
+      WORK: ['업무', '업무·프로젝트', '#9F6B53', '#93634D', '#F5EFEC', rr(3, 4, 5, 16, 1.5) + rr(9.5, 4, 5, 11, 1.5) + rr(16, 4, 5, 7, 1.5)],
+      LIFE: ['생활', '생활·기록', '#B8822A', '#8F6621', '#FAF3E6', 'M6 9h9a1 1 0 0 1 1 1v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-4a1 1 0 0 1 1-1zM16 10.5h1.5a2.25 2.25 0 0 1 0 4.5H16M8.5 3.5c-.6.8-.6 1.7 0 2.5M12.5 3.5c-.6.8-.6 1.7 0 2.5'],
+      PRESENTATION: ['발표', '발표·문서', '#787774', '#706F6C', '#F2F2F1', rr(3, 4, 18, 12, 2) + 'M12 16v4M8.5 21h7M7 12l3-3 2 2 4-4']
+    };
+    const F = {
+      ALL: ['전체', grid4],
+      NOTION: ['노션', rr(4, 3, 16, 18, 2.5) + 'M9.5 16V8l5 8V8'],
+      PPT: ['PPT', rr(3, 4, 18, 12, 2) + 'M12 16v4M8.5 21h7M7 8h10M7 12h6'],
+      PDF: ['PDF', 'M14 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7zM14 3v4h4M9 13h6M9 17h4']
+    };
+    const pdf = this.props.pdfExists ?? true;
+    const all = [
+      ['개발자 취업 준비 플래너', 'CAREER', 'NOTION', null, true],
+      ['경험 정리·자기소개서 노트', 'CAREER', 'NOTION', null, true],
+      ['기본 발표 템플릿', 'PRESENTATION', 'PPT', null, false],
+      ['발표 준비 노트', 'PRESENTATION', 'NOTION', null, false],
+      ['독서 기록장', 'LIFE', 'NOTION', null, false],
+      ['팀 프로젝트 보드', 'WORK', 'NOTION', 'THUMB_WORK', false],
+      ['수업 노트·과제 관리', 'STUDY', 'NOTION', 'THUMB_STUDY', false],
+      ['목표·돌아보기 주간 플래너', 'PLANNER', 'NOTION', 'THUMB_PLANNER', false]
+    ].concat(pdf ? [['[PDF 템플릿 이름]', 'STUDY', 'PDF', null, true]] : []);
+    const { cat, fmt } = this.state;
+    const inCat = all.filter((r) => cat === 'ALL' || r[1] === cat);
+    const shown = inCat.filter((r) => fmt === 'ALL' || r[2] === fmt);
+    const EXTRA = {
+      TRAVEL: ['여행', '여행·나들이', '#2E7D8C', '#2A6F7C', '#EAF4F6', 'M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
+      MONEY: ['가계부', '가계부·돈 관리', '#5F7A2E', '#536B28', '#F1F5E8', rr(3, 6, 18, 14, 2.5) + 'M3 10.5h18M15.5 15h2'],
+      HEALTH: ['건강', '건강·운동', '#B04A6B', '#9C3F5E', '#FAEEF2', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+      HOBBY: ['취미', '취미·창작', '#55606E', '#4C5662', '#EFF1F3', 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z'],
+      GROWTH: ['자기계발', '자기계발', '#3F7A3A', '#386C34', '#EDF5EC', 'M12 20v-8M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14.5c0-3-2.5-5-6-5 0 3 2.5 5 6 5z']
+    };
+    const ALLC = Object.assign({}, C, (this.props.manyCategories ?? true) ? EXTRA : {});
+    const keys = Object.keys(ALLC);
+    const LIMIT = 8;
+    const tooMany = keys.length > LIMIT;
+    const shownKeys = tooMany && !this.state.more ? keys.slice(0, LIMIT - 1) : keys;
+    const tile = (k) => ({
+      short: ALLC[k][0], color: ALLC[k][3], tint: ALLC[k][4], d: ALLC[k][5], on: cat === k,
+      ring: cat === k ? '0 0 0 2px ' + ALLC[k][3] : 'none', weight: cat === k ? 700 : 500,
+      pick: () => this.setState({ cat: k, sub: 'ALL' })
+    });
+    const cats = shownKeys.map(tile);
+    if (tooMany) cats.push({
+      short: this.state.more ? '접기' : '더보기', color: '#4A4540', tint: '#F2F2F1', on: false, ring: 'none', weight: 500,
+      d: this.state.more ? 'M6 15l6-6 6 6' : 'M6 12h.01M12 12h.01M18 12h.01',
+      pick: () => this.setState({ more: !this.state.more })
+    });
+    const SUBS = { PLANNER: ['주간', '월간', '습관'], STUDY: ['수업 노트', '시험 준비', '독서'], CAREER: ['지원 관리', '자기소개서', '면접 준비'] };
+    const subList = SUBS[cat] || [];
+    const subs = ['ALL'].concat(subList).map((n) => {
+      const on = this.state.sub === n;
+      return { name: n === 'ALL' ? '전체' : n, on, bg: on ? '#22201E' : '#fff', fg: on ? '#fff' : '#22201E', border: on ? '#22201E' : '#E8E2DC', pick: () => this.setState({ sub: n }) };
+    });
+    const fmts = Object.keys(F).filter((k) => k === 'ALL' || inCat.some((r) => r[2] === k) || (k !== 'PDF' || pdf)).map((k) => ({
+      name: F[k][0], d: F[k][1], on: fmt === k,
+      count: k === 'ALL' ? inCat.length : inCat.filter((r) => r[2] === k).length,
+      bg: fmt === k ? '#fff' : 'transparent', shadow: fmt === k ? '0 1px 3px rgba(0,0,0,.12)' : 'none', weight: fmt === k ? 700 : 500,
+      pick: () => this.setState({ fmt: k })
+    }));
+    const items = shown.map(([title, k, f, img, isNew]) => ({
+      title, img, noImg: !img, isNew, isAd: false, notAd: true, cat: C[k][1], color: C[k][2], ink: C[k][3], tint: C[k][4], fmt: F[f][0], fd: F[f][1]
+    }));
+    if ((this.props.showAd ?? false) && items.length > 6) items.splice(6, 0, { isAd: true, notAd: false, title: '[광고 제목]' });
+    return {
+      drop: this.props.dropScheduled ?? true, cats, fmts, items, subs,
+      heading: cat === 'ALL' ? '새로 담은 템플릿' : ALLC[cat][1] + ' 템플릿', hasSubs: subList.length > 0,
+      shownCount: items.length, empty: items.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

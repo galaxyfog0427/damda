@@ -1,0 +1,30 @@
+.box {
+  border-radius: 16px;
+  padding: 32px;
+  background: var(--paper);
+  color: var(--ink-mid);
+  text-align: center;
+}
+
+.message {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.trace {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.retry {
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  padding: 0 20px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}

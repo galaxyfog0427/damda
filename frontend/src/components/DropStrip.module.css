@@ -1,0 +1,14 @@
+.strip {
+  background: var(--ink);
+  padding-block: 10px;
+  font-size: 14px;
+}
+
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--tangerine);
+  color: var(--ink);
+  font-weight: 700;
+}

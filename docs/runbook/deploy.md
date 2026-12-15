@@ -21,7 +21,7 @@ main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
 | 3 | 잠금(배포는 한 번에 하나) | "다른 배포가 도는 중" |
 | 4 | 지금 떠 있는 api의 이름표를 "이전"으로 기억 | |
 | 5 | 이미지 받기 → 띄우기 | 받기 실패면 멈춤 + Slack, 떠 있는 것은 그대로 |
-| 6 | 준비됨(최대 90초) → 화면에 `/assets/` → API가 5xx가 아님(501은 아직 만들지 않은 기능이라 예외) | 이전 이름표로 되돌림 + Slack |
+| 6 | 준비됨(최대 90초) → 화면: http로 들어가 https로 넘겨받고 `/assets/`가 있음 → API: https로 끝나고 5xx가 아님(501은 아직 만들지 않은 기능이라 예외). http에서 바로 답하면 실패(#87) | 이전 이름표로 되돌림 + Slack |
 | 7 | 성공: 만든 지 7일 넘은 이미지 중 지금 쓰지 않는 것을 정리. 직전 이미지도 지워질 수 있지만, 되돌릴 때 GHCR에서 다시 받는다 | |
 
 결과 보는 곳:
@@ -72,6 +72,8 @@ docker compose logs api --tail 100
 기본: GitHub → Actions → Deploy → Run workflow → 이름표 칸에 되돌릴 이름표 → Run workflow. 평소 배포와 같은 길이라 지문 대조와 확인을 모두 거친다.
 
 되돌릴 이름표 찾기: 서버 `sudo journalctl -t damda-deploy --no-pager`의 `성공: A → B` 줄, 또는 GitHub 패키지 화면(`damda-api`)의 이름표 목록.
+
+되돌릴 수 있는 이름표는 https가 들어간 `47de39c`(#86)부터다. 그 앞의 상자는 http에서 바로 답해서 배포 확인에서 실패한다(#87).
 
 비상(GitHub이나 Tailscale 신원 연동이 안 될 때): `ssh damda` → `sudo -iu deploy` → `/opt/damda/deploy.sh 이름표`. 손으로 부르면 지문 대조는 건너뛴다.
 

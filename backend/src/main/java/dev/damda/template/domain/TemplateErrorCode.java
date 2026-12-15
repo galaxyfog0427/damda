@@ -5,7 +5,7 @@ import org.slf4j.event.Level;
 import org.springframework.http.HttpStatus;
 
 public enum TemplateErrorCode implements ErrorCode {
-    TEMPLATE_NOT_FOUND(HttpStatus.NOT_FOUND, "템플릿을 찾을 수 없습니다.", Level.INFO);
+    TEMPLATE_NOT_FOUND(HttpStatus.NOT_FOUND, "템플릿을 찾을 수 없어요.", Level.INFO);
 
     private final HttpStatus status;
     private final String message;

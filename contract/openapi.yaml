@@ -254,6 +254,8 @@ paths:
           type:
           - string
           - "null"
+          maxLength: 100
+          minLength: 0
       - in: query
         name: page
         required: false
@@ -370,6 +372,7 @@ components:
           - NOT_FOUND
           - NOT_IMPLEMENTED
           - PASSWORD_MISMATCH
+          - PRELAUNCH_LOCKED
           - TEMPLATE_NOT_DOWNLOADABLE
           - TEMPLATE_NOT_FOUND
           - TOO_MANY_REQUESTS
@@ -618,6 +621,9 @@ components:
         downloadCount:
           type: integer
           format: int64
+        firstPublishedAt:
+          type: string
+          format: date-time
         format:
           type: string
           enum:
@@ -639,6 +645,7 @@ components:
       - deliveryType
       - description
       - downloadCount
+      - firstPublishedAt
       - format
       - id
       - thumbnailUrl
@@ -665,6 +672,9 @@ components:
         downloadCount:
           type: integer
           format: int64
+        firstPublishedAt:
+          type: string
+          format: date-time
         format:
           type: string
           enum:
@@ -684,6 +694,7 @@ components:
       - category
       - creator
       - downloadCount
+      - firstPublishedAt
       - format
       - id
       - thumbnailUrl

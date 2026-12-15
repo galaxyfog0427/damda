@@ -226,7 +226,7 @@ export interface components {
         };
         ErrorResponse: {
             /** @enum {string} */
-            code: "ACCESS_DENIED" | "CSRF_TOKEN_INVALID" | "DROP_ONLY_TEMPLATE" | "INTERNAL_ERROR" | "INVALID_REQUEST" | "INVALID_SIGNUP_CODE" | "INVALID_SIGNUP_TOKEN" | "LIBRARY_ITEM_NOT_FOUND" | "LOGIN_FAILED" | "METHOD_NOT_ALLOWED" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PASSWORD_MISMATCH" | "TEMPLATE_NOT_DOWNLOADABLE" | "TEMPLATE_NOT_FOUND" | "TOO_MANY_REQUESTS" | "UNAUTHENTICATED" | "VALIDATION_FAILED" | "WITHDRAWAL_NOT_ALLOWED";
+            code: "ACCESS_DENIED" | "CSRF_TOKEN_INVALID" | "DROP_ONLY_TEMPLATE" | "INTERNAL_ERROR" | "INVALID_REQUEST" | "INVALID_SIGNUP_CODE" | "INVALID_SIGNUP_TOKEN" | "LIBRARY_ITEM_NOT_FOUND" | "LOGIN_FAILED" | "METHOD_NOT_ALLOWED" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PASSWORD_MISMATCH" | "PRELAUNCH_LOCKED" | "TEMPLATE_NOT_DOWNLOADABLE" | "TEMPLATE_NOT_FOUND" | "TOO_MANY_REQUESTS" | "UNAUTHENTICATED" | "VALIDATION_FAILED" | "WITHDRAWAL_NOT_ALLOWED";
             detail: string;
             errors?: components["schemas"]["FieldErrorResponse"][];
             /** Format: uri-reference */
@@ -317,6 +317,8 @@ export interface components {
             description: string;
             /** Format: int64 */
             downloadCount: number;
+            /** Format: date-time */
+            firstPublishedAt: string;
             /** @enum {string} */
             format: "NOTION" | "PPT";
             /** Format: int64 */
@@ -332,6 +334,8 @@ export interface components {
             creator: components["schemas"]["TemplateCreatorResponse"];
             /** Format: int64 */
             downloadCount: number;
+            /** Format: date-time */
+            firstPublishedAt: string;
             /** @enum {string} */
             format: "NOTION" | "PPT";
             /** Format: int64 */

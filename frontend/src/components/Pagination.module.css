@@ -1,0 +1,46 @@
+.nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 48px;
+}
+
+.item {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.item[aria-current='page'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.off {
+  color: var(--ink-soft);
+  opacity: 0.5;
+}
+
+.summary {
+  display: none;
+  padding: 0 8px;
+}
+
+@media (max-width: 599px) {
+  .number {
+    display: none;
+  }
+
+  .summary {
+    display: inline;
+  }
+}
