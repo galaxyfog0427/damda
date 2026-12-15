@@ -13,7 +13,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 7. tailnet으로 접속하고 호스트 키 지문 대조
 8. root·비밀번호 로그인 끄기, `AllowUsers`
 9. ACG에서 22 지우기(여기까지가 22 열린 구간)
-10. 자동 보안 업데이트, Docker(공식 저장소), journald 89일·합 2GB, 스왑 2GB, `/opt/damda/.env`, 안 쓰는 문 닫기
+10. 자동 보안 업데이트, Docker(공식 저장소), journald 94일·합 2GB, 스왑 2GB, `/opt/damda/.env`, 안 쓰는 문 닫기
 11. 재부팅 시험
 12. 첫 배포(손으로), 배포 열쇠, 자동 배포(deploy.md)
 13. 인증서: certbot, 첫 발급, 갱신 타이머(cert.md)
@@ -41,7 +41,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 | `/opt/damda/.env` | deploy, 600 | 비밀값. 저장소에는 이름만(`docker/.env.example`) |
 | `/home/deploy/.ssh/authorized_keys` | deploy, 600 | CI 열쇠 한 줄. `restrict,from="100.64.0.0/10",command="/opt/damda/deploy.sh"` |
 | `/etc/ssh/sshd_config.d/00-damda.conf` | root | 열쇠 로그인만, root 금지, `AllowUsers` |
-| `/etc/systemd/journald.conf.d/zz-damda.conf` | root | 로그 89일, 합 2GB까지(ADR-0014 결정 4) |
+| `/etc/systemd/journald.conf.d/zz-damda.conf` | root | 로그 94일(한 줄은 93~95일 남음), 합 2GB까지(ADR-0014 결정 4의 89일을 12/15에 늘림) |
 | `/etc/sysctl.d/99-damda.conf` | root | swappiness 10 |
 | `/etc/docker/daemon.json` | root | 컨테이너 로그도 journald로 |
 | `/etc/letsencrypt/` | root | 인증서(certbot이 씀). web에는 `live`·`archive`만 읽기 전용으로 연결 |
