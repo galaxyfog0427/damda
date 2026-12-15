@@ -1,0 +1,142 @@
+package dev.damda.template.api;
+
+import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import dev.damda.TestcontainersConfiguration;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+@Transactional
+@Sql("/sql/templates.sql")
+public class TemplateApiTest {
+
+    @Autowired
+    MockMvc mockMvc;
+
+    @Test
+    @DisplayName("공개된 것만 최신순")
+    void list_publishedOnly_newestFirst() throws Exception {
+        mockMvc.perform(get("/api/v1/templates"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id").value(contains(1003, 1002, 1001)))
+                .andExpect(jsonPath("$.page.totalElements").value(3));
+    }
+
+    @Test
+    @DisplayName("카테고리 필터")
+    void list_filterCategory() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("category", "PLANNER"))
+                .andExpect(jsonPath("$.content[*].id").value(contains(1001)));
+    }
+
+    @Test
+    @DisplayName("형식 필터")
+    void list_filterFormat() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("format", "PPT"))
+                .andExpect(jsonPath("$.content[*].id").value(contains(1003)));
+    }
+
+    @Test
+    @DisplayName("제목 검색, 앞뒤 공백 무시")
+    void list_searchTitle_trimmed() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("q", "  노트 "))
+                .andExpect(jsonPath("$.content[*].id").value(contains(1003, 1002)));
+    }
+
+    @Test
+    @DisplayName("%는 글자 그대로")
+    void list_searchPercentIsLiteral() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("q", "%"))
+                .andExpect(jsonPath("$.content[*].id").value(contains(1003)));
+    }
+
+    @Test
+    @DisplayName("없는 카테고리는 400")
+    void list_unknownCategory_400() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("category", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    @DisplayName("상세")
+    void detail_found() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.creator.name").value("damda"))
+                .andExpect(jsonPath("$.downloadCount").value(5))
+                .andExpect(jsonPath("$.deliveryType").value("LINK"))
+                .andExpect(jsonPath("$.thumbnailUrl").value(endsWith("/a.png")))
+                .andExpect(jsonPath("$.firstPublishedAt").exists());
+    }
+
+    @Test
+    @DisplayName("받은 수 줄·썸네일 없음")
+    void detail_noStatNoThumbnail() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1002"))
+                .andExpect(jsonPath("$.downloadCount").value(0))
+                .andExpect(jsonPath("$.thumbnailUrl").value(nullValue()));
+    }
+
+    @Test
+    @DisplayName("공개 전은 404")
+    void detail_draft_404() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1004"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TEMPLATE_NOT_FOUND"));
+    }
+
+    @Test
+    @DisplayName("내린 것도 404")
+    void detail_unpublished_404() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1005"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TEMPLATE_NOT_FOUND"));
+    }
+
+    @Test
+    @DisplayName("HEAD도 공개")
+    void head_list_200() throws Exception {
+        mockMvc.perform(head("/api/v1/templates")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("한 쪽은 20개")
+    @Sql({"/sql/templates.sql", "/sql/templates-page.sql"})
+    void list_pageSize20() throws Exception {
+        mockMvc.perform(get("/api/v1/templates"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(20))
+                .andExpect(jsonPath("$.page.totalElements").value(21))
+                .andExpect(jsonPath("$.page.totalPages").value(2));
+    }
+
+    @Test
+    @DisplayName("다음 쪽에 나머지")
+    @Sql({"/sql/templates.sql", "/sql/templates-page.sql"})
+    void list_secondPage() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("page", "1"))
+                .andExpect(jsonPath("$.content[*].id").value(contains(1001)))
+                .andExpect(jsonPath("$.page.number").value(1));
+    }
+
+    @Test
+    @DisplayName("검색어 100자 초과는 400")
+    void list_queryTooLong_400() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("q", "가".repeat(101)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+}

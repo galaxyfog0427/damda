@@ -1,0 +1,143 @@
+.hero {
+  overflow: hidden;
+  background: #fff7f1;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 48px;
+  padding-block: 52px;
+}
+
+.copy {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--vermilion-deep);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.title {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 30em;
+  margin: 20px 0 28px;
+  color: var(--ink-mid);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  border-radius: 12px;
+  padding: 0 24px;
+  background: var(--vermilion);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.collage {
+  display: block;
+  flex: 1 1 460px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+/* 라벨(약 34px) + 묶음(300px) */
+.placeholder {
+  min-height: 334px;
+}
+
+.collage:hover {
+  text-decoration: none;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.new {
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+}
+
+.stack {
+  position: relative;
+  height: 300px;
+}
+
+.sheet {
+  position: absolute;
+  width: 76%;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(60 40 20 / 0.14);
+}
+
+/* 0이 가장 새 것(맨 앞) */
+.sheet0 {
+  top: 120px;
+  left: 2%;
+  box-shadow: 0 12px 32px rgb(60 40 20 / 0.16);
+}
+
+.sheet1 {
+  top: 60px;
+  left: 18%;
+  transform: rotate(2deg);
+}
+
+.sheet2 {
+  top: 0;
+  left: 6%;
+  transform: rotate(-3deg);
+}
+
+@media (max-width: 599px) {
+  .title {
+    font-size: 34px;
+  }
+
+  .copy,
+  .collage {
+    flex-basis: 100%;
+  }
+
+  .stack {
+    height: 240px;
+  }
+
+  .placeholder {
+    min-height: 274px;
+  }
+
+  .sheet1 {
+    top: 40px;
+  }
+
+  .sheet0 {
+    top: 80px;
+  }
+}

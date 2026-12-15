@@ -12,7 +12,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- 2단계: Nginx (upstream resolve 때문에 1.27.3 이상) ----
-FROM nginx:1.30.8-alpine
+FROM nginx:1.30.9-alpine
 
 # 이미지에 들어 있는 기본 사이트 설정을 지우고 우리 것만 둔다
 RUN rm /etc/nginx/conf.d/default.conf

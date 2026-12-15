@@ -1,0 +1,62 @@
+.grid {
+  display: grid;
+  gap: 12px;
+}
+
+/* 8개 이하: 타일 개수만큼 칸을 똑같이 나눈다. */
+.fit {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+/* 9개 이상: 8칸(7개 + 더보기), 펼치면 다음 줄로 넘어간다. */
+.wrap {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  padding: 10px 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
+  background: var(--cat-tint);
+  color: var(--cat-text);
+}
+
+.tile[aria-pressed='true'] .face {
+  box-shadow: 0 0 0 2px var(--cat-text);
+}
+
+.toggle .face {
+  background: #f2f2f1;
+  color: var(--ink-mid);
+}
+
+/* 좁은 화면: 가로 스크롤 한 줄 */
+@media (max-width: 899px) {
+  .grid {
+    display: flex;
+    overflow-x: auto;
+    padding: 4px;
+  }
+
+  .tile {
+    flex: 0 0 84px;
+  }
+}

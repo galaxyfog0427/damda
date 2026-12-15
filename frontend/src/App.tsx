@@ -1,56 +1,32 @@
-import { useQuery } from '@tanstack/react-query'
-import { api } from './api/client'
+import { ViewTransition } from 'react'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import styles from './App.module.css'
+import DropStrip from './components/DropStrip'
+import SiteHeader from './components/SiteHeader'
+import { SHOW_DROP } from './flags'
 
-// 서버 문장(detail)을 그대로 보여 주기 위해 Error로 감싸 던진다.
-class ApiProblem extends Error {}
-
-async function fetchTemplates() {
-  let result
-  try {
-    result = await api.GET('/api/v1/templates')
-  } catch {
-    throw new ApiProblem('서버에 연결하지 못했습니다.')
-  }
-  if (result.error !== undefined) {
-    // 서버가 준 실패는 ProblemDetail(application/problem+json)이다.
-    // 그 밖의 응답(예: Spring이 꺼져 Vite 프록시가 돌려준 502 text/plain)에는 detail이 없으므로
-    // 상태 코드와 상관없이 "서버에 연결하지 못했습니다."를 보여 준다.
-    const isProblem = result.response.headers.get('content-type')?.includes('application/problem+json')
-    const { detail } = result.error
-    if (!isProblem || typeof detail !== 'string') {
-      throw new ApiProblem('서버에 연결하지 못했습니다.')
-    }
-    // problem+json인 5xx(501 제외)는 일반 문장을 보여 주고, 나머지는 detail을 그대로 쓴다.
-    if (result.response.status >= 500 && result.response.status !== 501) {
-      throw new ApiProblem('서버에 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.')
-    }
-    throw new ApiProblem(detail)
-  }
-  if (result.data === undefined) {
-    throw new ApiProblem('서버에 연결하지 못했습니다.')
-  }
-  return result.data
-}
-
+// 모든 화면의 공통 틀(레이아웃 라우트): 머리글, 본문, 고지문.
 export default function App() {
-  const { data, error, isPending } = useQuery({
-    queryKey: ['templates'],
-    queryFn: fetchTemplates,
-    retry: false,
-  })
+  const { pathname } = useLocation()
 
   return (
-    <main>
-      <h1>템플릿 목록(확인용)</h1>
-      {isPending && <p>불러오는 중</p>}
-      {error && <p role="alert">{error.message}</p>}
-      {data && (
-        <ul>
-          {data.content.map((template) => (
-            <li key={template.id}>{template.title}</li>
-          ))}
-        </ul>
-      )}
-    </main>
+    <div className={styles.frame}>
+      {SHOW_DROP && pathname === '/' && <DropStrip />}
+      <SiteHeader />
+      <main className={styles.main}>
+        {/* 주소(path)가 바뀔 때만 옅게 바뀐다. 거르기·쪽 번호만 바뀌면 움직이지 않는다. */}
+        <ViewTransition key={pathname} default="none" enter="page-fade" exit="page-fade">
+          <div>
+            <Outlet />
+          </div>
+        </ViewTransition>
+      </main>
+      <footer className={styles.footer}>
+        <div className="container">
+          damda는 개인이 운영하는 사이트로 Notion Labs, Inc.와 관계없어요. Notion은 Notion Labs, Inc.의 상표예요.
+        </div>
+      </footer>
+      <ScrollRestoration />
+    </div>
   )
 }

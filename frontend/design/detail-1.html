@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>상세 1안 갤러리형</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#C8511B;text-decoration:none}a:hover{text-decoration:underline}
+*{box-sizing:border-box}
+button{font:inherit}
+</style>
+</helmet>
+<div style="font-family:'Noto Sans KR',sans-serif;color:#22201E;word-break:keep-all;min-height:100vh;display:flex;flex-direction:column">
+  <header style="border-bottom:1px solid #E8E2DC">
+    <div style="max-width:1160px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:32px;flex-wrap:wrap">
+      <a href="home-a.html"><img src="BRAND_LOCKUP" alt="damda" style="height:30px;display:block"></a>
+      <nav style="display:flex;gap:24px;font-size:15px;font-weight:500">
+        <a href="home-a.html#find" style="color:#22201E">템플릿 찾기</a>
+        <a href="#" style="color:#22201E">드롭</a>
+      </nav>
+      <label style="margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid #E8E2DC;border-radius:999px;padding:0 16px;height:44px;min-width:260px;color:#6E6760;font-size:14px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6760" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <input type="search" placeholder="템플릿 찾기 (예: 플래너)" aria-label="템플릿 찾기" style="border:0;outline:0;font:inherit;width:100%;background:transparent">
+      </label>
+    </div>
+  </header>
+
+  <main style="max-width:1160px;width:100%;margin:0 auto;padding:24px 24px 64px">
+    <nav aria-label="위치" style="font-size:14px;color:#6E6760;display:flex;gap:8px;margin-bottom:20px"><a href="#" style="color:#6E6760">전체</a><span aria-hidden="true">/</span><a href="#" style="color:#6E6760">플래너·일정</a></nav>
+    <div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:7 1 520px;min-width:0">
+        <figure style="margin:0">
+          <sc-if value="{{cur.img}}" hint-placeholder-val="{{true}}"><img src="{{cur.img}}" alt="{{cur.cap}}" style="width:100%;aspect-ratio:1.91;object-fit:cover;border-radius:16px;border:1px solid #EFEAE4;display:block"></sc-if>
+          <sc-if value="{{cur.noImg}}" hint-placeholder-val="{{false}}"><div style="width:100%;aspect-ratio:1.91;border-radius:16px;background:#EEF4F8;display:flex;align-items:center;justify-content:center;color:#2F759D;font-size:18px">[{{cur.cap}} 화면]</div></sc-if>
+          <figcaption style="margin-top:10px;font-size:14px;color:#4A4540">{{cur.cap}}</figcaption>
+        </figure>
+        <div role="group" aria-label="미리보기 고르기" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px">
+          <sc-for list="{{shots}}" as="s" hint-placeholder-count="4">
+            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" aria-label="{{s.cap}}" style="padding:0;border:0;background:transparent;cursor:pointer;border-radius:10px;box-shadow:{{s.ring}};overflow:hidden">
+              <sc-if value="{{s.img}}" hint-placeholder-val="{{true}}"><img src="{{s.img}}" alt="" style="width:100%;aspect-ratio:1.91;object-fit:cover;display:block"></sc-if>
+              <sc-if value="{{s.noImg}}" hint-placeholder-val="{{false}}"><span style="display:flex;width:100%;aspect-ratio:1.91;background:#EEF4F8;align-items:center;justify-content:center;font-size:12px;color:#2F759D">{{s.cap}}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <aside style="flex:5 1 340px;min-width:0;position:sticky;top:24px;border:1px solid #E8E2DC;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;gap:8px;align-items:center;font-size:14px">
+<span style="display:inline-flex;align-items:center;gap:6px;color:#2F759D;font-weight:700"><span style="width:8px;height:8px;border-radius:50%;background:#337EA9"></span>플래너·일정</span>
+<span style="padding:2px 8px;border-radius:6px;background:#F2F2F1;color:#4A4540">노션</span>
+<span style="color:#6E6760">· 12월 8일 담음</span></div>
+        <h1 style="margin:0;font-size:30px;line-height:1.35">목표·돌아보기 주간 플래너</h1>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#3A3632">한 주의 목표와 할 일을 한 화면에 두고, 주말에 한 주를 돌아봐요.</p>
+        <div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#6E6760"><img src="BRAND_MARK" alt="" style="width:22px;height:22px;border-radius:6px">damda <span style="padding:1px 8px;border-radius:999px;background:#FFF1E6;color:#C8511B;font-weight:700;font-size:12px">공식</span></div>
+        <dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px;font-size:15px;padding:16px 0;border-top:1px solid #EFEAE4;border-bottom:1px solid #EFEAE4">
+          <dt style="color:#6E6760">받는 방식</dt><dd style="margin:0">노션 링크로 복제해요</dd>
+          <dt style="color:#6E6760">필요한 것</dt><dd style="margin:0">노션 계정(무료 요금제로 충분해요)</dd>
+        </dl>
+        <sc-if value="{{open}}" hint-placeholder-val="{{false}}"><a href="#" style="display:flex;align-items:center;justify-content:center;height:56px;border-radius:14px;background:#C8511B;color:#fff;font-size:17px;font-weight:700">무료로 받기</a></sc-if>
+<sc-if value="{{closed}}" hint-placeholder-val="{{true}}"><button type="button" disabled="" style="width:100%;height:56px;border-radius:14px;border:0;background:#EEEAE5;color:#7D7670;font-size:17px;font-weight:700;cursor:not-allowed">무료로 받기</button><p style="margin:8px 0 0;font-size:14px;color:#6E6760;text-align:center">받기는 곧 열려요</p></sc-if>
+      </aside>
+    </div>
+    <section style="margin-top:56px;max-width:720px">
+      <h2 style="margin:0 0 12px;font-size:22px">이런 템플릿이에요</h2>
+      <p style="margin:0 0 28px;font-size:16px;line-height:1.8;color:#3A3632">[설명 두세 문장: 누가, 언제, 무엇을 하려고 쓰는지]</p>
+      <h2 style="margin:0 0 16px;font-size:22px">들어 있는 것</h2>
+    </section>
+    <ul style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px"><li style="padding:20px 22px;border-radius:16px;background:#FAF8F5;display:flex;gap:14px;align-items:flex-start">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8511B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 22px;margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div><strong style="display:block;font-size:16px;margin-bottom:4px">[이번 주 할 일 보드]</strong><span style="font-size:15px;line-height:1.65;color:#4A4540">[시작 전·하는 중·끝으로 옮기며 한 주의 흐름을 봐요]</span></div></li><li style="padding:20px 22px;border-radius:16px;background:#FAF8F5;display:flex;gap:14px;align-items:flex-start">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8511B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 22px;margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div><strong style="display:block;font-size:16px;margin-bottom:4px">[목표 목록]</strong><span style="font-size:15px;line-height:1.65;color:#4A4540">[이번 주 목표 세 가지를 맨 위에 두고 체크해요]</span></div></li><li style="padding:20px 22px;border-radius:16px;background:#FAF8F5;display:flex;gap:14px;align-items:flex-start">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8511B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 22px;margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div><strong style="display:block;font-size:16px;margin-bottom:4px">[주말 돌아보기]</strong><span style="font-size:15px;line-height:1.65;color:#4A4540">[잘된 것과 바꿀 것을 한 줄씩 남겨요]</span></div></li></ul>
+    <section style="margin-top:56px"><h2 style="margin:0 0 6px;font-size:22px">받는 방법</h2><p style="margin:0 0 24px;font-size:15px;color:#6E6760">1분이면 내 노션에 담겨요.</p>
+<ol style="margin:0;padding:28px;list-style:none;display:flex;gap:28px;flex-wrap:wrap;border:1px solid #E8E2DC;border-radius:20px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="3"><li style="flex:1 1 240px;min-width:0">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;height:32px">
+<sc-if value="{{st.soft}}" hint-placeholder-val="{{true}}"><span style="flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#FFF1E6;color:#A8461A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">{{st.n}}</span></sc-if>
+<sc-if value="{{st.num}}" hint-placeholder-val="{{false}}"><span style="flex:0 0 auto;color:#C8511B;font-size:15px;font-weight:700;letter-spacing:0.04em">{{st.nn}}</span></sc-if>
+<sc-if value="{{st.line}}" hint-placeholder-val="{{true}}"><span style="flex:1;height:1px;background:#E8E2DC" aria-hidden="true"></span></sc-if>
+</div>
+<strong style="display:block;font-size:17px;margin-bottom:6px">{{st.t}}</strong>
+<p style="margin:0;font-size:15px;line-height:1.7;color:#4A4540">{{st.d}}</p>
+<sc-if value="{{st.maker}}" hint-placeholder-val="{{false}}"><span style="display:inline-block;margin-top:10px;padding:2px 8px;border-radius:6px;background:#FFF1E6;color:#A8461A;font-size:12px;font-weight:700">제작자가 쓰는 안내</span></sc-if>
+</li></sc-for>
+</ol></section>
+    <section style="margin-top:64px"><h2 style="margin:0 0 20px;font-size:22px">같이 보면 좋은 템플릿</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+<a href="#" style="display:flex;flex-direction:column;gap:8px;color:#22201E"><img src="THUMB_STUDY" alt="" style="width:100%;aspect-ratio:1.91;object-fit:cover;border-radius:12px;border:1px solid #EFEAE4"><span style="font-size:16px;font-weight:700">수업 노트·과제 관리</span></a>
+<a href="#" style="display:flex;flex-direction:column;gap:8px;color:#22201E"><img src="THUMB_WORK" alt="" style="width:100%;aspect-ratio:1.91;object-fit:cover;border-radius:12px;border:1px solid #EFEAE4"><span style="font-size:16px;font-weight:700">팀 프로젝트 보드</span></a>
+<a href="#" style="display:flex;flex-direction:column;gap:8px;color:#22201E"><div style="width:100%;aspect-ratio:1.91;border-radius:12px;background:#FBEFEF;border-top:5px solid #E07A7A;display:flex;align-items:center;padding:0 22px;font-size:19px;font-weight:700">개발자 취업 준비 플래너</div><span style="font-size:16px;font-weight:700">개발자 취업 준비 플래너</span></a></div></section>
+  </main>
+  <footer style="margin-top:auto;border-top:1px solid #E8E2DC;background:#FAF8F5">
+    <div style="max-width:1160px;margin:0 auto;padding:28px 24px;font-size:13px;line-height:1.7;color:#6E6760">damda는 개인이 운영하는 사이트로 Notion Labs, Inc.와 관계없어요. Notion은 Notion Labs, Inc.의 상표예요.</div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"downloadOpen":{"editor":"boolean","default":false},"stepNumberOnly":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0 }; }
+  renderVals() {
+    const open = this.props.downloadOpen ?? false;
+    const raw = [['THUMB_PLANNER', '한눈에 보기'], [null, '이번 주 할 일 보드'], [null, '목표 목록'], [null, '주말 돌아보기']];
+    const shots = raw.map(([img, cap], k) => ({ img, cap, noImg: !img, on: k === this.state.i, ring: k === this.state.i ? '0 0 0 2px #C8511B' : '0 0 0 1px #E8E2DC', pick: () => this.setState({ i: k }) }));
+    const numOnly = this.props.stepNumberOnly ?? false;
+    const rawSteps = [['버튼 누르기', '"무료로 받기"를 누르면 템플릿 노션 페이지가 열려요.', false], ['내 노션에 복제', '페이지 오른쪽 위 "복제"를 누르고 담을 워크스페이스를 골라요.', false], ['시작하기', '[이 템플릿만의 시작 안내: 예) 페이지 맨 위 "처음 쓰는 법"을 펼쳐요.]', true]];
+    const steps = rawSteps.map(([t, d, maker], k) => ({ t, d, maker, n: String(k + 1), nn: '0' + (k + 1), soft: !numOnly, num: numOnly, line: numOnly || k < rawSteps.length - 1 }));
+    return { open, closed: !open, shots, cur: shots[this.state.i], steps };
+  }
+}
+</script>
+</body>
+</html>
