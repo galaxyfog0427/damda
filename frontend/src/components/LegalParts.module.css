@@ -1,0 +1,143 @@
+/* 시안 privacy-a / privacy-a-mobile / terms-a의 표와 카드 값. */
+.table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  padding: 13px 16px;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.table tbody th {
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.table td {
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-body);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.wLabel thead th:nth-child(1) {
+  width: 16%;
+}
+.wLabel thead th:nth-child(n + 2) {
+  width: 42%;
+}
+.wSplit thead th:nth-child(1) {
+  width: 36%;
+}
+.wSplit thead th:nth-child(2) {
+  width: 64%;
+}
+.wHalf thead th {
+  width: 50%;
+}
+
+/* 카드는 좁은 화면에서만 보인다. 좁은 화면에서는 표를 숨긴다. */
+.cards {
+  display: none;
+}
+
+@media (max-width: 1039px) {
+  .tableWide {
+    display: none;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 18px 4px;
+}
+
+.card h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.card dl {
+  margin: 0;
+}
+
+.card dl > div {
+  border-top: 1px solid var(--line-soft);
+  padding: 12px 0;
+}
+
+.card dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.card dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-body);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--peach);
+}
+
+.summary h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.summary ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-body);
+}
+
+@media (min-width: 900px) {
+  .summary {
+    padding: 28px;
+  }
+}

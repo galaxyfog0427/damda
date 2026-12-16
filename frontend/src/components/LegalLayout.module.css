@@ -1,0 +1,183 @@
+/* 시안: 좁은 화면 = privacy-a-mobile(390px), 넓은 화면 = privacy-a·terms-a(1280px). 경계는 900px. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 848px;
+  margin-inline: auto;
+  padding: 32px 20px 56px;
+}
+
+.side {
+  display: none;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.head h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.date {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.intro {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink-body);
+}
+
+/* 본문 한 항목 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin-top: 24px;
+}
+
+.section h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.section > p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink-body);
+}
+
+.section > ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink-body);
+}
+
+/* 좁은 화면의 목차 */
+.mobileToc {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.mobileToc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.mobileToc summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobileToc summary svg {
+  color: var(--ink-soft);
+}
+
+.mobileList {
+  display: flex;
+  flex-direction: column;
+  padding: 0 18px 12px;
+}
+
+.mobileLink {
+  padding: 11px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-mid);
+}
+
+/* 넓은 화면의 목차 */
+.sideNav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sideTitle {
+  padding: 0 12px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sideLink {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mid);
+}
+
+.sideLink[aria-current] {
+  background: var(--peach);
+  color: var(--vermilion-deep);
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .page {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 800px);
+    align-items: start;
+    gap: 32px 64px;
+    max-width: 1160px;
+    padding: 48px 24px 80px;
+  }
+
+  /* 목차가 화면보다 길면 목차 안에서만 스크롤한다. */
+  .side {
+    display: block;
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+
+  .content {
+    gap: 48px;
+  }
+
+  .head h1 {
+    font-size: 32px;
+  }
+
+  .section h2 {
+    font-size: 22px;
+  }
+
+  .mobileToc {
+    display: none;
+  }
+}
