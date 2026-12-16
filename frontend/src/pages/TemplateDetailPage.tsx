@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiProblem } from '../api/problem'
 import { templateDetailQuery, type TemplateDetail } from '../api/templates'
@@ -13,6 +12,7 @@ import { RECEIVE_OPEN } from '../flags'
 import { CATEGORY_NAMES, DELIVERY_TEXTS, FORMAT_NAMES, FORMAT_NEEDS } from '../labels'
 import { FIND_ID, listPath } from '../listParams'
 import { readPreview, type Preview } from '../navigation'
+import { useDocumentTitle } from '../useDocumentTitle'
 import styles from './TemplateDetailPage.module.css'
 
 /** 1 이상의 자연수이고 JS 숫자로 정확히 담을 수 있어야 한다. */
@@ -34,14 +34,7 @@ export default function TemplateDetailPage() {
 function Detail({ id, preview }: { id: number; preview: Preview | null }) {
   const { data, error, isPending, refetch } = useQuery(templateDetailQuery(id))
 
-  const title = error ? undefined : data?.title
-  useEffect(() => {
-    if (title === undefined) return
-    document.title = `${title} - damda`
-    return () => {
-      document.title = 'damda'
-    }
-  }, [title])
+  useDocumentTitle(error ? undefined : data?.title)
 
   if (error) {
     if (error instanceof ApiProblem && error.status === 404) {

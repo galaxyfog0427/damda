@@ -1,9 +1,15 @@
 import { ViewTransition } from 'react'
-import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation, type Location } from 'react-router'
 import styles from './App.module.css'
 import DropStrip from './components/DropStrip'
 import SiteHeader from './components/SiteHeader'
 import { SHOW_DROP } from './flags'
+
+// 스크롤 위치를 기억하는 키. 주소로 열었거나 목차 링크로 옮긴 자리는 key가 모두 'default'라서,
+// 그대로 쓰면 서로 다른 화면이 위치를 나눠 쓴다. 그때는 주소로 구분한다.
+function scrollKey({ key, pathname, search, hash }: Location) {
+  return key === 'default' ? pathname + search + hash : key
+}
 
 // 모든 화면의 공통 틀(레이아웃 라우트): 머리글, 본문, 고지문.
 export default function App() {
@@ -34,7 +40,7 @@ export default function App() {
           damda는 개인이 운영하는 사이트로 Notion Labs, Inc.와 관계없어요. Notion은 Notion Labs, Inc.의 상표예요.
         </div>
       </footer>
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   )
 }
