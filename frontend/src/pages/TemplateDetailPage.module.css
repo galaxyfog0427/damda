@@ -77,11 +77,6 @@
   font-weight: 700;
 }
 
-.added {
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
 .title {
   margin: 0;
   font-size: 30px;

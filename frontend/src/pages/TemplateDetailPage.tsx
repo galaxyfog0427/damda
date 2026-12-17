@@ -114,9 +114,6 @@ function Info({ template }: { template: TemplateDetail }) {
       <div className={styles.kind}>
         <CategoryName category={category} />
         <span className={styles.format}>{FORMAT_NAMES[format]}</span>
-        <time className={styles.added} dateTime={firstPublishedAt}>
-          · {formatKoreaDate(firstPublishedAt)} 담음
-        </time>
       </div>
       <h1 className={styles.title}>{title}</h1>
       <div className={styles.creator}>
@@ -140,6 +137,10 @@ function Info({ template }: { template: TemplateDetail }) {
             <dd>{downloadCount.toLocaleString('ko-KR')}</dd>
           </>
         )}
+        <dt>올린 날</dt>
+        <dd>
+          <time dateTime={firstPublishedAt}>{formatKoreaDate(firstPublishedAt)}</time>
+        </dd>
       </dl>
       {/* 받기는 아직 연결하지 않는다(#89 범위 밖). */}
       <button type="button" className={styles.receive} disabled={!RECEIVE_OPEN}>

@@ -19,9 +19,8 @@ export function isSameKoreaDay(a: string, b: string): boolean {
   return left.year === right.year && left.month === right.month && left.day === right.day
 }
 
-/** "12월 17일". 한국 시간으로 올해가 아니면 "2025년 12월 17일". */
+/** 한국 날짜로 "2026년 12월 17일" */
 export function formatKoreaDate(value: string): string {
   const { year, month, day } = koreaParts(new Date(value))
-  const monthDay = `${month}월 ${day}일`
-  return year === koreaParts(new Date()).year ? monthDay : `${year}년 ${monthDay}`
+  return `${year}년 ${month}월 ${day}일`
 }
