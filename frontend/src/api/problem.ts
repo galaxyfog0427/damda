@@ -2,8 +2,8 @@ import type { components } from './schema'
 
 export type ErrorResponse = components['schemas']['ErrorResponse']
 
-const UNREACHABLE = '서버에 연결하지 못했습니다.'
-const SERVER_FAULT = '서버에 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.'
+const UNREACHABLE = '서버에 연결하지 못했어요.'
+const SERVER_FAULT = '서버에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.'
 
 /** 화면에 보여 줄 실패. message는 그대로 화면 문장이다. */
 export class ApiProblem extends Error {
@@ -37,7 +37,7 @@ export async function unwrap<T>(call: () => Promise<ApiResult<T>>): Promise<T> {
   if (error !== undefined) {
     // 서버가 준 실패는 ProblemDetail(application/problem+json)이다.
     // 그 밖의 응답(예: Spring이 꺼져 Vite 프록시가 돌려준 502 text/plain)에는 detail이 없으므로
-    // 상태 코드와 상관없이 "서버에 연결하지 못했습니다."를 보여 준다.
+    // 상태 코드와 상관없이 "서버에 연결하지 못했어요."를 보여 준다.
     const isProblem = response.headers.get('content-type')?.includes('application/problem+json')
     if (!isProblem || typeof error.detail !== 'string') {
       throw new ApiProblem(UNREACHABLE)

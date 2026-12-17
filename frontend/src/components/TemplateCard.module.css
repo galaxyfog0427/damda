@@ -33,6 +33,18 @@
   right: 10px;
 }
 
+.new {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .category {
   font-size: 13px;
 }

@@ -9,7 +9,11 @@ import ProblemView from '../components/ProblemView'
 import TemplateCard from '../components/TemplateCard'
 import { CATEGORY_NAMES } from '../labels'
 import { FIND_ID, listPath, readListParams, type ListParams } from '../listParams'
+import { useNewTemplateIds } from '../newBadge'
 import styles from './TemplateListPage.module.css'
+
+// 앞의 이만큼은 썸네일을 바로 받고 나머지는 가까이 내려올 때 받는다.
+const EAGER_THUMBNAILS = 3
 
 export default function TemplateListPage() {
   const [searchParams] = useSearchParams()
@@ -19,6 +23,8 @@ export default function TemplateListPage() {
   const { data, error, isPending, refetch } = useQuery(
     templateListQuery({ category, format, q, page: page - 1 }),
   )
+
+  const newIds = useNewTemplateIds()
 
   // 조건을 바꾸면 1쪽부터. 보던 위치는 그대로 둔다.
   const choose = (changed: Partial<ListParams>) =>
@@ -54,9 +60,13 @@ export default function TemplateListPage() {
         ) : data.content.length > 0 ? (
           <>
             <ul className={styles.grid}>
-              {data.content.map((template) => (
+              {data.content.map((template, index) => (
                 <li key={template.id}>
-                  <TemplateCard template={template} />
+                  <TemplateCard
+                    template={template}
+                    isNew={newIds.has(template.id)}
+                    lazy={index >= EAGER_THUMBNAILS}
+                  />
                 </li>
               ))}
             </ul>

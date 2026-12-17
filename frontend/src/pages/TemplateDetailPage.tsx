@@ -9,6 +9,7 @@ import ProblemView from '../components/ProblemView'
 import RelatedTemplates from '../components/RelatedTemplates'
 import Thumbnail from '../components/Thumbnail'
 import { RECEIVE_OPEN } from '../flags'
+import { formatKoreaDate } from '../koreaDate'
 import { CATEGORY_NAMES, DELIVERY_TEXTS, FORMAT_NAMES, FORMAT_NEEDS } from '../labels'
 import { FIND_ID, listPath } from '../listParams'
 import { readPreview, type Preview } from '../navigation'
@@ -106,7 +107,7 @@ function Breadcrumb({ category }: { category?: TemplateDetail['category'] }) {
 }
 
 function Info({ template }: { template: TemplateDetail }) {
-  const { title, category, format, deliveryType, downloadCount, creator } = template
+  const { title, category, format, deliveryType, downloadCount, creator, firstPublishedAt } = template
 
   return (
     <aside className={styles.aside}>
@@ -136,6 +137,10 @@ function Info({ template }: { template: TemplateDetail }) {
             <dd>{downloadCount.toLocaleString('ko-KR')}</dd>
           </>
         )}
+        <dt>올린 날</dt>
+        <dd>
+          <time dateTime={firstPublishedAt}>{formatKoreaDate(firstPublishedAt)}</time>
+        </dd>
       </dl>
       {/* 받기는 아직 연결하지 않는다(#89 범위 밖). */}
       <button type="button" className={styles.receive} disabled={!RECEIVE_OPEN}>

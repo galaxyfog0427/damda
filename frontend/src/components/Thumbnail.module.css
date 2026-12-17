@@ -8,6 +8,8 @@
 .image {
   object-fit: cover;
   border: 1px solid var(--line-soft);
+  /* 받는 동안 보이는 바탕 */
+  background: var(--cat-tint);
 }
 
 .fallback {

@@ -22,7 +22,7 @@ const queryClient = new QueryClient({
       // 실패한 요청을 저절로 다시 보내지 않는다.
       retry: false,
       refetchOnWindowFocus: false,
-      // 브라우저가 오프라인이라고 해도 요청을 보내서 "연결하지 못했습니다"가 보이게 한다.
+      // 브라우저가 오프라인이라고 해도 요청을 보내서 "연결하지 못했어요"가 보이게 한다.
       networkMode: 'always',
     },
   },
