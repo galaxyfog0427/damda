@@ -24,6 +24,13 @@ main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
 | 6 | 준비됨(최대 90초) → 화면: http로 들어가 https로 넘겨받고 `/assets/`가 있음 → API: https로 끝나고 5xx가 아님(501은 아직 만들지 않은 기능이라 예외). http에서 바로 답하면 실패(#87) | 이전 이름표로 되돌림 + Slack |
 | 7 | 성공: 만든 지 7일 넘은 이미지 중 지금 쓰지 않는 것을 정리. 직전 이미지도 지워질 수 있지만, 되돌릴 때 GHCR에서 다시 받는다 | |
 
+이미지 빌드의 캐시(#100):
+
+- api 이미지의 중간 층을 GHCR `damda-api` 패키지의 `buildcache` 이름표에 둔다. 쓰는 곳은 Deploy의 images job 하나이고, PR 검사(`docker` job)는 읽기만 한다. 서버에 띄우는 이미지가 아니다(배포하는 이름표는 늘 커밋 번호).
+- 소스만 바뀐 빌드는 Gradle과 라이브러리를 다시 받지 않는다. 로그에서 `Empty.java`가 든 단계 아래에 `CACHED`가 보인다.
+- 아래가 바뀌면 처음부터 다시 받는다: `build.gradle`·`settings.gradle`·Gradle wrapper, `backend/Dockerfile`의 그 윗줄, 기반 이미지(같은 이름표라도 새로 만들어지면). 이때 Maven Central이 429를 주면 코드 문제가 아니므로 실패한 job만 다시 돌린다: `gh run rerun RUNID --failed`.
+- 캐시가 의심스러우면 GitHub 패키지 화면에서 `buildcache` 이름표의 버전을 지운다. 다음 배포가 새로 만든다.
+
 결과 보는 곳:
 
 - Actions의 Deploy 실행 로그(`[deploy]`로 시작하는 줄)
