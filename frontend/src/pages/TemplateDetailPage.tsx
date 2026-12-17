@@ -9,6 +9,7 @@ import ProblemView from '../components/ProblemView'
 import RelatedTemplates from '../components/RelatedTemplates'
 import Thumbnail from '../components/Thumbnail'
 import { RECEIVE_OPEN } from '../flags'
+import { formatKoreaDate } from '../koreaDate'
 import { CATEGORY_NAMES, DELIVERY_TEXTS, FORMAT_NAMES, FORMAT_NEEDS } from '../labels'
 import { FIND_ID, listPath } from '../listParams'
 import { readPreview, type Preview } from '../navigation'
@@ -106,13 +107,16 @@ function Breadcrumb({ category }: { category?: TemplateDetail['category'] }) {
 }
 
 function Info({ template }: { template: TemplateDetail }) {
-  const { title, category, format, deliveryType, downloadCount, creator } = template
+  const { title, category, format, deliveryType, downloadCount, creator, firstPublishedAt } = template
 
   return (
     <aside className={styles.aside}>
       <div className={styles.kind}>
         <CategoryName category={category} />
         <span className={styles.format}>{FORMAT_NAMES[format]}</span>
+        <time className={styles.added} dateTime={firstPublishedAt}>
+          · {formatKoreaDate(firstPublishedAt)} 담음
+        </time>
       </div>
       <h1 className={styles.title}>{title}</h1>
       <div className={styles.creator}>

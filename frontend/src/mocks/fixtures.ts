@@ -52,6 +52,16 @@ function thumbnail(id: number, category: Category): string | null {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
+// 최신순. 앞의 8개는 한국 날짜가 같은 12월 17일이다(NEW는 7개까지만).
+// 7·8번째는 UTC로는 12월 16일이라, 시간대 변환이 틀리면 7번째의 NEW가 사라진다.
+function firstPublishedAt(index: number): string {
+  if (index < 6) return new Date(Date.UTC(2026, 11, 17, 3, -index)).toISOString()
+  if (index < 8) return new Date(Date.UTC(2026, 11, 16, 16, -index)).toISOString()
+  // 가장 오래된 하나는 지난해: 상세의 연도 표시 확인용
+  if (index === TITLES.length - 1) return new Date(Date.UTC(2025, 11, 1)).toISOString()
+  return new Date(Date.UTC(2026, 11, 1) - (index - 8) * 86_400_000).toISOString()
+}
+
 export const templates: TemplateDetail[] = TITLES.map(([title, category, format], index) => {
   const id = index + 1
   return {
@@ -65,6 +75,6 @@ export const templates: TemplateDetail[] = TITLES.map(([title, category, format]
     downloadCount: id % 4 === 0 ? 0 : id * 7,
     thumbnailUrl: thumbnail(id, category),
     creator: id % 5 === 0 ? { name: '민트노트', official: false } : { name: 'damda', official: true },
-    firstPublishedAt: new Date(Date.UTC(2026, 11, 1) - index * 86_400_000).toISOString(),
+    firstPublishedAt: firstPublishedAt(index),
   }
 })
