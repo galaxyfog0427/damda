@@ -22,13 +22,15 @@ public class TemplateSeedTest {
     MockMvc mockMvc;
 
     @Test
-    @DisplayName("V2 시드 7개를 정한 순서로 읽는다")
+    @DisplayName("V2·V3 시드 14개를 정한 순서로 읽는다")
     void seed_listedInOrder() throws Exception {
         mockMvc.perform(get("/api/v1/templates"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.page.totalElements").value(7))
-                .andExpect(jsonPath("$.content[*].id").value(contains(7, 6, 5, 4, 3, 2, 1)))
+                .andExpect(jsonPath("$.page.totalElements").value(14))
+                .andExpect(jsonPath("$.content[*].id").value(contains(14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1)))
                 .andExpect(jsonPath("$.content[*].thumbnailUrl")
-                        .value(everyItem(startsWith("https://kr.object.ncloudstorage.com/damda-thumbnails"))));
+                        .value(everyItem(startsWith("https://kr.object.ncloudstorage.com/damda-thumbnails"))))
+                .andExpect(jsonPath("$.content[*].thumbnailUrl")
+                        .value(everyItem(matchesPattern(".*/[0-9a-f-]{36}\\.(png|webp)"))));
     }
 }
