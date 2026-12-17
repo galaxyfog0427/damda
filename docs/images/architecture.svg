@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Noto Sans CJK KR, Pretendard, Apple SD Gothic Neo, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57534e"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker></defs>
+<rect width="1200" height="720" fill="#fff"/>
+<g fill="#fff" stroke="#a8a29e" stroke-width="1.5">
+<rect x="40" y="40" width="220" height="90" rx="10"/><rect x="350" y="40" width="250" height="90" rx="10"/><rect x="730" y="40" width="250" height="90" rx="10"/>
+<rect x="40" y="350" width="180" height="100" rx="10"/>
+<rect x="350" y="590" width="230" height="90" rx="10"/><rect x="650" y="590" width="210" height="90" rx="10"/><rect x="950" y="590" width="190" height="90" rx="10"/></g>
+<rect x="320" y="240" width="840" height="270" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<g fill="#fff" stroke="#ea580c" stroke-width="1.5"><rect x="350" y="340" width="200" height="120" rx="10"/><rect x="640" y="340" width="200" height="120" rx="10"/><rect x="930" y="340" width="200" height="120" rx="10"/></g>
+<g fill="none" stroke="#57534e" stroke-width="2" marker-end="url(#a)"><path d="M260 85H346"/><path d="M600 85H726"/><path d="M475 130V236"/><path d="M855 130V236"/><path d="M130 450V635H346"/><path d="M755 590V514"/><path d="M860 635H946"/></g>
+<g fill="none" stroke="#c2410c" stroke-width="2.5" marker-end="url(#o)"><path d="M220 400H346"/><path d="M550 400H636"/><path d="M840 400H926"/></g>
+<g text-anchor="middle" font-size="19" font-weight="700" fill="#1c1917">
+<text x="150" y="80">GitHub main</text><text x="475" y="80">GitHub Actions</text><text x="855" y="80">GHCR</text><text x="130" y="396">방문자</text>
+<text x="450" y="390">web</text><text x="740" y="390">api</text><text x="1030" y="390">mysql</text>
+<text x="465" y="630">Object Storage</text><text x="755" y="630">Better Stack</text><text x="1045" y="630">Slack</text></g>
+<text x="345" y="280" font-size="19" font-weight="700" fill="#9a3412">NCP 서버 한 대 (CPU 2개, 메모리 8GB) · Docker Compose</text>
+<g text-anchor="middle" font-size="15" fill="#57534e">
+<text x="150" y="106">PR 검사를 통과해야 병합</text><text x="475" y="106">이미지 빌드, 배포</text><text x="855" y="106">커밋 번호로 이미지 보관</text><text x="130" y="422">브라우저</text>
+<text x="450" y="416">Nginx, 화면 파일</text><text x="450" y="438">HTTPS 처리</text><text x="740" y="416">Spring Boot 4.1</text><text x="740" y="438">Java 25</text><text x="1030" y="416">MySQL 8.4</text><text x="1030" y="438">Flyway로 관리</text>
+<text x="465" y="656">썸네일</text><text x="755" y="656">서버 밖 감시</text><text x="1045" y="656">장애, 복구 알림</text>
+<text x="663" y="74">올리기</text><text x="283" y="388">HTTPS</text><text x="593" y="388">/api/</text><text x="240" y="624">썸네일 받기</text></g>
+<g font-size="15" fill="#57534e"><text x="489" y="190">사설망(Tailscale)으로 배포 명령</text><text x="869" y="190">새 이미지 받기</text><text x="769" y="558">3분마다 화면과 API 확인</text></g>
+</svg>
