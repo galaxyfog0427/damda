@@ -40,6 +40,10 @@ public class Template {
     private TemplateTone tone;
 
     private Instant firstPublishedAt;
+
+    // 파일은 V4(#120)부터 template_file에 있다. 표의 file_key·file_size·file_content_type 칸은
+    // 옛 이미지로 되돌릴 수 있게 V5까지 남기고, 엔티티에서는 일부러 뺐다(ERD 0번 "칸 수 맞추기"의 예외).
+
     private String thumbnailKey;
     private String linkUrl;
     private Instant createdAt;
