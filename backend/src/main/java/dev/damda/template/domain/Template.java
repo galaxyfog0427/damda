@@ -36,10 +36,10 @@ public class Template {
     @Enumerated(EnumType.STRING)
     private TemplateStatus status;
 
+    @Enumerated(EnumType.STRING)
+    private TemplateTone tone;
+
     private Instant firstPublishedAt;
-    private String fileKey;
-    private Long fileSize;
-    private String fileContentType;
     private String thumbnailKey;
     private String linkUrl;
     private Instant createdAt;
