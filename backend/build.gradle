@@ -22,6 +22,9 @@ repositories {
 dependencyManagement {
 	imports {
 		mavenBom 'io.github.openfeign.querydsl:querydsl-bom:7.8.2'
+
+		// AWS SDK 판은 BOM이 정한다 (S3 호환 창고, ADR-0010)
+		mavenBom 'software.amazon.awssdk:bom:2.61.2'
 	}
 }
 
@@ -60,6 +63,10 @@ dependencies {
 	annotationProcessor 'io.github.openfeign.querydsl:querydsl-apt::jpa'
 	annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
 
+	// 파일 창고: S3 호환 (운영 NCP Object Storage, 로컬·CI는 LocalStack. ADR-0010)
+	implementation 'software.amazon.awssdk:s3'
+	testImplementation 'org.testcontainers:testcontainers-localstack'
+
 	// ArchUnit: 패키지 규칙 테스트 (ADR-0004)
 	testImplementation 'com.tngtech.archunit:archunit-junit6:1.5.1'
 
@@ -68,6 +75,16 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// LocalStack 토큰 (ADR-0010 결정 6): 로컬은 backend/.env에서 이 한 줄만 읽어 시험에 넘긴다. CI는 워크플로가 같은 이름의 환경 변수로 준다
+	def dotEnv = file('.env')
+	if (dotEnv.exists()) {
+		def values = new Properties()
+		dotEnv.withInputStream { values.load(it) }
+		def token = values.getProperty('LOCALSTACK_AUTH_TOKEN')
+		if (token) {
+			environment 'LOCALSTACK_AUTH_TOKEN', token
+		}
+	}
 }
 
 // 실행 jar 이름을 버전과 상관없이 고정한다 (backend/Dockerfile이 이 이름을 쓴다, #70)

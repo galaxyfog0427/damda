@@ -77,6 +77,9 @@ jobs:
           java-version: '25'
           cache: gradle
       - run: ./gradlew build
+        env:
+          # 창고 시험(LocalStack)이 켜지려면 토큰이 있어야 한다 (ADR-0010 결정 6). Dependabot PR은 Dependabot 비밀값에서 같은 이름으로 온다
+          LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
       - name: 계약 파일이 최신인지 (ADR-0006 결정 1)
         run: |
           if [ -n "$(git status --porcelain -- ../contract)" ]; then
