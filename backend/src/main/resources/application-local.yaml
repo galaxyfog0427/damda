@@ -2,3 +2,10 @@
 logging:
   level:
     org.hibernate.sql: debug    # 개발 중에 실행되는 SQL 보기
+
+damda:
+  storage:                       # 로컬 창고 대역 LocalStack (ADR-0010 결정 6). 창고 시험은 LocalStackConfiguration이 주소·열쇠를 덮어쓴다
+    endpoint: http://localhost:4566
+    region: us-east-1
+    access-key: test             # LocalStack은 아무 열쇠나 받는다(비밀값 아님)
+    secret-key: test

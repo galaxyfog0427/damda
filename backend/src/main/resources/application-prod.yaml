@@ -31,3 +31,8 @@ management:
   health:
     mail:
       enabled: false                          # 메일 서버 상태로 준비됨이 흔들리지 않게 (ADR-0011)
+
+damda:
+  storage:                       # NCP Object Storage (ADR-0013 결정 11). 열쇠 둘은 서버 환경 변수 DAMDA_STORAGE_ACCESS_KEY·SECRET_KEY (docker/compose.yaml)
+    endpoint: https://kr.object.ncloudstorage.com
+    region: kr-standard          # NCP는 주소로 지역을 가른다. SDK 서명에 지역 이름이 필요해서 적는다

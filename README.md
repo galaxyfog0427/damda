@@ -67,7 +67,7 @@ VITE_MOCK=off npm run dev
 ```
 
 ```bash
-# 백엔드 테스트 (Docker가 켜져 있어야 한다)
+# 백엔드 테스트 (Docker가 켜져 있어야 한다. 파일 창고 시험에는 LocalStack 토큰이 필요하다: backend/.env에 LOCALSTACK_AUTH_TOKEN=토큰)
 cd backend
 ./gradlew test
 ```

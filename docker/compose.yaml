@@ -28,6 +28,9 @@ services:
       # 출시 전 잠금 (요구사항 X-1, ADR-0013 결정 13). .env에 값이 없으면 잠근다. 허용 목록은 쉼표로 이은 이메일
       DAMDA_PRELAUNCH_ENABLED: ${DAMDA_PRELAUNCH_ENABLED:-true}
       DAMDA_PRELAUNCH_ALLOWLIST: ${DAMDA_PRELAUNCH_ALLOWLIST:-}
+      # 파일 창고 열쇠 (ADR-0010 결과 7번: Object Storage만 다루는 서브 계정). 값이 비면 api가 켜지지 않는다
+      DAMDA_STORAGE_ACCESS_KEY: ${DAMDA_STORAGE_ACCESS_KEY}
+      DAMDA_STORAGE_SECRET_KEY: ${DAMDA_STORAGE_SECRET_KEY}
     ports:
       - "127.0.0.1:8081:8081"          # 관리 주소: 서버 안에서만 (deploy.sh의 준비됨 확인)
     depends_on:
