@@ -31,6 +31,7 @@ public class LocalStackConfiguration {
         Container.ExecResult result =
                 container.execInContainer("awslocal", "s3api", "create-bucket", "--bucket", templateBucket);
         if (result.getExitCode() != 0) {
+            container.stop();
             throw new IllegalStateException("버킷을 만들지 못했습니다: " + result.getStderr());
         }
 

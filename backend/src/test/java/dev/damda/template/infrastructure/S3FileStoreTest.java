@@ -16,6 +16,7 @@ import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectAclResponse;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.Permission;
 
 @SpringBootTest
 @Import({TestcontainersConfiguration.class, LocalStackConfiguration.class})
@@ -65,5 +66,6 @@ public class S3FileStoreTest {
 
         assertThat(acl.grants())
                 .noneMatch(grant -> ALL_USERS.equals(grant.grantee().uri()));
+        assertThat(acl.grants()).anyMatch(grant -> grant.permission() == Permission.FULL_CONTROL);
     }
 }
