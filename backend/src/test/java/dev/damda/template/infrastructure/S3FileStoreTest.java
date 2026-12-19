@@ -113,7 +113,7 @@ public class S3FileStoreTest {
         assertThat(ContentDisposition.parse(disposition).getFilename()).isEqualTo(name);
 
         String fallback = disposition.substring(0, disposition.indexOf("; filename*"));
-        assertThat(ContentDisposition.parse(fallback).getFilename()).endsWith("\"; a\\b.pdf");
+        assertThat(fallback).endsWith("\\\"; a\\\\b.pdf\"");
     }
 
     @Test
