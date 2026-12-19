@@ -21,6 +21,8 @@ public class StorageConfig {
                 .region(Region.of(properties.region()))
                 .credentialsProvider(credentials(properties))
                 .forcePathStyle(true)
+                // NCP는 SDK 2.30부터의 기본 체크섬을 받지 않는다(Access Denied). 꼭 필요한 요청에만 붙인다
+                // LocalStack은 이 체크섬을 받아서 CI로는 지킬 수 없다. 운영에서는 NcpStorageCheckTest를 손으로 돌려 확인한다
                 .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
                 .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                 .build();

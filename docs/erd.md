@@ -23,7 +23,7 @@
   - V1을 엔티티에서 자동으로 뽑으면 enum은 `enum(...)`, boolean은 `bit`로 나온다. 이 문서의 규칙대로 고쳐 쓴다.
   - validate는 엔티티 → 표 방향으로만 본다. 표에만 있고 엔티티에 없는 칸은 잡지 못하므로, 엔티티를 쓸 때 V1과 칸 수를 직접 맞춘다(11/15 확인).
     - 예외(V4~V5): `template`의 옛 파일 칸 셋(`file_key`·`file_size`·`file_content_type`)과 CHECK 둘(`ck_template_file_or_link`·`ck_template_file_together`)은 V4 뒤에도 표에 남고 엔티티에는 없다. 넓히기 → 좁히기 순서라, 배포가 실패해 옛 이미지로 되돌려도 옛 앱이 그 칸을 읽을 수 있다. V5(#122)에서 CHECK 먼저, 칸 다음으로 지운다(MySQL은 CHECK가 쓰는 칸을 지우지 못함).
-  - NULL 가능한 숫자 칸은 엔티티에서 래퍼 타입으로 쓴다(`template.file_size`·`orders.member_id`·`orders.drop_id`는 `Long`, `drops.quantity`는 `Integer`. 11/15 껍데기 때 정함). validate는 NULL 여부를 보지 않아 기본 타입(`long`)도 통과시킨다. 하지만 그러면 파일이 없는 템플릿을 저장할 때 `file_size`에 `0`이 들어가 `ck_template_file_together`에 걸리고, NULL인 줄을 읽을 때 오류가 난다.
+  - NULL 가능한 숫자 칸은 엔티티에서 래퍼 타입으로 쓴다(`orders.member_id`·`orders.drop_id`는 `Long`, `drops.quantity`는 `Integer`. 11/15 껍데기 때 정함. `template.file_size`도 그랬지만 V4부터 엔티티에 없다). validate는 NULL 여부를 보지 않아 기본 타입(`long`)도 통과시킨다. 하지만 그러면 값이 없는 줄을 저장할 때 NULL 대신 `0`이 들어가고, NULL인 줄을 읽을 때 오류가 난다.
 - 기본 키는 `BIGINT` 자동 증가.
 - 시각
   - 시각 칸은 `DATETIME(6)`에 UTC로 저장하고, 코드에서는 `Instant`로 다룬다(ADR-0006 결정 3). `TIMESTAMP`는 2038년에 끝나서 쓰지 않는다.
