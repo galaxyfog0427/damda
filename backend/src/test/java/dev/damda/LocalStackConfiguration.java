@@ -24,7 +24,9 @@ public class LocalStackConfiguration {
         LocalStackContainer container = new LocalStackContainer(
                         DockerImageName.parse("localstack/localstack:2026.12.0"))
                 .withServices("s3")
-                .withEnv("LOCALSTACK_AUTH_TOKEN", token);
+                .withEnv("LOCALSTACK_AUTH_TOKEN", token)
+                .withEnv(
+                        "S3_SKIP_SIGNATURE_VALIDATION", "0"); // 만료 링크의 서명·만료 검사 (LocalStack 기본은 검사하지 않음, ADR-0010 결정 6)
 
         container.start();
 
