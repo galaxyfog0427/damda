@@ -22,7 +22,8 @@
   - validate는 칸의 타입만 보고 VARCHAR 길이는 보지 않는다. 길이는 요청 DTO의 `@Size`가 V1과 같은 숫자로 지킨다(be-reviewer 체크).
   - V1을 엔티티에서 자동으로 뽑으면 enum은 `enum(...)`, boolean은 `bit`로 나온다. 이 문서의 규칙대로 고쳐 쓴다.
   - validate는 엔티티 → 표 방향으로만 본다. 표에만 있고 엔티티에 없는 칸은 잡지 못하므로, 엔티티를 쓸 때 V1과 칸 수를 직접 맞춘다(11/15 확인).
-  - NULL 가능한 숫자 칸은 엔티티에서 래퍼 타입으로 쓴다(`template.file_size`·`orders.member_id`·`orders.drop_id`는 `Long`, `drops.quantity`는 `Integer`. 11/15 껍데기 때 정함). validate는 NULL 여부를 보지 않아 기본 타입(`long`)도 통과시킨다. 하지만 그러면 파일이 없는 템플릿을 저장할 때 `file_size`에 `0`이 들어가 `ck_template_file_together`에 걸리고, NULL인 줄을 읽을 때 오류가 난다.
+    - 예외(V4~V5): `template`의 옛 파일 칸 셋(`file_key`·`file_size`·`file_content_type`)과 CHECK 둘(`ck_template_file_or_link`·`ck_template_file_together`)은 V4 뒤에도 표에 남고 엔티티에는 없다. 넓히기 → 좁히기 순서라, 배포가 실패해 옛 이미지로 되돌려도 옛 앱이 그 칸을 읽을 수 있다. V5(#122)에서 CHECK 먼저, 칸 다음으로 지운다(MySQL은 CHECK가 쓰는 칸을 지우지 못함).
+  - NULL 가능한 숫자 칸은 엔티티에서 래퍼 타입으로 쓴다(`orders.member_id`·`orders.drop_id`는 `Long`, `drops.quantity`는 `Integer`. 11/15 껍데기 때 정함. `template.file_size`도 그랬지만 V4부터 엔티티에 없다). validate는 NULL 여부를 보지 않아 기본 타입(`long`)도 통과시킨다. 하지만 그러면 값이 없는 줄을 저장할 때 NULL 대신 `0`이 들어가고, NULL인 줄을 읽을 때 오류가 난다.
 - 기본 키는 `BIGINT` 자동 증가.
 - 시각
   - 시각 칸은 `DATETIME(6)`에 UTC로 저장하고, 코드에서는 `Instant`로 다룬다(ADR-0006 결정 3). `TIMESTAMP`는 2038년에 끝나서 쓰지 않는다.
@@ -46,6 +47,7 @@ erDiagram
     member ||--o| creator : "제작자 프로필 0..1"
     creator ||--o{ template : "만든 템플릿"
     template ||--|| template_stat : "받은 수"
+    template ||--o{ template_file : "받을 파일 0..N"
     template ||--o{ drops : "드롭 0..N (같은 때에 하나)"
     member |o--o{ orders : "주문 (탈퇴하면 비움)"
     template ||--o{ orders : "주문"
@@ -143,33 +145,56 @@ erDiagram
 | access_type | VARCHAR(20) | NOT NULL, `GENERAL` / `DROP_ONLY` (받는 조건), 기본 `GENERAL` | R-3, 정현 11/14 |
 | status | VARCHAR(20) | NOT NULL, `DRAFT` / `PUBLISHED` / `UNPUBLISHED` (공개 전 / 공개 / 내림) | O-2 |
 | first_published_at | DATETIME(6) | NULL 가능, 처음 공개한 시각(다시 공개해도 바뀌지 않음) | B-1 |
-| file_key | VARCHAR(100) | NULL 가능, 창고의 키 `UUID.확장자` | ADR-0010 결정 4·7 |
-| file_size | BIGINT | NULL 가능 | ADR-0010 결정 7 |
-| file_content_type | VARCHAR(100) | NULL 가능 | ADR-0010 결정 7 |
+| tone | VARCHAR(20) | NULL 가능, `DEEP` / `MUTED` / `PASTEL` (진한 색·차분한 색·파스텔, V4). PDF처럼 톤으로 나눈 템플릿만 채운다 | 정현 12/16 |
+| file_key | VARCHAR(100) | NULL 가능, 창고의 키 `UUID.확장자`. **V4부터 쓰지 않음(3-1-1로 옮김), V5에서 지움** | ADR-0010 결정 4·7 |
+| file_size | BIGINT | NULL 가능. **V4부터 쓰지 않음(3-1-1로 옮김), V5에서 지움** | ADR-0010 결정 7 |
+| file_content_type | VARCHAR(100) | NULL 가능. **V4부터 쓰지 않음(3-1-1로 옮김), V5에서 지움** | ADR-0010 결정 7 |
 | thumbnail_key | VARCHAR(100) | NULL 가능 | ADR-0010 결정 7 |
 | link_url | VARCHAR(500) | NULL 가능, 링크로 받는 형식(노션 등)의 주소 | ADR-0010 결정 7, 정현 11/14 밤 |
 | created_at, updated_at | DATETIME(6) | NOT NULL | |
 
-- CHECK
+- CHECK (아래 둘은 V5에서 지운다. 파일은 3-1-1)
   - `ck_template_file_or_link`: 파일과 링크를 동시에 갖지 않는다. `file_key IS NULL OR link_url IS NULL`. 둘 다 비어 있는 것은 된다(파일·링크는 나중에 붙여도 됨, C-1·D-9). 형식 이름을 적지 않으므로 형식을 더해도 이 CHECK를 고치지 않는다.
   - `ck_template_file_together`: 파일 칸 셋(키·크기·콘텐츠 타입)은 함께 비거나 함께 찬다. `(file_key IS NULL) = (file_size IS NULL) AND (file_key IS NULL) = (file_content_type IS NULL)`
   - `ck_template_published_at`: 공개 전(`DRAFT`)과 "처음 공개한 시각이 비어 있음"은 늘 같이 간다. `(status = 'DRAFT') = (first_published_at IS NULL)`
 - **받는 방식은 형식이 정한다** (정현 11/14 밤, 가). 받는 방식(파일·링크, 용어 사전의 `DeliveryType`)은 칸으로 두지 않고, 코드의 형식 enum이 저마다 가진다: `PPT(FILE)`, `NOTION(LINK)`. 칸을 따로 두면 형식과 어긋날 수 있다. API 응답에서는 받는 방식을 내보낸다.
-  - DB는 "둘 다 가지지 않음"까지만 막는다. "PPT인데 링크만 있음"처럼 형식과 반대쪽이 채워진 줄은 서버가 등록·수정 때 막는다(파일형이면 링크가 비어 있고, 링크형이면 파일 칸 셋이 비어 있음). 테스트를 한 줄씩 둔다.
+  - DB는 파일과 링크를 함께 갖는 것을 막지 않는다(12/18 정현, 3-1-1). 구글 슬라이드 + PPT처럼 링크와 파일을 함께 주는 형식이 생길 수 있어서다. 어느 쪽을 내줄지는 형식의 받는 방식이 정하고, 그런 형식이 생기면 형식 enum의 받는 방식만 넓힌다. 형식과 반대쪽만 채워진 줄(PPT인데 링크만 있음)은 서버가 등록·수정 때 막는다. 테스트를 한 줄씩 둔다.
   - 링크형은 `https` 주소만 받고, 형식마다 허용하는 도메인(노션이면 노션의 공개 도메인)을 둔다 [잠정: 4주 차]. 받는 사람이 누르는 주소라, 아무 사이트로 보내는 링크가 들어가지 않게 한다.
   - 형식 값 자체도 DB가 막지 않는다(0번 규칙, 카테고리와 같음). 모르는 값이 든 줄은 Hibernate가 읽을 때 오류를 낸다. 그래서 형식·카테고리는 코드와 시드로만 넣고, V2 시드의 값은 목록 API 테스트가 한 번 읽어 확인한다(9번).
 - **형식 더하기** (정현 11/14 밤): 파일이나 링크로 받는 새 형식(엑셀, 워드, 키노트, 굿노트, 캔바, 구글 시트, 피그마 등)은 표를 바꾸지 않는다.
   - 할 일: 형식 enum에 한 줄(받는 방식 포함), 파일형이면 올릴 수 있는 형식 목록(ADR-0010 결정 4의 "허용 형식")에, 링크형이면 허용 도메인에 더하기, 화면의 형식 필터·표시, 요구사항 B-2의 형식 목록, 배포 한 번.
 - **알려진 한계** (지금 만들지 않는다. 필요해지면 덧붙이는 마이그레이션으로)
-  - 템플릿 하나에 파일 여러 개(본 파일 + PDF 미리보기, 판형별 파일): 파일 칸 셋을 `template_file` 표(템플릿 1 : N)로 옮긴다. v2 후보.
+  - ~~템플릿 하나에 파일 여러 개: `template_file` 표로 옮긴다. v2 후보.~~ → V4에서 당김(12/18, 3-1-1). PDF를 방향·크기·색별로 고르게 되어서다.
   - 글을 화면에서 바로 복사하는 방식(프롬프트·마크다운 틀): 본문 칸(`content_text`)을 더하고, CHECK를 "셋 중 하나 이하"로 바꾸는 새 V 파일 하나. 받는 방식에 `TEXT`가 생긴다.
   - 내 계정에 바로 넣어 주기(노션·구글 연동): 외부 서비스의 로그인 연동(OAuth)과 심사, 토큰 보관이 필요한 큰 기능이라 v2·v3.
 - 받는 조건은 제작자가 고르지 않는다(C-1 그대로, 기본 `GENERAL`). `DROP_ONLY`로 바꾸는 것은 운영의 "드롭 열기"뿐이다(3-3).
 - **카테고리 코드 이름** (정현 11/15 확정): `PLANNER`(플래너·일정), `STUDY`(공부·노트), `CAREER`(취업·커리어), `WORK`(업무·프로젝트), `LIFE`(생활·기록), `PRESENTATION`(발표·문서). 계약에 enum 값으로 실려 프론트 타입이 된다.
-- 템플릿은 지우지 않고 내린다. 권리 문제로 파일을 지울 때도 줄은 남기고, 파일 칸 셋과 썸네일 키(링크형이면 링크)를 비우며 창고의 파일도 함께 지운다(D-7·D-9, ADR-0010 감수하는 것, 런북).
+- 템플릿은 지우지 않고 내린다. 권리 문제로 파일을 지울 때도 템플릿 줄은 남기고, 그 템플릿의 `template_file` 줄과 창고 파일을 함께 지우며 썸네일 키(링크형이면 링크)를 비운다(D-7·D-9, ADR-0010 감수하는 것, 런북).
 - 색인: `(status, first_published_at, id)` 목록 화면용, `creator_id` 제작자 화면용(FK에도 쓰임). 카테고리·형식 필터는 템플릿 수십 개 규모라 색인을 더 두지 않는다. v2 검색·정렬 측정 때 본다.
 - 제목 검색은 `LIKE '%검색어%'`라 색인을 타지 않는다. 같은 이유로 v1에서는 그대로 둔다.
 - 칸 수(14개 + 시각 둘)는 "물건 하나"를 담는 표로 평범한 편이고, 모든 칸이 이 템플릿에만 기대므로 정규화로 나눌 곳은 없다(정현의 질문, 11/14).
+
+### 3-1-1 template_file (받을 파일) — template 1 : 0..N
+
+V4(#120, 12/18). 템플릿 하나가 방향·크기·색별 파일 여러 개를 가진다(PDF 주간 플래너: 방향 2 × 크기 3 × 색 8). PPT처럼 파일이 하나뿐이면 방향·크기·색이 모두 `NONE`인 줄 하나다.
+
+| 칸 | 타입 | 규칙 | 근거 |
+| --- | --- | --- | --- |
+| id | BIGINT | PK | |
+| template_id | BIGINT | NOT NULL, FK → template (ON DELETE 없음: 템플릿은 지우지 않고 내림) | |
+| file_key | VARCHAR(100) | NOT NULL, UNIQUE, 창고의 키 `UUID.확장자` | ADR-0010 결정 4 |
+| file_size | BIGINT | NOT NULL | ADR-0010 결정 7 |
+| content_type | VARCHAR(100) | NOT NULL, 서버가 정한 값 | ADR-0010 결정 5 |
+| orientation | VARCHAR(20) | NOT NULL, `LANDSCAPE` / `PORTRAIT` / `NONE` | 10d |
+| page_size | VARCHAR(20) | NOT NULL, `RATIO_16_10` / `RATIO_4_3` / `A4` / `NONE` (세로의 4×3도 같은 이름) | 10d |
+| color | VARCHAR(20) | NOT NULL, `BLUE` / `NAVY` / `GREEN` / `YELLOW` / `BRICK` / `RED` / `ROSE` / `CHARCOAL` / `NONE` | 10d |
+| created_at | DATETIME(6) | NOT NULL | |
+
+- `uk_template_file_option (template_id, orientation, page_size, color)`: 같은 템플릿에 같은 고르기가 둘이면 안 된다. 고를 것이 없는 값은 NULL이 아니라 `NONE`이다. MySQL의 UNIQUE는 NULL끼리 같다고 보지 않아 NULL 둘이 함께 들어간다(PostgreSQL의 `NULLS NOT DISTINCT` 같은 기능이 없음). 선례: Shopify 변형의 "Default Title".
+- `uk_template_file_key (file_key)`: 창고 파일 하나를 두 줄이 가리키지 않는다.
+- 엔티티 `TemplateFile`은 `Template`처럼 읽기 전용이다(생성자·setter 없음). 지금 줄은 시드 SQL로만 들어온다. 올리기 API 때 생성 메서드와 검사를 더한다.
+- `TemplateFile` → `Template`은 단방향 `@ManyToOne(fetch = LAZY)`이고 `Template`에는 목록이 없다. 받는 이름에 제목이 필요하면 트랜잭션 안에서 읽거나 조회를 따로 둔다(받기 API).
+- 내려받기는 창고의 5분짜리 만료 링크로 한다(ADR-0010 결정 3, #125). 받는 이름은 `Content-Disposition`으로 붙인다. 운영 NCP에서 링크에 이름 붙이기·만료·비공개가 동작하는 것을 확인했다(12/20, #127).
 
 ### 3-2 template_stat (받은 수) — template 1 : 1
 
@@ -346,7 +371,8 @@ db/migration/
 - **ADR**: ADR-0010 결정 7의 "노션 링크 주소"는 승인한 본문을 고치지 않고 이 문서 3-1에서 넓힌다(`link_url`, 링크형 형식 모두).
 - **용어 사전** (보강 때): 받는 조건(access type: 일반·드롭 전용)과 드롭 조건(수량·기간·상시)을 나란히 적어 차이를 보인다. 템플릿 상태(공개 전·공개·내림), 받은 수, 시드, 자리 회원, 쪽 번호, 상시 드롭. "주문"의 [잠정: 설계 주간] → 확정(이 문서 4-1). "형식"에 "형식마다 받는 방식이 하나 정해져 있다(PPT → 파일, 노션 → 링크)".
 - **이 문서로 닫힌 것**: ADR-0002 결과(주문의 상태와 표 구조), ADR-0004 결과(기능 목록, 5번), ADR-0008의 "회원 + 템플릿 중복 불가 [잠정]", ADR-0010 결과의 "M2 빈 썸네일"(7번).
-- **v2**: 좋아요 수(template_stat), 회원 관리 화면의 정지 사유·시각, 이메일 바꾸기, 커서 비교, 템플릿 하나에 파일 여러 개(`template_file`), 글 복사(`content_text`). 계정 연동은 v2·v3.
+- **순서 4 파일 저장(12/18~20)**: V4 `template_file`·`tone`(#120, 3-1-1), 창고 연결·넣기(#123), 만료 링크(#125), 운영 확인과 SDK 체크섬 끄기(#127). 남은 것: V5(#122) 옛 칸 셋·CHECK 지우기, 받는 이름 규칙(제목 + 방향·크기·색, 못 쓰는 글자, NFC)은 받기 API에서.
+- **v2**: 좋아요 수(template_stat), 회원 관리 화면의 정지 사유·시각, 이메일 바꾸기, 커서 비교, 글 복사(`content_text`). 계정 연동은 v2·v3.
 
 ## 정현의 판단 (대화에서 옮김)
 
