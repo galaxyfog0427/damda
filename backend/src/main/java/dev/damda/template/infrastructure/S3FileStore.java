@@ -5,6 +5,7 @@ import dev.damda.template.domain.DownloadLink;
 import dev.damda.template.domain.FileStore;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
@@ -45,6 +46,7 @@ public class S3FileStore implements FileStore {
                                 .key(key)
                                 .responseContentDisposition(contentDisposition)));
 
-        return new DownloadLink(presigned.url().toString(), presigned.expiration());
+        return new DownloadLink(
+                presigned.url().toString(), presigned.expiration().truncatedTo(ChronoUnit.SECONDS));
     }
 }

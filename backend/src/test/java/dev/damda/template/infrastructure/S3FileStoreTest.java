@@ -100,6 +100,20 @@ public class S3FileStoreTest {
     }
 
     @Test
+    @DisplayName("받는 이름에 따옴표·세미콜론·역슬래시가 있어도 그대로 받는다")
+    void keepsSpecialCharactersInName() throws Exception {
+        String name = "회의록 \"초안\"; a\\b.pdf";
+        String key = fileStore.put(name.getBytes(StandardCharsets.UTF_8), "application/pdf", "pdf");
+        DownloadLink link = fileStore.createDownloadLink(key, name, Duration.ofMinutes(5));
+        HttpResponse<byte[]> response = download(link.url());
+        assertThat(response.statusCode()).isEqualTo(200);
+
+        String disposition =
+                response.headers().firstValue("Content-Disposition").orElseThrow();
+        assertThat(ContentDisposition.parse(disposition).getFilename()).isEqualTo(name);
+    }
+
+    @Test
     @DisplayName("5분 링크는 host 머리글만 서명하고 5분 뒤에 끝난다")
     void signsHostOnlyForFiveMinutes() {
         String key = fileStore.put(content, "application/pdf", "pdf");
@@ -107,6 +121,7 @@ public class S3FileStoreTest {
         assertThat(link.url()).containsPattern("X-Amz-SignedHeaders=host(&|$)").contains("X-Amz-Expires=300");
         assertThat(link.expiresAt())
                 .isCloseTo(Instant.now().plus(Duration.ofMinutes(5)), within(5, ChronoUnit.SECONDS));
+        assertThat(link.expiresAt().getNano()).isZero();
     }
 
     @Test
