@@ -1,0 +1,48 @@
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 20 row(s)  (cost=40158 rows=20) (actual time=0.0786..0.171 rows=20 loops=1)
+    -> Nested loop left join  (cost=40158 rows=47245) (actual time=0.0781..0.169 rows=20 loops=1)
+        -> Nested loop inner join  (cost=23622 rows=47245) (actual time=0.0744..0.128 rows=20 loops=1)
+            -> Index lookup on t using ix_template_list (status='PUBLISHED') (reverse)  (cost=7087 rows=47245) (actual time=0.0683..0.112 rows=20 loops=1)
+            -> Single-row index lookup on c using PRIMARY (id=t.creator_id)  (cost=0.25 rows=1) (actual time=569e-6..592e-6 rows=1 loops=20)
+        -> Single-row index lookup on s using PRIMARY (template_id=t.id)  (cost=0.25 rows=1) (actual time=0.00187..0.0019 rows=1 loops=20)
+
+*************************** 1. row ***************************
+EXPLAIN: -> Aggregate: count(t.id)  (cost=9603 rows=1) (actual time=21.2..21.2 rows=1 loops=1)
+    -> Covering index lookup on t using ix_template_list (status='PUBLISHED')  (cost=4878 rows=47245) (actual time=0.00892..18.2 rows=89979 loops=1)
+
+*************************** 1. row ***************************
+EXPLAIN: -> Limit/Offset: 20/80000 row(s)  (cost=40158 rows=0) (actual time=205..205 rows=20 loops=1)
+    -> Nested loop left join  (cost=40158 rows=47245) (actual time=0.0315..203 rows=80020 loops=1)
+        -> Nested loop inner join  (cost=23622 rows=47245) (actual time=0.029..146 rows=80020 loops=1)
+            -> Index lookup on t using ix_template_list (status='PUBLISHED') (reverse)  (cost=7087 rows=47245) (actual time=0.0259..106 rows=80020 loops=1)
+            -> Single-row index lookup on c using PRIMARY (id=t.creator_id)  (cost=0.25 rows=1) (actual time=382e-6..402e-6 rows=1 loops=80020)
+        -> Single-row index lookup on s using PRIMARY (template_id=t.id)  (cost=0.25 rows=1) (actual time=583e-6..604e-6 rows=1 loops=80020)
+
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 20 row(s)  (cost=6561 rows=20) (actual time=2.36..118 rows=10 loops=1)
+    -> Nested loop left join  (cost=6561 rows=5249) (actual time=2.36..118 rows=10 loops=1)
+        -> Nested loop inner join  (cost=4724 rows=5249) (actual time=2.36..118 rows=10 loops=1)
+            -> Filter: (t.title like '%한정판%' escape '!')  (cost=2887 rows=5249) (actual time=2.36..118 rows=10 loops=1)
+                -> Index lookup on t using ix_template_list (status='PUBLISHED') (reverse)  (cost=2887 rows=47245) (actual time=0.0208..111 rows=89979 loops=1)
+            -> Single-row index lookup on c using PRIMARY (id=t.creator_id)  (cost=0.25 rows=1) (actual time=0.00242..0.00242 rows=1 loops=10)
+        -> Single-row index lookup on s using PRIMARY (template_id=t.id)  (cost=0.25 rows=1) (actual time=0.00225..0.00227 rows=1 loops=10)
+
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 20 row(s)  (cost=6561 rows=20) (actual time=0.0249..0.303 rows=20 loops=1)
+    -> Nested loop left join  (cost=6561 rows=5249) (actual time=0.0245..0.302 rows=20 loops=1)
+        -> Nested loop inner join  (cost=4724 rows=5249) (actual time=0.0222..0.273 rows=20 loops=1)
+            -> Filter: (t.title like '%플래너%' escape '!')  (cost=2887 rows=5249) (actual time=0.0195..0.26 rows=20 loops=1)
+                -> Index lookup on t using ix_template_list (status='PUBLISHED') (reverse)  (cost=2887 rows=47245) (actual time=0.0187..0.244 rows=176 loops=1)
+            -> Single-row index lookup on c using PRIMARY (id=t.creator_id)  (cost=0.25 rows=1) (actual time=512e-6..535e-6 rows=1 loops=20)
+        -> Single-row index lookup on s using PRIMARY (template_id=t.id)  (cost=0.25 rows=1) (actual time=0.00131..0.00133 rows=1 loops=20)
+
+*************************** 1. row ***************************
+EXPLAIN: -> Aggregate: count(t.id)  (cost=3412 rows=1) (actual time=93.4..93.4 rows=1 loops=1)
+    -> Filter: (t.title like '%플래너%' escape '!')  (cost=2887 rows=5249) (actual time=0.0244..93.2 rows=8931 loops=1)
+        -> Index lookup on t using ix_template_list (status='PUBLISHED')  (cost=2887 rows=47245) (actual time=0.0217..86.3 rows=89979 loops=1)
+
+*************************** 1. row ***************************
+EXPLAIN: -> Aggregate: count(t.id)  (cost=3307 rows=1) (actual time=90.4..90.4 rows=1 loops=1)
+    -> Filter: (t.category = 'PRESENTATION')  (cost=2835 rows=4725) (actual time=0.0307..90.2 rows=4549 loops=1)
+        -> Index lookup on t using ix_template_list (status='PUBLISHED')  (cost=2835 rows=47245) (actual time=0.0284..86.4 rows=89979 loops=1)
+
