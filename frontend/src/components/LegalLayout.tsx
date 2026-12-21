@@ -12,15 +12,21 @@ export type LegalSection = {
 type Props = {
   title: string
   effectiveDate: string
+  // 날짜 줄을 "시행일 …" 대신 다른 글자로 쓸 때(이전 판의 "적용 기간 …")
+  dateText?: string
   intro: ReactNode
+  // 머리 바로 뒤, 한눈에 보기 앞의 알림(처리방침의 "바뀔 예정" 상자, 이전 판 안내)
+  notice?: ReactNode
   // 목차에 들어가지 않는 맨 앞 상자(처리방침의 "한눈에 보기")
   summary?: ReactNode
   sections: LegalSection[]
+  // 본문 항목 뒤의 "바뀐 기록"
+  history?: ReactNode
 }
 
 // 처리방침·이용약관이 함께 쓰는 틀. 넓은 화면은 왼쪽에 따라오는 목차, 좁은 화면은 접힌 "목차" 버튼.
-// 나중에 "바뀔 예정" 상자는 머리(header)와 summary 사이에, "바뀐 기록"은 sections 뒤에 끼울 수 있게 블록을 따로 둔다.
-export default function LegalLayout({ title, effectiveDate, intro, summary, sections }: Props) {
+// "바뀔 예정" 상자(notice)는 머리와 summary 사이에, "바뀐 기록"(history)은 sections 뒤에 들어간다.
+export default function LegalLayout({ title, effectiveDate, dateText, intro, notice, summary, sections, history }: Props) {
   useDocumentTitle(title)
   const activeId = useActiveSection(sections.map((section) => section.id))
 
@@ -36,9 +42,11 @@ export default function LegalLayout({ title, effectiveDate, intro, summary, sect
       <div className={styles.content}>
         <header className={styles.head}>
           <h1>{title}</h1>
-          <p className={styles.date}>시행일 {effectiveDate}</p>
+          <p className={styles.date}>{dateText ?? `시행일 ${effectiveDate}`}</p>
           <p className={styles.intro}>{intro}</p>
         </header>
+
+        {notice}
 
         {summary}
 
@@ -50,6 +58,8 @@ export default function LegalLayout({ title, effectiveDate, intro, summary, sect
             {section.body}
           </section>
         ))}
+
+        {history}
       </div>
     </div>
   )
