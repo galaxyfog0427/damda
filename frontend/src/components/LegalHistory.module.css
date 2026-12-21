@@ -1,0 +1,48 @@
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin-top: 24px;
+}
+
+.history h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.history ol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink-body);
+}
+
+.body p {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .history h2 {
+    font-size: 22px;
+  }
+}
