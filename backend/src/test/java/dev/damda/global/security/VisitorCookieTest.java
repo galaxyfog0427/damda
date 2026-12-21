@@ -105,4 +105,12 @@ public class VisitorCookieTest {
 
         assertThat(output).doesNotContain("never-log-this").contains("CSRF_TOKEN_INVALID");
     }
+
+    @Test
+    @DisplayName("쿠키만 있고 헤더가 없으면 403 CSRF_TOKEN_INVALID다")
+    void rejectsCookieWithoutHeader() throws Exception {
+        mockMvc.perform(post(DOWNLOAD).cookie(new Cookie(COOKIE, "cookie-value")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_TOKEN_INVALID"));
+    }
 }
