@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import App from './App'
 import NotFoundPage from './pages/NotFoundPage'
 import PrivacyPage from './pages/PrivacyPage'
+import PrivacyPreviousPage from './pages/PrivacyPreviousPage'
 import TemplateDetailPage from './pages/TemplateDetailPage'
 import TemplateListPage from './pages/TemplateListPage'
 import TermsPage from './pages/TermsPage'
@@ -13,6 +14,7 @@ export const router = createBrowserRouter([
       { path: '/', Component: TemplateListPage },
       { path: '/templates/:id', Component: TemplateDetailPage },
       { path: '/privacy', Component: PrivacyPage },
+      { path: '/privacy/2026-12-16', Component: PrivacyPreviousPage },
       { path: '/terms', Component: TermsPage },
       { path: '*', Component: NotFoundPage },
     ],
