@@ -24,7 +24,7 @@ dependencyManagement {
 		mavenBom 'io.github.openfeign.querydsl:querydsl-bom:7.8.2'
 
 		// AWS SDK 판은 BOM이 정한다 (S3 호환 창고, ADR-0010)
-		mavenBom 'software.amazon.awssdk:bom:2.61.2'
+		mavenBom 'software.amazon.awssdk:bom:2.61.3'
 	}
 }
 
