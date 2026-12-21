@@ -1,6 +1,6 @@
 package dev.damda.order.api;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static dev.damda.XsrfTestSupport.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -29,7 +29,7 @@ public class DownloadApiTest {
     @Test
     @DisplayName("잠금 중 비로그인 사용자가 요청하면 403 PRELAUNCH_LOCKED를 반환한다")
     void request_whenAnonymousAndLocked_returns403() throws Exception {
-        mockMvc.perform(post("/api/v1/templates/1/downloads").with(csrf()))
+        mockMvc.perform(post("/api/v1/templates/1/downloads").with(xsrf()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("PRELAUNCH_LOCKED"));
     }
@@ -38,7 +38,7 @@ public class DownloadApiTest {
     @WithMockUser(username = "other@example.com")
     @DisplayName("잠금 중 허용 목록에 없는 사용자가 요청하면 403 PRELAUNCH_LOCKED를 반환한다")
     void request_whenUserNotInAllowlist_returns403() throws Exception {
-        mockMvc.perform(post("/api/v1/templates/1/downloads").with(csrf()))
+        mockMvc.perform(post("/api/v1/templates/1/downloads").with(xsrf()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("PRELAUNCH_LOCKED"));
     }
@@ -47,7 +47,7 @@ public class DownloadApiTest {
     @WithMockUser(username = "allowed@example.com")
     @DisplayName("잠금 중 허용 목록에 있는 사용자가 요청하면 501 NOT_IMPLEMENTED를 반환한다")
     void request_whenUserInAllowlist_returns501() throws Exception {
-        mockMvc.perform(post("/api/v1/templates/1/downloads").with(csrf()))
+        mockMvc.perform(post("/api/v1/templates/1/downloads").with(xsrf()))
                 .andExpect(status().isNotImplemented())
                 .andExpect(jsonPath("$.code").value("NOT_IMPLEMENTED"));
     }
