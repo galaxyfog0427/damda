@@ -1,275 +1,49 @@
-import LegalLayout, { type LegalSection } from '../components/LegalLayout'
-import { Ext, LegalTable, Mail, Summary } from '../components/LegalParts'
+import { useState } from 'react'
+import { useSearchParams } from 'react-router'
+import LegalNotice from '../components/LegalNotice'
+import { parseKoreaTime } from '../koreaDate'
+import ChangeTable from './privacy/ChangeTable'
+import Privacy20261216 from './privacy/v2026-12-16'
+import Privacy20261225 from './privacy/v2026-12-25'
 
-// 문구의 원본은 이 파일 한 곳이다. 이슈 #105 "문구 1. 개인정보 처리방침"을 그대로 옮겼다.
-// (맨 앞의 "목차" 목록은 화면의 목차가 대신한다.)
-const EFFECTIVE_DATE = '2026. 12. 16.'
+// 새 판이 적용되는 때: 한국 시간 2026. 12. 25. 0시. 한국은 서머타임이 없어 +09:00으로 고정해도 같다.
+// 백엔드로 치면 서버 시계를 보고 분기하는 일인데, 여기서는 사용자 브라우저 시계를 본다.
+const NEW_EDITION_FROM = new Date('2026-12-25T00:00:00+09:00')
 
-const sections: LegalSection[] = [
-  {
-    id: 's1',
-    title: '1. 처리하는 개인정보와 목적·근거·보관 기간',
-    body: (
-      <>
-        <p>damda는 아래 두 가지 개인정보만 처리해요. 둘 다 「개인정보 보호법」이 정한 근거에 따라 정보주체의 동의 없이 처리하는 개인정보예요. 동의를 받아 처리하는 개인정보는 없어요.</p>
-        <LegalTable
-          widths="label"
-          head={['구분', '접속 기록', '문의 메일']}
-          rows={[
-            {
-              label: '처리 목적',
-              cells: [
-                '사이트 장애를 찾아 고치고, 비정상적인 접근(지나치게 많은 요청, 공격 시도)을 막기 위해',
-                '문의와 개인정보 관련 요청에 답하기 위해',
-              ],
-            },
-            {
-              label: '처리 항목',
-              cells: [
-                'IP 주소, 접속 일시, 요청한 주소(물음표(?) 뒤는 남기지 않아요), 요청 방식, 응답 상태·크기·처리 시간, 브라우저 정보(User-Agent). 오류가 나면 오류 내용(요청한 주소 전체를 포함할 수 있어요)과 IP 주소',
-                '보낸 사람의 메일 주소, 이름(메일에 적힌 경우), 메일 제목·내용·첨부 파일',
-              ],
-            },
-            {
-              label: '처리 근거',
-              cells: [
-                '「개인정보 보호법」 제15조제1항제6호(개인정보처리자의 정당한 이익)',
-                '문의: 같은 법 제15조제1항제4호(계약을 체결하거나 이행하는 과정에서 정보주체의 요청에 따른 조치) / 개인정보 관련 요청: 같은 항 제2호(법령상 의무의 준수)',
-              ],
-            },
-            {
-              label: '보관 기간',
-              cells: [
-                '기록된 날부터 3개월(「통신비밀보호법」 제15조의2제2항, 같은 법 시행령 제41조제2항제2호). 서버가 하루 단위로 지워서 늦어도 95일 안에 지워져요',
-                '받은 날부터 1년. 매주 정리해서 늦어도 1년 7일 안에 지워져요',
-              ],
-            },
-          ]}
-        />
-        <ul>
-          <li>접속 기록은 사이트에 접속하면 자동으로 남아요. 이름이나 연락처가 아니라 IP 주소로 남아요.</li>
-          <li>문의 메일은 정보주체가 직접 보낸 메일만 처리해요.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    id: 's2',
-    title: '2. 개인정보의 파기',
-    body: (
-      <ul>
-        <li>보관 기간이 지나거나 처리 목적을 이룬 개인정보는 지체 없이 지워요.</li>
-        <li>접속 기록은 서버가 날마다 자동으로 지워요.</li>
-        <li>문의 메일은 운영자가 매주 보관 기간이 지난 메일을 찾아 지우고, 휴지통에서도 지워요.</li>
-        <li>전자 파일로 된 개인정보는 다시 볼 수 없게 지워요. 개인정보를 종이로 남기지 않아요.</li>
-      </ul>
-    ),
-  },
-  {
-    id: 's3',
-    title: '3. 개인정보 처리의 위탁',
-    body: (
-      <>
-        <p>damda는 사이트를 운영하려고 아래 회사에 개인정보 처리 업무를 맡겨요.</p>
-        <LegalTable
-          widths="split"
-          head={['맡는 곳(수탁자)', '맡기는 일']}
-          rows={[{ cells: ['네이버클라우드 주식회사', '서버와 파일 저장소 운영(접속 기록 보관, 템플릿 썸네일 그림 전송)'] }]}
-        />
-        <ul>
-          <li>나라 밖 회사에 맡기는 일은 4번에 따로 적었어요.</li>
-          <li>맡는 곳이나 맡기는 일이 바뀌면 이 처리방침에 지체 없이 반영해요.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    id: 's4',
-    title: '4. 개인정보의 국외 이전',
-    body: (
-      <>
-        <p>문의 메일은 나라 밖 회사 두 곳을 거쳐 운영자 메일함에 보관돼요.</p>
-        <ul>
-          <li>이전 근거: 「개인정보 보호법」 제28조의8제1항제3호(정보주체와의 계약 이행을 위한 국외 처리위탁·보관, 이 처리방침에 공개)</li>
-        </ul>
-        <LegalTable
-          widths="label"
-          head={['', 'Cloudflare', 'Google']}
-          rows={[
-            {
-              label: '이전받는 자(연락처)',
-              cells: [
-                <>
-                  Cloudflare, Inc. (<Mail address="privacyquestions@cloudflare.com" />)
-                </>,
-                <>
-                  Google LLC (<Mail address="googlekrsupport@google.com" />)
-                </>,
-              ],
-            },
-            {
-              label: '이전되는 나라',
-              cells: [
-                '미국 등 Cloudflare가 서버를 둔 나라. 메일을 처리하는 서버의 위치는 정해져 있지 않아요',
-                <>
-                  미국 등 Google 데이터 센터가 있는 나라(목록:{' '}
-                  <Ext href="https://datacenters.google/locations/">https://datacenters.google/locations/</Ext>)
-                </>,
-              ],
-            },
-            {
-              label: '이전 일시·방법',
-              cells: ['damda 주소로 메일을 보낼 때, 네트워크로 전송', 'Cloudflare가 메일을 넘길 때, 네트워크로 전송'],
-            },
-            {
-              label: '이전 항목',
-              cells: [
-                '보낸 사람과 받는 사람의 메일 주소, 제목, 메일 내용·첨부 파일',
-                '메일 전체(보낸 사람의 메일 주소·이름, 제목, 내용, 첨부 파일)',
-              ],
-            },
-            {
-              label: '이용 목적',
-              cells: [
-                <>
-                  damda 주소(<Mail address="privacy@damda.dev" />, <Mail address="support@damda.dev" />)로 온 메일을 받아 운영자 메일함으로
-                  넘기기(처리위탁)
-                </>,
-                '운영자 메일함(Gmail)에 메일 보관(보관)',
-              ],
-            },
-            {
-              label: '보유·이용 기간',
-              cells: [
-                '메일 내용은 저장하지 않고 넘겨요. 전달 기록(보낸 사람·받는 사람·제목·처리 결과)은 31일 동안 남아요',
-                '받은 날부터 1년',
-              ],
-            },
-          ]}
-        />
-        <ul>
-          <li>거부 방법과 효과: 국외 이전을 원하지 않으면 damda 주소로 메일을 보내지 않으면 돼요. 다만 지금은 메일 말고 문의를 받는 길이 없어서, 메일로 문의나 개인정보 관련 요청을 할 수 없게 돼요.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    id: 's5',
-    title: '5. 개인정보의 제3자 제공',
-    body: (
-      <p>damda는 개인정보를 제3자에게 제공하지 않아요. 다만 법률에 특별한 규정이 있어 따라야 하는 경우에는 그 법이 정한 범위에서만 제공해요.</p>
-    ),
-  },
-  {
-    id: 's6',
-    title: '6. 쿠키(자동 수집 장치)',
-    body: (
-      <ul>
-        <li>쿠키는 웹사이트가 브라우저에 저장해 두는 작은 정보예요.</li>
-        <li>damda는 화면을 쓰는 동안 쿠키를 만들지 않아요. 광고·분석용 쿠키도 쓰지 않아요.</li>
-        <li>다만 로그인이 필요한 주소를 직접 열거나 특정 요청을 보내면, 보안 처리용 세션 쿠키(JSESSIONID)가 생길 수 있어요. 이 쿠키에는 무작위 번호만 들어 있고, 브라우저를 닫으면 사라져요. 서버 쪽 기록도 30분 동안 쓰이지 않으면 지워져요.</li>
-        <li>쿠키를 원하지 않으면 쓰는 브라우저의 설정에서 쿠키를 막을 수 있어요. 막아도 damda를 쓰는 데 지장이 없어요.</li>
-      </ul>
-    ),
-  },
-  {
-    id: 's7',
-    title: '7. 개인정보의 안전성 확보 조치',
-    body: (
-      <>
-        <p>damda는 개인정보를 지키려고 이런 조치를 해요.</p>
-        <ul>
-          <li>접근 제한: 운영자 한 명만 서버와 기록에 접근해요. 서버 관리 접속은 허용된 기기에서만, 비밀번호가 아닌 열쇠 방식으로 받아요.</li>
-          <li>암호화: 사이트와 주고받는 내용은 HTTPS로 암호화해요.</li>
-          <li>최소 기록: 접속 기록에 주소의 물음표(?) 뒤와 이전 페이지 주소(Referer)를 남기지 않아요.</li>
-          <li>자동 삭제: 보관 기간이 지난 접속 기록은 자동으로 지워요.</li>
-          <li>보안 업데이트: 서버의 보안 업데이트를 자동으로 받고, 매주 점검해요.</li>
-          <li>계정 보호: 운영에 쓰는 계정은 모두 2단계 인증을 써요.</li>
-          <li>물리적 보호: 서버는 네이버클라우드 데이터 센터에 있어요.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    id: 's8',
-    title: '8. 정보주체의 권리와 행사 방법',
-    body: (
-      <ul>
-        <li>정보주체는 언제든지 자신의 개인정보를 열람하거나, 고치거나 지우라고, 또는 처리를 멈추라고 요구할 수 있어요(「개인정보 보호법」 제35조~제37조).</li>
-        <li>
-          <Mail address="privacy@damda.dev" />로 메일을 보내 요구하면, 받은 날부터 10일 안에 조치 결과를 알려 드려요.
-        </li>
-        <li>접속 기록은 이름이 아니라 IP 주소로 남아서, 찾으려면 접속한 날짜·시간과 그때의 IP 주소를 함께 알려 주세요. 같은 IP 주소를 다른 사람과 함께 쓰는 경우처럼 다른 사람의 정보가 섞일 수 있으면 열람을 제한할 수 있어요(같은 법 제35조제4항).</li>
-        <li>요구하는 사람이 본인이나 정당한 대리인인지 확인할 수 있어요. 대리인은 위임장을 함께 보내 주세요. 만 14세 미만 아동의 권리는 법정대리인이 행사할 수 있어요.</li>
-        <li>다른 법령에서 수집 대상으로 정한 개인정보는 삭제를 요구할 수 없어요(같은 법 제36조제1항).</li>
-      </ul>
-    ),
-  },
-  {
-    id: 's9',
-    title: '9. 개인정보 보호책임자',
-    body: (
-      <>
-        <ul>
-          <li>성명: 박정현 (운영자)</li>
-          <li>
-            연락처: <Mail address="privacy@damda.dev" />
-          </li>
-        </ul>
-        <p>개인정보와 관련한 문의, 불만, 피해 구제 요청은 위 연락처로 보내 주세요. 빠른 시일 내에 답해 드려요.</p>
-      </>
-    ),
-  },
-  {
-    id: 's10',
-    title: '10. 권익침해 구제 방법',
-    body: (
-      <>
-        <p>개인정보 침해로 도움이 필요하면 아래 기관에 상담하거나 신고할 수 있어요.</p>
-        <ul>
-          <li>
-            개인정보 분쟁조정위원회: (국번 없이) 1833-6972, <Ext href="https://www.kopico.go.kr">www.kopico.go.kr</Ext>
-          </li>
-          <li>
-            개인정보침해 신고센터: (국번 없이) 118, <Ext href="https://privacy.kisa.or.kr">privacy.kisa.or.kr</Ext>
-          </li>
-          <li>
-            경찰청: (국번 없이) 182, <Ext href="https://ecrm.police.go.kr">ecrm.police.go.kr</Ext>
-          </li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    id: 's11',
-    title: '11. 개인정보 처리방침의 변경',
-    body: (
-      <ul>
-        <li>이 개인정보 처리방침은 {EFFECTIVE_DATE}부터 적용돼요.</li>
-        <li>바꿀 때는 적용하기 전에 이 페이지에 알려요. 처리하는 항목이나 목적이 바뀌는 큰 변경은 바뀌기 전과 후를 비교한 표도 함께 보여 드려요.</li>
-        <li>처리방침이 바뀌면 이 페이지 아래에 '바뀐 기록'을 두고, 이전 판을 적용 기간과 함께 볼 수 있게 해요.</li>
-      </ul>
-    ),
-  },
-]
+// 개발 서버에서만 `?asof=2026-12-25`(한국 시각)로 "지금"을 바꿔 볼 수 있다. 운영 빌드는 이 값을 읽지 않는다.
+function useNow(): Date {
+  const [params] = useSearchParams()
+  const [now] = useState(() => new Date())
+  if (import.meta.env.DEV) {
+    const asof = params.get('asof')
+    const parsed = asof === null ? null : parseKoreaTime(asof)
+    if (parsed) return parsed
+  }
+  return now
+}
 
 export default function PrivacyPage() {
+  const now = useNow()
+  if (now >= NEW_EDITION_FROM) return <Privacy20261225 />
+
   return (
-    <LegalLayout
+    <Privacy20261216
       title="개인정보 처리방침"
-      effectiveDate={EFFECTIVE_DATE}
-      intro="damda(damda.dev)는 개인이 운영하는 템플릿 사이트예요. damda는 「개인정보 보호법」에 따라 방문자의 개인정보를 지키고 관련 문의를 빠르게 처리하려고 이 개인정보 처리방침을 정해 공개해요."
-      summary={
-        <Summary title="한눈에 보기">
-          <ul>
-            <li>이름이나 연락처를 묻지 않고, 회원 가입도 없어요.</li>
-            <li>사이트에 접속하면 서버에 접속 기록(IP 주소 등)이 남고, 3개월이 지나면 저절로 지워져요.</li>
-            <li>문의 메일을 보내면 그 메일을 받은 날부터 1년 동안 보관해요.</li>
-            <li>광고·분석용 쿠키나 방문자를 따라다니는 도구를 쓰지 않아요.</li>
-          </ul>
-        </Summary>
+      notice={
+        <LegalNotice
+          title="바뀔 예정 · 2026. 12. 25.부터 적용"
+          items={[
+            { label: '바뀌는 곳', body: '한눈에 보기의 쿠키 줄, 6. 쿠키(자동 수집 장치), 11. 개인정보 처리방침의 변경' },
+            {
+              label: '까닭',
+              body: 'damda가 다른 사이트의 몰래 요청(CSRF)을 막는 방식을 바꿔요. 2026. 12. 25.부터 damda 화면을 열면 보안용 쿠키(XSRF-TOKEN)가 생기고, 지금 일부 요청에서 생길 수 있는 세션 쿠키(JSESSIONID)와 서버 쪽 세션 기록은 더 생기지 않아요. 새로 모으는 개인정보는 없어요.',
+            },
+          ]}
+          footer="2026. 12. 24.까지는 아래의 지금 처리방침이 적용돼요."
+        >
+          <ChangeTable />
+        </LegalNotice>
       }
-      sections={sections}
     />
   )
 }
