@@ -3,7 +3,8 @@ import LegalLayout, { type LegalSection } from '../../components/LegalLayout'
 import { Ext, LegalTable, Mail, Summary } from '../../components/LegalParts'
 
 // 2026. 12. 16. 판(이슈 #105)의 고정 사본이다. 이전 판으로 공개한 글이라 고치지 않는다.
-// 다른 판과 아무것도 함께 쓰지 않아서, 처리방침을 다시 고쳐도 이 파일의 글자는 바뀌지 않는다.
+// 글자는 다른 판과 함께 쓰지 않아서, 처리방침을 다시 고쳐도 이 파일의 글자는 바뀌지 않는다.
+// (화면 틀인 LegalLayout·LegalTable 등은 다른 판과 함께 쓴다.)
 const EFFECTIVE_DATE = '2026. 12. 16.'
 
 const sections: LegalSection[] = [

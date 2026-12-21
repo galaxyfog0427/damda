@@ -1,0 +1,104 @@
+/* 넓은 화면은 세 칸 표, 좁은 화면(1039px 이하)은 "바뀐 곳" 한 줄마다 카드 한 장. 값은 LegalParts.module.css와 같다. */
+.table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  background: #fff;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  padding: 13px 16px;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.table thead th:nth-child(1) {
+  width: 16%;
+}
+
+.table thead th:nth-child(n + 2) {
+  width: 42%;
+}
+
+.table tbody th {
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.table td {
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-body);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.cards {
+  display: none;
+}
+
+@media (max-width: 1039px) {
+  .table {
+    display: none;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 18px 4px;
+  background: #fff;
+}
+
+.card h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.card dl {
+  margin: 0;
+}
+
+.card dl > div {
+  border-top: 1px solid var(--line-soft);
+  padding: 12px 0;
+}
+
+.card dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.card dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-body);
+}
