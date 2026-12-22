@@ -129,9 +129,10 @@ jobs:
       - name: 서버 스크립트 검사 (shellcheck)
         run: shellcheck docker/scripts/*.sh
 
-      - name: Compose 문법 (이름표는 시험용 값)
+      - name: Compose 문법 (이름표와 비밀번호는 시험용 값)
         env:
           TAG: ci
+          REDIS_PASSWORD: ci
         run: docker compose -f docker/compose.yaml config --quiet
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1

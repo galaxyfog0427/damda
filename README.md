@@ -25,8 +25,8 @@
 
 | 영역 | 기술 |
 | --- | --- |
-| 백엔드 | Java 25, Spring Boot 4.1, Spring Security, JPA, QueryDSL, Flyway, MySQL 8.4 |
-| 테스트 | JUnit, Testcontainers(MySQL), ArchUnit |
+| 백엔드 | Java 25, Spring Boot 4.1, Spring Security, JPA, QueryDSL, Flyway, MySQL 8.4, Redis 8.12 |
+| 테스트 | JUnit, Testcontainers(MySQL·Redis), ArchUnit |
 | 프론트엔드 | React 19, TypeScript, Vite |
 | 운영 | NCP, Docker Compose, Nginx, GitHub Actions, GHCR, Tailscale, Better Stack |
 
@@ -54,7 +54,7 @@ AI가 고칠 수 있는 범위와 병합을 막는 방법은 [ADR-0012](docs/adr
 Java 25, Docker, Node 24가 필요하다.
 
 ```bash
-# 백엔드: http://localhost:8080 (MySQL은 Docker Compose로 함께 뜬다)
+# 백엔드: http://localhost:8080 (MySQL과 Redis는 Docker Compose로 함께 뜬다)
 cd backend
 ./gradlew bootRun
 ```

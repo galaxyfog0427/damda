@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 서버의 배포 스크립트 (ADR-0013 결정 7·8).
 # 서버 자리: /opt/damda/deploy.sh (deploy 사용자). 배포 열쇠는 authorized_keys의 command=로 이 파일만 부른다.
-#   CI:   SSH_ORIGINAL_COMMAND="이름표 지문"   (지문 = 저장소의 compose.yaml + deploy.sh를 이어 붙인 sha256)
+#   CI:   SSH_ORIGINAL_COMMAND="이름표 지문"   (지문 = 저장소의 compose.yaml + deploy.sh + redis.conf를 이어 붙인 sha256)
 #   사람: /opt/damda/deploy.sh 이름표          (지문 대조를 건너뜀. 비상 되돌리기용)
 # 공개 저장소의 Actions 로그에 찍히므로 단계·상태 코드·초만 출력하고 앱 로그는 찍지 않는다.
 set -euo pipefail
@@ -148,10 +148,11 @@ fi
 
 # 2. 운영 파일 지문 대조 (CI만). 다르면 컨테이너를 건드리기 전에 멈춘다
 if [ -n "$want" ]; then
-  have=$(cat "$APP_DIR/compose.yaml" "$APP_DIR/deploy.sh" | sha256sum | cut -c1-64)
+  # 파일이 없어도 여기서 끊기지 않고(|| true) 지문이 달라져 아래 알림으로 간다
+  have=$({ cat "$APP_DIR/compose.yaml" "$APP_DIR/deploy.sh" "$APP_DIR/redis/redis.conf" || true; } | sha256sum | cut -c1-64)
   if [ "$have" != "$want" ]; then
     log "운영 파일이 저장소와 다름"
-    notify "배포 멈춤: compose.yaml·deploy.sh가 저장소와 다름. 올린 뒤 Re-run"
+    notify "배포 멈춤: 운영 파일(compose.yaml·deploy.sh·redis.conf)이 저장소와 다름. 올린 뒤 Re-run"
     exit 1
   fi
   log "운영 파일 지문 같음"

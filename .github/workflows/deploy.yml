@@ -100,7 +100,7 @@ jobs:
             echo "::error::이름표 모양이 아닙니다. 커밋 앞 7자리(0-9, a-f)를 넣으세요."
             exit 1
           fi
-          sum=$(cat docker/compose.yaml docker/scripts/deploy.sh | sha256sum | cut -c1-64)
+          sum=$(cat docker/compose.yaml docker/scripts/deploy.sh docker/redis/redis.conf | sha256sum | cut -c1-64)
           echo "이름표 $tag, 운영 파일 지문 $sum"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "sum=$sum" >> "$GITHUB_OUTPUT"
