@@ -4,6 +4,11 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      password: ${REDIS_PASSWORD}
+
 server:
   forward-headers-strategy: native    # ADR-0007 3-4: Nginx 뒤에서 실제 사용자 IP, HTTPS 알기
 
@@ -27,7 +32,7 @@ management:
         enabled: true                         # 쿠버네티스 밖이라 직접 켠다: /actuator/health/liveness, /readiness
       group:
         readiness:
-          include: readinessState,db          # 준비됨 = 앱 준비 + DB 연결. (2부) redis를 더한다
+          include: readinessState,db,redis    # 준비됨 = 앱 준비 + DB 연결 + Redis 연결 (ADR-0015 결정 1)
   health:
     mail:
       enabled: false                          # 메일 서버 상태로 준비됨이 흔들리지 않게 (ADR-0011)
