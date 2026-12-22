@@ -1,0 +1,57 @@
+package dev.damda.order.application;
+
+import dev.damda.global.error.BusinessException;
+import dev.damda.global.error.CommonErrorCode;
+import dev.damda.global.prelaunch.PrelaunchGate;
+import dev.damda.order.domain.OrderErrorCode;
+import dev.damda.order.domain.RecentDownloads;
+import dev.damda.template.application.TemplateService;
+import dev.damda.template.domain.AccessType;
+import dev.damda.template.domain.DeliveryType;
+import dev.damda.template.domain.TemplateDownloadRow;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataAccessException;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class DownloadService {
+
+    private final PrelaunchGate prelaunchGate;
+    private final TemplateService templateService;
+    private final RecentDownloads recentDownloads;
+
+    public DownloadResult download(Long templateId, @Nullable String email, String clientIp) {
+        // 잠금 중에는 방문자 IP로 만든 값을 남기지 않는다
+        if (!prelaunchGate.isOpenFor(email)) {
+            throw new BusinessException(CommonErrorCode.PRELAUNCH_LOCKED);
+        }
+
+        TemplateDownloadRow template = templateService.findForDownload(templateId);
+        if (template.accessType() == AccessType.DROP_ONLY) {
+            throw new BusinessException(OrderErrorCode.DROP_ONLY_TEMPLATE);
+        }
+
+        String linkUrl = template.linkUrl();
+        if (template.format().getDeliveryType() != DeliveryType.LINK || linkUrl == null) {
+            throw new BusinessException(OrderErrorCode.TEMPLATE_NOT_DOWNLOADABLE);
+        }
+
+        countOnce(templateId, clientIp);
+
+        return new DownloadResult(DeliveryType.LINK, linkUrl, null, false);
+    }
+
+    private void countOnce(Long templateId, String clientIp) {
+        try {
+            if (recentDownloads.addIfAbsent(templateId, clientIp)) {
+                templateService.increaseDownloadCount(templateId);
+            }
+        } catch (DataAccessException e) {
+            log.error("받은 수를 세지 못함: 템플릿 {}", templateId, e);
+        }
+    }
+}
