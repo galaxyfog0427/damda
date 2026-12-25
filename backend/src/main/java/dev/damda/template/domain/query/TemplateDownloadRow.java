@@ -1,5 +1,7 @@
-package dev.damda.template.domain;
+package dev.damda.template.domain.query;
 
+import dev.damda.template.domain.AccessType;
+import dev.damda.template.domain.Format;
 import org.jspecify.annotations.Nullable;
 
 public record TemplateDownloadRow(

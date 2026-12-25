@@ -4,7 +4,7 @@ import dev.damda.template.application.TemplateService;
 import dev.damda.template.application.ThumbnailUrls;
 import dev.damda.template.domain.Category;
 import dev.damda.template.domain.Format;
-import dev.damda.template.domain.TemplateDetailRow;
+import dev.damda.template.domain.query.TemplateDetailRow;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;

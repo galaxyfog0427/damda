@@ -1,4 +1,4 @@
-package dev.damda.template.domain;
+package dev.damda.template.domain.file;
 
 public enum PageSize {
     RATIO_16_10,

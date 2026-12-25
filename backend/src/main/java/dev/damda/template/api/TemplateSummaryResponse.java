@@ -3,7 +3,7 @@ package dev.damda.template.api;
 import dev.damda.template.domain.AccessType;
 import dev.damda.template.domain.Category;
 import dev.damda.template.domain.Format;
-import dev.damda.template.domain.TemplateRow;
+import dev.damda.template.domain.query.TemplateRow;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 

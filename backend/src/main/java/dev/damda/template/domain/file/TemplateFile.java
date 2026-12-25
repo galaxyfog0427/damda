@@ -1,5 +1,6 @@
-package dev.damda.template.domain;
+package dev.damda.template.domain.file;
 
+import dev.damda.template.domain.Template;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
