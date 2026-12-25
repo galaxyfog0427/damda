@@ -32,15 +32,15 @@ type Props = {
   // 머리 칸. 행 제목이 있으면 첫 칸은 행 제목 열의 머리다.
   head: ReactNode[]
   rows: Row[]
-  // 열 너비: label = 16/42/42, split = 36/64, half = 50/50
-  widths: 'label' | 'split' | 'half'
+  // 열 너비: label = 16/42/42, labelThree = 13/29/29/29, split = 36/64, half = 50/50
+  widths: 'label' | 'labelThree' | 'split' | 'half'
 }
 
-// 처리방침·이용약관의 표. 행 제목이 있는 세 칸짜리 표는 좁은 화면에서 카드 두 장(h3 + dl)으로 바뀐다.
+// 처리방침·이용약관의 표. 행 제목이 있는 표는 좁은 화면에서 열마다 카드 한 장(h3 + dl)으로 바뀐다.
 // 안 보이는 쪽은 display: none이라 화면 낭독기가 같은 내용을 두 번 읽지 않는다.
 export function LegalTable({ head, rows, widths }: Props) {
   const hasLabel = rows.some((row) => row.label !== undefined)
-  const widthClass = widths === 'label' ? styles.wLabel : widths === 'split' ? styles.wSplit : styles.wHalf
+  const widthClass = { label: styles.wLabel, labelThree: styles.wLabelThree, split: styles.wSplit, half: styles.wHalf }[widths]
 
   const table = (
     <table className={`${styles.table} ${widthClass} ${hasLabel ? styles.tableWide : ''}`}>
