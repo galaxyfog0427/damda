@@ -1,7 +1,7 @@
 package dev.damda.global.error;
 
+import static dev.damda.XsrfTestSupport.*;
 import static org.assertj.core.api.Assertions.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -78,7 +78,7 @@ public class ErrorResponseTest {
         MvcResult result = mockMvc.perform(post("/api/v1/signup/codes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"not-email\"}")
-                        .with(csrf()))
+                        .with(xsrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.errors[0].field").value("email"))
@@ -130,7 +130,7 @@ public class ErrorResponseTest {
         mockMvc.perform(post("/api/v1/signup/codes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"not-email\"}")
-                        .with(csrf()))
+                        .with(xsrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.errors[0].field").value("email"));

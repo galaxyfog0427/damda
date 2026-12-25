@@ -50,7 +50,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(CsrfException.class)
     public ResponseEntity<ProblemDetail> handleCsrf(CsrfException e) {
-        return respond(CommonErrorCode.CSRF_TOKEN_INVALID, e);
+        ErrorCode errorCode = CommonErrorCode.CSRF_TOKEN_INVALID;
+        // 메시지에 요청의 토큰 값이 들어 있어 종류만 남긴다
+        log.atLevel(errorCode.logLevel())
+                .log("{}: {}", errorCode.name(), e.getClass().getSimpleName());
+        return ResponseEntity.status(errorCode.status()).body(problemOf(errorCode.status(), errorCode));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
