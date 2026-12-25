@@ -49,6 +49,12 @@
 .wLabel thead th:nth-child(n + 2) {
   width: 42%;
 }
+.wLabelThree thead th:nth-child(1) {
+  width: 13%;
+}
+.wLabelThree thead th:nth-child(n + 2) {
+  width: 29%;
+}
 .wSplit thead th:nth-child(1) {
   width: 36%;
 }

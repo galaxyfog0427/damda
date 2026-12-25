@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import LegalHistory from '../../components/LegalHistory'
 import LegalLayout, { type LegalSection } from '../../components/LegalLayout'
 import { Ext, LegalTable, Mail, Summary } from '../../components/LegalParts'
+import { change20261225 } from './change2026-12-25'
 import ChangeTable from './ChangeTable'
 
 // 2026. 12. 25. 판. 문구의 원본은 이슈 #134의 "문구 1~4, 6"과 #105의 문구다.
@@ -9,7 +11,7 @@ import ChangeTable from './ChangeTable'
 // (맨 앞의 "목차" 목록은 화면의 목차가 대신한다.)
 const EFFECTIVE_DATE = '2026. 12. 25.'
 
-const sections: LegalSection[] = [
+const sectionsWith = (historyLink: ReactNode): LegalSection[] => [
   {
     id: 's1',
     title: '1. 처리하는 개인정보와 목적·근거·보관 기간',
@@ -296,18 +298,34 @@ const sections: LegalSection[] = [
         <li>바꿀 때는 적용하기 전에 이 페이지 맨 위에 알리고, 바뀌는 곳을 바뀌기 전과 후로 나란히 보여 드려요.</li>
         <li>처리하는 개인정보의 항목이나 목적이 늘거나 바뀌는 변경, 보관 기간이 늘어나는 변경, 개인정보를 맡기거나 넘기는 곳(나라 밖 포함)이 새로 생기는 변경은 적용하기 7일 전부터 알려요.</li>
         <li>
-          이 페이지 아래 <a href="#history">'바뀐 기록'</a>에서 바뀐 날짜와 내용을 보고, 이전 판을 적용 기간과 함께 볼 수 있어요.
+          이 페이지 아래 {historyLink}에서 바뀐 날짜와 내용을 보고, 이전 판을 적용 기간과 함께 볼 수 있어요.
         </li>
       </ul>
     ),
   },
 ]
 
-export default function Privacy20261225() {
+type Props = {
+  title: string
+  dateText?: string
+  notice?: ReactNode
+  // 이전 판으로 보여 줄 때는 false. 11번의 '바뀐 기록' 링크는 지금 판의 기록으로 간다.
+  showHistory: boolean
+}
+
+export default function Privacy20261225({ title, dateText, notice, showHistory }: Props) {
+  const historyLink = showHistory ? (
+    <a href="#history">'바뀐 기록'</a>
+  ) : (
+    <Link to="/privacy#history">'바뀐 기록'</Link>
+  )
+
   return (
     <LegalLayout
-      title="개인정보 처리방침"
+      title={title}
       effectiveDate={EFFECTIVE_DATE}
+      dateText={dateText}
+      notice={notice}
       intro="damda(damda.dev)는 개인이 운영하는 템플릿 사이트예요. damda는 「개인정보 보호법」에 따라 방문자의 개인정보를 지키고 관련 문의를 빠르게 처리하려고 이 개인정보 처리방침을 정해 공개해요."
       summary={
         <Summary title="한눈에 보기">
@@ -319,32 +337,34 @@ export default function Privacy20261225() {
           </ul>
         </Summary>
       }
-      sections={sections}
+      sections={sectionsWith(historyLink)}
       history={
-        <LegalHistory
-          title="바뀐 기록"
-          entries={[
-            {
-              period: '2026. 12. 25. (지금 판)',
-              body: (
-                <>
+        showHistory && (
+          <LegalHistory
+            title="바뀐 기록"
+            entries={[
+              {
+                period: '2026. 12. 25. (지금 판)',
+                body: (
+                  <>
+                    <p>
+                      6번 쿠키 칸을 고쳤어요. damda가 다른 사이트의 몰래 요청(CSRF)을 막는 방식을 바꿔서, damda 화면을 열면 보안용 쿠키(XSRF-TOKEN)가 생기고, 일부 요청에서 생길 수 있던 세션 쿠키(JSESSIONID)와 서버 쪽 세션 기록은 더 생기지 않아요. 새로 모으는 개인정보는 없어요. 한눈에 보기의 쿠키 줄과 11번(바꿀 때 알리는 방법)도 함께 고쳤어요.
+                    </p>
+                    <ChangeTable {...change20261225} />
+                  </>
+                ),
+              },
+              {
+                period: '2026. 12. 16. ~ 2026. 12. 24.',
+                body: (
                   <p>
-                    6번 쿠키 칸을 고쳤어요. damda가 다른 사이트의 몰래 요청(CSRF)을 막는 방식을 바꿔서, damda 화면을 열면 보안용 쿠키(XSRF-TOKEN)가 생기고, 일부 요청에서 생길 수 있던 세션 쿠키(JSESSIONID)와 서버 쪽 세션 기록은 더 생기지 않아요. 새로 모으는 개인정보는 없어요. 한눈에 보기의 쿠키 줄과 11번(바꿀 때 알리는 방법)도 함께 고쳤어요.
+                    처음 만든 판이에요. <Link to="/privacy/2026-12-16">이전 판 보기</Link>
                   </p>
-                  <ChangeTable />
-                </>
-              ),
-            },
-            {
-              period: '2026. 12. 16. ~ 2026. 12. 24.',
-              body: (
-                <p>
-                  처음 만든 판이에요. <Link to="/privacy/2026-12-16">이전 판 보기</Link>
-                </p>
-              ),
-            },
-          ]}
-        />
+                ),
+              },
+            ]}
+          />
+        )
       }
     />
   )
