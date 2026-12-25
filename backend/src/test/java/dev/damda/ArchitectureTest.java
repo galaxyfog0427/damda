@@ -62,6 +62,8 @@ public class ArchitectureTest {
     static final ArchRule featuresUseOnlyOwnRepositories = slices().matching("dev.damda.(*)..")
             .should()
             .notDependOnEachOther()
-            .ignoreDependency(alwaysTrue(), not(INTERFACES.and(resideInAPackage("..domain.."))))
+            .ignoreDependency(
+                    alwaysTrue(),
+                    not(INTERFACES.and(resideInAPackage("..domain..")).or(resideInAPackage("..infrastructure.."))))
             .because("ADR-0004 결정 2: 다른 기능의 저장소(DB·창고·Redis)는 그 기능의 서비스를 거쳐서 쓴다");
 }
