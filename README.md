@@ -16,7 +16,7 @@
 | 기능 | 상태 |
 | --- | --- |
 | 템플릿 목록과 상세, 카테고리·형식 필터, 제목 검색 | 운영 중 |
-| 로그인 없이 받기 | 노션 링크는 만듦, 파일은 만드는 중 (공개 전이라 잠가 둠) |
+| 로그인 없이 받기 | 노션 링크와 파일 받기 API는 만듦, 화면은 만드는 중 (공개 전이라 잠가 둠) |
 | 가입과 로그인, 내 라이브러리 | 만드는 중 (API 계약만 있음) |
 | 수량과 기간을 정한 선착순 받기 | 계획 |
 
@@ -58,6 +58,12 @@ Java 25, Docker, Node 24가 필요하다.
 # 백엔드: http://localhost:8080 (MySQL과 Redis는 Docker Compose로 함께 뜬다)
 cd backend
 ./gradlew bootRun
+```
+
+```bash
+# 로컬 파일 창고: 파일을 실제로 내려받아 볼 때만 켠다 (backend/.env에 LocalStack 토큰이 있어야 한다)
+cd backend
+docker compose up -d localstack
 ```
 
 ```bash
