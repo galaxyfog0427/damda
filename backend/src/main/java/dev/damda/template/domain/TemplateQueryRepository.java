@@ -10,4 +10,6 @@ public interface TemplateQueryRepository {
             @Nullable Category category, @Nullable Format format, @Nullable String q, Pageable pageable);
 
     Optional<TemplateDetailRow> findPublishedById(Long id);
+
+    Optional<TemplateDownloadRow> findPublishedForDownload(Long id);
 }

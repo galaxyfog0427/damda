@@ -10,6 +10,7 @@ import dev.damda.template.domain.Format;
 import dev.damda.template.domain.QTemplate;
 import dev.damda.template.domain.QTemplateStat;
 import dev.damda.template.domain.TemplateDetailRow;
+import dev.damda.template.domain.TemplateDownloadRow;
 import dev.damda.template.domain.TemplateQueryRepository;
 import dev.damda.template.domain.TemplateRow;
 import dev.damda.template.domain.TemplateStatus;
@@ -85,6 +86,17 @@ public class QuerydslTemplateQueryRepository implements TemplateQueryRepository 
                 .on(c.id.eq(t.creatorId))
                 .leftJoin(s)
                 .on(s.templateId.eq(t.id))
+                .where(t.id.eq(id), t.status.eq(TemplateStatus.PUBLISHED))
+                .fetchOne();
+
+        return Optional.ofNullable(content);
+    }
+
+    @Override
+    public Optional<TemplateDownloadRow> findPublishedForDownload(Long id) {
+        TemplateDownloadRow content = queryFactory
+                .select(Projections.constructor(TemplateDownloadRow.class, t.format, t.accessType, t.linkUrl))
+                .from(t)
                 .where(t.id.eq(id), t.status.eq(TemplateStatus.PUBLISHED))
                 .fetchOne();
 

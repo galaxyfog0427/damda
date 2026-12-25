@@ -38,6 +38,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 | --- | --- | --- |
 | `/opt/damda/compose.yaml` | deploy, 640 | 저장소 `docker/compose.yaml`의 사본(deploy.md 4번으로만 바꿈) |
 | `/opt/damda/deploy.sh` | deploy, 750 | 저장소 `docker/scripts/deploy.sh`의 사본(같음) |
+| `/opt/damda/redis/redis.conf` | deploy, 644 | 저장소 `docker/redis/redis.conf`의 사본(같음). 컨테이너의 redis 사용자가 읽는다 |
 | `/opt/damda/.env` | deploy, 600 | 비밀값. 저장소에는 이름만(`docker/.env.example`) |
 | `/home/deploy/.ssh/authorized_keys` | deploy, 600 | CI 열쇠 한 줄. `restrict,from="100.64.0.0/10",command="/opt/damda/deploy.sh"` |
 | `/etc/ssh/sshd_config.d/00-damda.conf` | root | 열쇠 로그인만, root 금지, `AllowUsers` |
@@ -69,6 +70,8 @@ sudo -u deploy cut -d= -f1 /opt/damda/.env
 바꾸기: `.env`를 고친 뒤 그 서비스만 다시 띄운다(deploy.md 2번처럼 `export TAG` 뒤 `docker compose up -d 서비스`).
 
 MySQL 비밀번호는 예외다(해 보지 않음). MySQL은 처음 켤 때만 `.env` 값으로 계정을 만든다. 그래서 MySQL 안에서 먼저 바꾸고(`ALTER USER`), 그다음 `.env`를 맞추고, api를 다시 띄운다.
+
+Redis 비밀번호(`REDIS_PASSWORD`)는 `.env`를 고친 뒤 둘을 함께 다시 띄운다: `docker compose up -d redis api`. `DAMDA_DOWNLOAD_IP_HASH_KEY`를 바꾸면 그 한 시간 동안 받은 수가 한 번씩 더 세어질 수 있다. 두 값은 영문·숫자로만 만든다(`$`는 Compose가 변수로 읽는다).
 
 배포 열쇠 바꾸기(샜다고 의심될 때): 맥에서 새 열쇠 → 서버 `authorized_keys`의 줄을 새 자물쇠로 바꿈(앞의 조건은 그대로) → `gh secret set DEPLOY_SSH_KEY --env production` → 맥의 열쇠 파일을 지움.
 

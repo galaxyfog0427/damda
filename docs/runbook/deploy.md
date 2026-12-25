@@ -17,7 +17,7 @@ main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
 | # | 단계 | 실패하면 |
 | --- | --- | --- |
 | 1 | 입력 모양 검사(이름표, CI면 지문도) | 거절, 아무것도 안 바뀜 |
-| 2 | 운영 파일 지문 대조(CI만) | 멈춤 + Slack, 아무것도 안 바뀜 → 4번 |
+| 2 | 운영 파일 셋(`compose.yaml`·`deploy.sh`·`redis.conf`)의 지문 대조(CI만) | 멈춤 + Slack, 아무것도 안 바뀜 → 4번 |
 | 3 | 잠금(배포는 한 번에 하나) | "다른 배포가 도는 중" |
 | 4 | 지금 떠 있는 api의 이름표를 "이전"으로 기억 | |
 | 5 | 이미지 받기 → 띄우기 | 받기 실패면 멈춤 + Slack, 떠 있는 것은 그대로 |
@@ -27,7 +27,7 @@ main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
 이미지 빌드의 캐시(#100):
 
 - api 이미지의 중간 층을 GHCR `damda-api` 패키지의 `buildcache` 이름표에 둔다. 쓰는 곳은 Deploy의 images job 하나이고, PR 검사(`docker` job)는 읽기만 한다. 서버에 띄우는 이미지가 아니다(배포하는 이름표는 늘 커밋 번호).
-- 소스만 바뀐 빌드는 Gradle과 라이브러리를 다시 받지 않는다. 로그에서 `Empty.java`가 든 단계 아래에 `CACHED`가 보인다.
+- 소스만 바뀐 빌드는 Gradle과 라이브러리를 다시 받지 않는다. 다시 받지 않았으면 로그에 `BUILD SUCCESSFUL`이 한 번만 있고 `services.gradle` 줄이 없다(맥에서 빌드하면 `Empty.java`가 든 단계에 `CACHED`가 보인다).
 - 아래가 바뀌면 처음부터 다시 받는다: `build.gradle`·`settings.gradle`·Gradle wrapper, `backend/Dockerfile`의 그 윗줄, 기반 이미지(같은 이름표라도 새로 만들어지면). 이때 Maven Central이 429를 주면 코드 문제가 아니므로 실패한 job만 다시 돌린다: `gh run rerun RUNID --failed`.
 - 캐시가 의심스러우면 GitHub 패키지 화면에서 `buildcache` 이름표의 버전을 지운다. 다음 배포가 새로 만든다.
 
@@ -42,11 +42,11 @@ main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
 
 | Slack 글 | 뜻 | 할 일 |
 | --- | --- | --- |
-| 배포 멈춤: compose.yaml·deploy.sh가 저장소와 다름 | 운영 파일을 바꾼 PR이 병합됐는데 서버 파일은 옛것 | 4번으로 올린 뒤 Actions에서 Re-run failed jobs |
+| 배포 멈춤: 운영 파일(compose.yaml·deploy.sh·redis.conf)이 저장소와 다름 | 운영 파일을 바꾼 PR이 병합됐는데 서버 파일은 옛것 | 4번으로 올린 뒤 Actions에서 Re-run failed jobs |
 | 배포 실패: 새것 (이유) → 이전 것 으로 되돌림 | 사이트는 이전 버전으로 돌고 있다 | 아래 명령으로 원인을 보고, 고치는 PR |
 | … / Flyway 실패 의심 | DB 바꾸기가 중간에 실패했을 수 있다. 표가 반쯤 바뀌었을 수 있다 | ERD 7번: 손으로 되돌림 → `repair` → 다시 배포 |
 | 되돌리기도 실패, 되돌릴 다른 상자 없음 | 사이트가 멈췄을 수 있다 | 바로 서버를 본다 |
-| 이미지를 받지 못함 | 그 이름표의 이미지가 GHCR에 없다 | 이름표를 확인한다 |
+| 이미지를 받지 못함 | 그 이름표의 이미지가 GHCR에 없거나, 서버 `.env`에 값이 빠져 `docker compose`가 받기 전에 멈췄다 | 이름표와 `.env`의 이름을 확인하고, 아래 명령으로 원인을 본다 |
 
 서버에서 원인 보기(맥에서 `ssh damda` 뒤):
 
@@ -88,12 +88,12 @@ DB는 되돌리지 않는다(결정 8). 표를 바꾸는 변경은 "더하기 �
 
 ## 4. 운영 파일 올리기
 
-`docker/compose.yaml`이나 `docker/scripts/deploy.sh`를 바꾼 PR을 병합하면, 자동 배포가 2단계에서 "지문 다름"으로 멈춘다. 정상이다. CI는 서버 파일을 바꿀 수 없게 해 두었다(CI 열쇠로 compose를 바꿀 수 있으면 서버 root를 얻을 수 있다).
+`docker/compose.yaml`, `docker/scripts/deploy.sh`, `docker/redis/redis.conf` 가운데 하나라도 바꾼 PR을 병합하면, 자동 배포가 2단계에서 "지문 다름"으로 멈춘다. 정상이다. CI는 서버 파일을 바꿀 수 없게 해 두었다(CI 열쇠로 compose를 바꿀 수 있으면 서버 root를 얻을 수 있다).
 
 맥, main을 최신으로 받은 저장소 맨 위에서:
 
 ```
-scp docker/compose.yaml docker/scripts/deploy.sh damda:/tmp/
+scp docker/compose.yaml docker/scripts/deploy.sh docker/redis/redis.conf damda:/tmp/
 ```
 
 서버에서:
@@ -107,8 +107,20 @@ sudo install -o deploy -g deploy -m 750 /tmp/deploy.sh /opt/damda/deploy.sh
 ```
 
 ```
-rm /tmp/compose.yaml /tmp/deploy.sh
+sudo install -d -o deploy -g deploy -m 755 /opt/damda/redis
 ```
+
+```
+sudo install -o deploy -g deploy -m 644 /tmp/redis.conf /opt/damda/redis/redis.conf
+```
+
+```
+rm /tmp/compose.yaml /tmp/deploy.sh /tmp/redis.conf
+```
+
+`redis.conf`만 644다. 컨테이너 안의 redis 사용자가 읽어야 해서, 640이면 `can't open config file`로 켜지지 않는다.
+
+`redis.conf`만 바꿨다면 배포해도 Redis는 옛 설정으로 계속 돈다(Compose는 연결한 파일의 내용이 바뀐 것을 모른다). 올린 뒤 2번처럼 `export TAG`를 하고 `docker compose restart redis`를 친다.
 
 그다음 Actions의 멈춘 Deploy 실행에서 Re-run failed jobs.
 

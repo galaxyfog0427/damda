@@ -7,6 +7,12 @@ spring:
     open-in-view: false     # 11/11 결정: DB 연결은 서비스(트랜잭션) 안에서만
     hibernate:
       ddl-auto: validate    # ADR-0003: 테이블은 Flyway가 만들고 Hibernate는 검사만
+  data:
+    redis:
+      connect-timeout: 1s   # 처음 잇는 데 기다리는 시간 (기본 10초)
+      timeout: 1s           # 명령 하나의 답을 기다리는 시간 (기본 60초). 받은 수 때문에 받기가 멈추지 않게
+      repositories:
+        enabled: false      # Redis용 저장소 인터페이스는 쓰지 않는다
 
 springdoc:
   model-converters:

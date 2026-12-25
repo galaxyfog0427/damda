@@ -11,6 +11,10 @@ services:
       - '127.0.0.1:13306:3306'    # 맥 안에서만 열리며, 3306은 board의 MySQL과 겹칠 수 있어 피함
     volumes:
       - mysql-data:/var/lib/mysql
+  redis:                          # 볼륨 없음: 로컬의 받은 수 표시는 잊어도 된다
+    image: 'redis:8.12'
+    ports:
+      - '127.0.0.1:16379:6379'    # 맥 안에서만 열리며, 6379는 board의 Redis와 겹칠 수 있어 피함
 
 volumes:
   mysql-data:
