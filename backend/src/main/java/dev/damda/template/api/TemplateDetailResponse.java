@@ -1,11 +1,14 @@
 package dev.damda.template.api;
 
+import dev.damda.template.application.TemplateDetail;
 import dev.damda.template.domain.AccessType;
 import dev.damda.template.domain.Category;
 import dev.damda.template.domain.DeliveryType;
 import dev.damda.template.domain.Format;
+import dev.damda.template.domain.TemplateTone;
 import dev.damda.template.domain.query.TemplateDetailRow;
 import java.time.Instant;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 public record TemplateDetailResponse(
@@ -19,9 +22,12 @@ public record TemplateDetailResponse(
         TemplateCreatorResponse creator,
         String description,
         DeliveryType deliveryType,
-        Instant firstPublishedAt) {
+        Instant firstPublishedAt,
+        @Nullable TemplateTone tone,
+        List<TemplateFileResponse> files) {
 
-    public static TemplateDetailResponse from(TemplateDetailRow row, @Nullable String thumbnailUrl) {
+    public static TemplateDetailResponse from(TemplateDetail detail, @Nullable String thumbnailUrl) {
+        TemplateDetailRow row = detail.template();
         return new TemplateDetailResponse(
                 row.id(),
                 row.title(),
@@ -33,6 +39,10 @@ public record TemplateDetailResponse(
                 new TemplateCreatorResponse(row.creatorName(), row.creatorOfficial()),
                 row.description(),
                 row.format().getDeliveryType(),
-                row.firstPublishedAt());
+                row.firstPublishedAt(),
+                row.tone(),
+                detail.files().stream()
+                        .map(file -> TemplateFileResponse.from(file, row.tone()))
+                        .toList());
     }
 }

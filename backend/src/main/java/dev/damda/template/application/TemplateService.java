@@ -5,10 +5,13 @@ import dev.damda.template.domain.Category;
 import dev.damda.template.domain.Format;
 import dev.damda.template.domain.TemplateErrorCode;
 import dev.damda.template.domain.TemplateStatRepository;
+import dev.damda.template.domain.file.TemplateFile;
+import dev.damda.template.domain.file.TemplateFileRepository;
 import dev.damda.template.domain.query.TemplateDetailRow;
 import dev.damda.template.domain.query.TemplateDownloadRow;
 import dev.damda.template.domain.query.TemplateQueryRepository;
 import dev.damda.template.domain.query.TemplateRow;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
@@ -26,15 +29,20 @@ public class TemplateService {
     private static final int PAGE_SIZE = 20;
     private final TemplateQueryRepository repository;
     private final TemplateStatRepository statRepository;
+    private final TemplateFileRepository fileRepository;
 
     public Page<TemplateRow> list(@Nullable Category category, @Nullable Format format, @Nullable String q, int page) {
         return repository.findPublished(category, format, q, PageRequest.of(page, PAGE_SIZE));
     }
 
-    public TemplateDetailRow detail(Long id) {
-        return repository
+    public TemplateDetail detail(Long id) {
+        TemplateDetailRow template = repository
                 .findPublishedById(id)
                 .orElseThrow(() -> new BusinessException(TemplateErrorCode.TEMPLATE_NOT_FOUND));
+
+        List<TemplateFile> files = fileRepository.findByTemplateIdOrderById(id);
+
+        return new TemplateDetail(template, files);
     }
 
     public TemplateDownloadRow findForDownload(Long id) {

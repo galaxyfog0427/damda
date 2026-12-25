@@ -3,7 +3,7 @@ package dev.damda.template.domain.file;
 import static org.assertj.core.api.Assertions.*;
 
 import dev.damda.TestcontainersConfiguration;
-import java.util.Optional;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,13 +28,12 @@ class TemplateFileRepositoryTest {
     JdbcTemplate jdbcTemplate;
 
     @Test
-    @DisplayName("템플릿과 방향·크기·색으로 파일 하나를 찾는다")
-    void findsFileByTemplateAndOptions() {
-        Optional<TemplateFile> found = templateFileRepository.findByTemplateIdAndOrientationAndPageSizeAndColor(
-                1001L, Orientation.LANDSCAPE, PageSize.A4, ThemeColor.NAVY);
-        assertThat(found).isPresent();
+    @DisplayName("템플릿의 파일을 번호 순서로 찾고 칸이 모두 그대로다")
+    void findsFilesInIdOrder() {
+        List<TemplateFile> files = templateFileRepository.findByTemplateIdOrderById(1001L);
+        assertThat(files).extracting(TemplateFile::getId).containsExactly(2001L, 2002L);
 
-        TemplateFile file = found.get();
+        TemplateFile file = files.get(1);
         assertThat(file.getId()).isEqualTo(2002L);
         assertThat(file.getTemplate().getId()).isEqualTo(1001L);
         assertThat(file.getFileKey()).isEqualTo("6f1c2a9e-0000-4000-8000-000000000002.pdf");

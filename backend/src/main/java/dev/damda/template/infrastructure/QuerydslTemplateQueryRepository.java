@@ -80,7 +80,8 @@ public class QuerydslTemplateQueryRepository implements TemplateQueryRepository 
                         c.name,
                         c.official,
                         t.firstPublishedAt,
-                        t.description))
+                        t.description,
+                        t.tone))
                 .from(t)
                 .join(c)
                 .on(c.id.eq(t.creatorId))

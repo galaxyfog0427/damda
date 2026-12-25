@@ -3,6 +3,7 @@ package dev.damda.template.domain.query;
 import dev.damda.template.domain.AccessType;
 import dev.damda.template.domain.Category;
 import dev.damda.template.domain.Format;
+import dev.damda.template.domain.TemplateTone;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
@@ -17,4 +18,5 @@ public record TemplateDetailRow(
         String creatorName,
         boolean creatorOfficial,
         Instant firstPublishedAt,
-        String description) {}
+        String description,
+        @Nullable TemplateTone tone) {}

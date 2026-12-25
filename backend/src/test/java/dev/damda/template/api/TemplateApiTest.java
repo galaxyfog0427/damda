@@ -139,4 +139,39 @@ public class TemplateApiTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
     }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("파일로 받는 템플릿의 상세에는 파일이 번호 순서로 들어 있다")
+    void detail_files_inIdOrder() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1008"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.files[*].id").value(contains(2011, 2012)))
+                .andExpect(jsonPath("$.files[0].color").value("NAVY"))
+                .andExpect(jsonPath("$.files[0].colorName").value("남색"))
+                .andExpect(jsonPath("$.files[0].fileSize").value(262000))
+                .andExpect(jsonPath("$.files[0].fileKey").doesNotExist())
+                .andExpect(jsonPath("$.tone").value(nullValue()));
+    }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("링크로 받는 템플릿의 파일 목록은 비어 있다")
+    void detail_linkTemplate_noFiles() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.files").isArray())
+                .andExpect(jsonPath("$.files").isEmpty());
+    }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("색 이름은 템플릿의 톤을 따른다")
+    void detail_colorName_followsTone() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1011"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tone").value("PASTEL"))
+                .andExpect(jsonPath("$.files[0].color").value("BLUE"))
+                .andExpect(jsonPath("$.files[0].colorName").value("하늘"));
+    }
 }
