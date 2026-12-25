@@ -4,7 +4,7 @@ import dev.damda.template.domain.AccessType;
 import dev.damda.template.domain.Category;
 import dev.damda.template.domain.DeliveryType;
 import dev.damda.template.domain.Format;
-import dev.damda.template.domain.TemplateDetailRow;
+import dev.damda.template.domain.query.TemplateDetailRow;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 

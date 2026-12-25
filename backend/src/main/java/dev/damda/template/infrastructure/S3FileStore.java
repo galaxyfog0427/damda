@@ -1,8 +1,8 @@
 package dev.damda.template.infrastructure;
 
 import dev.damda.global.config.StorageProperties;
-import dev.damda.template.domain.DownloadLink;
-import dev.damda.template.domain.FileStore;
+import dev.damda.template.domain.file.DownloadLink;
+import dev.damda.template.domain.file.FileStore;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;

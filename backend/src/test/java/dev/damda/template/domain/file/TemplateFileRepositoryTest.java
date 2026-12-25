@@ -1,4 +1,4 @@
-package dev.damda.template.domain;
+package dev.damda.template.domain.file;
 
 import static org.assertj.core.api.Assertions.*;
 

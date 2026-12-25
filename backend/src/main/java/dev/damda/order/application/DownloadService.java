@@ -8,7 +8,7 @@ import dev.damda.order.domain.RecentDownloads;
 import dev.damda.template.application.TemplateService;
 import dev.damda.template.domain.AccessType;
 import dev.damda.template.domain.DeliveryType;
-import dev.damda.template.domain.TemplateDownloadRow;
+import dev.damda.template.domain.query.TemplateDownloadRow;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;

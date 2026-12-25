@@ -1,7 +1,7 @@
 package dev.damda;
 
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
+import static com.tngtech.archunit.base.DescribedPredicate.*;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.*;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
@@ -57,4 +57,13 @@ public class ArchitectureTest {
     @ArchTest
     static final ArchRule featuresAreFreeOfCycles =
             slices().matching("dev.damda.(*)..").should().beFreeOfCycles().because("기능끼리 순환이 생기면 한 기능만 떼어 고칠 수 없다");
+
+    @ArchTest
+    static final ArchRule featuresUseOnlyOwnRepositories = slices().matching("dev.damda.(*)..")
+            .should()
+            .notDependOnEachOther()
+            .ignoreDependency(
+                    alwaysTrue(),
+                    not(INTERFACES.and(resideInAPackage("..domain..")).or(resideInAPackage("..infrastructure.."))))
+            .because("ADR-0004 결정 2: 다른 기능의 저장소(DB·창고·Redis)는 그 기능의 서비스를 거쳐서 쓴다");
 }

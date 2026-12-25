@@ -9,7 +9,7 @@ import dev.damda.order.domain.RecentDownloads;
 import dev.damda.template.application.TemplateService;
 import dev.damda.template.domain.AccessType;
 import dev.damda.template.domain.Format;
-import dev.damda.template.domain.TemplateDownloadRow;
+import dev.damda.template.domain.query.TemplateDownloadRow;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,9 +1,12 @@
-package dev.damda.template.domain;
+package dev.damda.template.domain.query;
 
+import dev.damda.template.domain.AccessType;
+import dev.damda.template.domain.Category;
+import dev.damda.template.domain.Format;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
-public record TemplateRow(
+public record TemplateDetailRow(
         Long id,
         String title,
         @Nullable String thumbnailKey,
@@ -13,4 +16,5 @@ public record TemplateRow(
         long downloadCount,
         String creatorName,
         boolean creatorOfficial,
-        Instant firstPublishedAt) {}
+        Instant firstPublishedAt,
+        String description) {}
