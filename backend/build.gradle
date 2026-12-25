@@ -24,7 +24,7 @@ dependencyManagement {
 		mavenBom 'io.github.openfeign.querydsl:querydsl-bom:7.8.2'
 
 		// AWS SDK 판은 BOM이 정한다 (S3 호환 창고, ADR-0010)
-		mavenBom 'software.amazon.awssdk:bom:2.61.2'
+		mavenBom 'software.amazon.awssdk:bom:2.61.3'
 	}
 }
 
@@ -52,7 +52,7 @@ dependencies {
 	testAnnotationProcessor 'org.projectlombok:lombok'
 
 	// API 계약 (ADR-0006, springdoc 3.x = Boot 4용)
-	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
 
 	// 추적 번호 traceId (ADR-0006 결정 5, #63): 보내는 부품 없이
 	implementation 'org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry'

@@ -24,3 +24,10 @@ export function formatKoreaDate(value: string): string {
   const { year, month, day } = koreaParts(new Date(value))
   return `${year}년 ${month}월 ${day}일`
 }
+
+/** 한국 시각으로 쓴 "2026-12-25" 또는 "2026-12-25T00:00"을 시각으로 바꾼다. 모양이 다르면 null */
+export function parseKoreaTime(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(value)) return null
+  const date = new Date(`${value.includes('T') ? value : `${value}T00:00`}:00+09:00`)
+  return Number.isNaN(date.getTime()) ? null : date
+}
