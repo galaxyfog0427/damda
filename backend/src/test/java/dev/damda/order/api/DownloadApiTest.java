@@ -33,8 +33,8 @@ public class DownloadApiTest {
     StringRedisTemplate redisTemplate;
 
     @BeforeEach
-    void cleanDownloadKeys() {
-        redisTemplate.delete(redisTemplate.keys("download:*"));
+    void cleanKeys() {
+        redisTemplate.delete(redisTemplate.keys("*"));
     }
 
     @Test
@@ -68,6 +68,6 @@ public class DownloadApiTest {
     void request_whenLocked_leavesNothingInRedis() throws Exception {
         mockMvc.perform(post("/api/v1/templates/1/downloads").with(xsrf())).andExpect(status().isForbidden());
 
-        Assertions.assertThat(redisTemplate.keys("download:*")).isEmpty();
+        Assertions.assertThat(redisTemplate.keys("*")).isEmpty();
     }
 }
