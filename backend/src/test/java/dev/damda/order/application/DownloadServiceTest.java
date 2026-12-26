@@ -35,7 +35,7 @@ public class DownloadServiceTest {
 
         DownloadService downloadService = new DownloadService(
                 new PrelaunchGate(new PrelaunchProperties(false, List.of())), templateService, brokenRedis);
-        DownloadResult result = downloadService.download(1L, null, "203.0.113.7");
+        DownloadResult result = downloadService.download(1L, null, null, "203.0.113.7");
 
         assertThat(result.url()).isEqualTo("https://example.com/1");
         verify(templateService, never()).increaseDownloadCount(any());

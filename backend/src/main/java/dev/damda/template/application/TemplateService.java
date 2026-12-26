@@ -5,12 +5,16 @@ import dev.damda.template.domain.Category;
 import dev.damda.template.domain.Format;
 import dev.damda.template.domain.TemplateErrorCode;
 import dev.damda.template.domain.TemplateStatRepository;
+import dev.damda.template.domain.file.DownloadLink;
+import dev.damda.template.domain.file.FileStore;
 import dev.damda.template.domain.file.TemplateFile;
 import dev.damda.template.domain.file.TemplateFileRepository;
 import dev.damda.template.domain.query.TemplateDetailRow;
 import dev.damda.template.domain.query.TemplateDownloadRow;
+import dev.damda.template.domain.query.TemplateFileDownloadRow;
 import dev.damda.template.domain.query.TemplateQueryRepository;
 import dev.damda.template.domain.query.TemplateRow;
+import java.time.Duration;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,9 +31,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class TemplateService {
 
     private static final int PAGE_SIZE = 20;
+    private static final Duration LINK_VALIDITY = Duration.ofMinutes(5);
     private final TemplateQueryRepository repository;
     private final TemplateStatRepository statRepository;
     private final TemplateFileRepository fileRepository;
+    private final FileStore fileStore;
 
     public Page<TemplateRow> list(@Nullable Category category, @Nullable Format format, @Nullable String q, int page) {
         return repository.findPublished(category, format, q, PageRequest.of(page, PAGE_SIZE));
@@ -49,6 +55,14 @@ public class TemplateService {
         return repository
                 .findPublishedForDownload(id)
                 .orElseThrow(() -> new BusinessException(TemplateErrorCode.TEMPLATE_NOT_FOUND));
+    }
+
+    public DownloadLink createDownloadLink(Long templateId, Long fileId) {
+        TemplateFileDownloadRow file = repository
+                .findPublishedFileForDownload(templateId, fileId)
+                .orElseThrow(() -> new BusinessException(TemplateErrorCode.TEMPLATE_FILE_NOT_FOUND));
+
+        return fileStore.createDownloadLink(file.fileKey(), file.downloadName(), LINK_VALIDITY);
     }
 
     @Transactional // 클래스의 readOnly를 덮는다. 빼면 받은 수가 오르지 않는다

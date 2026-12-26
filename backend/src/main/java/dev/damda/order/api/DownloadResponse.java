@@ -11,4 +11,12 @@ public record DownloadResponse(
     public static DownloadResponse from(DownloadResult result) {
         return new DownloadResponse(result.deliveryType(), result.url(), result.expiresAt(), result.addedToLibrary());
     }
+
+    @Override
+    public String toString() {
+        return "DownloadResponse{" + "deliveryType="
+                + deliveryType + ", expiresAt="
+                + expiresAt + ", addedToLibrary="
+                + addedToLibrary + '}';
+    }
 }

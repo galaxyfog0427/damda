@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,9 +20,13 @@ public class DownloadController {
 
     @PostMapping("/{id}/downloads")
     public DownloadResponse download(
-            @PathVariable Long id, @Nullable Authentication authentication, HttpServletRequest request) {
+            @PathVariable Long id,
+            @RequestBody(required = false) @Nullable DownloadRequest body,
+            @Nullable Authentication authentication,
+            HttpServletRequest request) {
         String email = authentication == null ? null : authentication.getName();
+        Long fileId = body == null ? null : body.fileId();
 
-        return DownloadResponse.from(downloadService.download(id, email, request.getRemoteAddr()));
+        return DownloadResponse.from(downloadService.download(id, fileId, email, request.getRemoteAddr()));
     }
 }
