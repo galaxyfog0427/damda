@@ -76,5 +76,7 @@ export const templates: TemplateDetail[] = TITLES.map(([title, category, format]
     thumbnailUrl: thumbnail(id, category),
     creator: id % 5 === 0 ? { name: '민트노트', official: false } : { name: 'damda', official: true },
     firstPublishedAt: firstPublishedAt(index),
+    files: [],
+    tone: null,
   }
 })

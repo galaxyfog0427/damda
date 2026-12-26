@@ -1,10 +1,10 @@
 package dev.damda.template.api;
 
+import dev.damda.template.application.TemplateDetail;
 import dev.damda.template.application.TemplateService;
 import dev.damda.template.application.ThumbnailUrls;
 import dev.damda.template.domain.Category;
 import dev.damda.template.domain.Format;
-import dev.damda.template.domain.query.TemplateDetailRow;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +41,8 @@ public class TemplateController {
 
     @GetMapping("/{id}")
     public TemplateDetailResponse detail(@PathVariable Long id) {
-        TemplateDetailRow row = templateService.detail(id);
-        return TemplateDetailResponse.from(row, thumbnailUrls.urlOf(row.thumbnailKey()));
+        TemplateDetail detail = templateService.detail(id);
+        return TemplateDetailResponse.from(
+                detail, thumbnailUrls.urlOf(detail.template().thumbnailKey()));
     }
 }

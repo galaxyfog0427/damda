@@ -15,6 +15,18 @@ services:
     image: 'redis:8.12'
     ports:
       - '127.0.0.1:16379:6379'    # 맥 안에서만 열리며, 6379는 board의 Redis와 겹칠 수 있어 피함
+  # 로컬 파일 창고 (ADR-0010 결정 6). 파일을 실제로 내려받아 볼 때만 따로 켠다: docker compose up -d localstack
+  localstack:
+    image: 'localstack/localstack:2026.12.0'    # 시험(LocalStackConfiguration)과 같은 판. 올릴 때는 두 곳을 함께
+    profiles: ['files']                         # bootRun이 함께 켜지 않는다. 그래서 토큰이 없어도 앱은 켜진다
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}    # backend/.env에서 읽는다 (시험과 같은 토큰)
+      SERVICES: s3
+      S3_SKIP_SIGNATURE_VALIDATION: '0'         # 만료 링크의 서명과 기간을 검사한다 (LocalStack 기본은 검사하지 않음)
+    ports:
+      - '127.0.0.1:14566:4566'    # 맥 안에서만 열리며, 4566은 board의 LocalStack과 겹칠 수 있어 피함
+    volumes:
+      - ./local/storage-init.sh:/etc/localstack/init/ready.d/storage-init.sh:ro
 
 volumes:
   mysql-data:

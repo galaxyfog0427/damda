@@ -10,8 +10,10 @@ import dev.damda.template.domain.Format;
 import dev.damda.template.domain.QTemplate;
 import dev.damda.template.domain.QTemplateStat;
 import dev.damda.template.domain.TemplateStatus;
+import dev.damda.template.domain.file.QTemplateFile;
 import dev.damda.template.domain.query.TemplateDetailRow;
 import dev.damda.template.domain.query.TemplateDownloadRow;
+import dev.damda.template.domain.query.TemplateFileDownloadRow;
 import dev.damda.template.domain.query.TemplateQueryRepository;
 import dev.damda.template.domain.query.TemplateRow;
 import java.util.List;
@@ -32,6 +34,7 @@ public class QuerydslTemplateQueryRepository implements TemplateQueryRepository 
     private static final QTemplate t = QTemplate.template;
     private static final QCreator c = QCreator.creator;
     private static final QTemplateStat s = QTemplateStat.templateStat;
+    private static final QTemplateFile f = QTemplateFile.templateFile;
 
     @Override
     public Page<TemplateRow> findPublished(
@@ -80,7 +83,8 @@ public class QuerydslTemplateQueryRepository implements TemplateQueryRepository 
                         c.name,
                         c.official,
                         t.firstPublishedAt,
-                        t.description))
+                        t.description,
+                        t.tone))
                 .from(t)
                 .join(c)
                 .on(c.id.eq(t.creatorId))
@@ -98,6 +102,19 @@ public class QuerydslTemplateQueryRepository implements TemplateQueryRepository 
                 .select(Projections.constructor(TemplateDownloadRow.class, t.format, t.accessType, t.linkUrl))
                 .from(t)
                 .where(t.id.eq(id), t.status.eq(TemplateStatus.PUBLISHED))
+                .fetchOne();
+
+        return Optional.ofNullable(content);
+    }
+
+    @Override
+    public Optional<TemplateFileDownloadRow> findPublishedFileForDownload(Long templateId, Long fileId) {
+        TemplateFileDownloadRow content = queryFactory
+                .select(Projections.constructor(
+                        TemplateFileDownloadRow.class, t.title, t.tone, f.fileKey, f.orientation, f.pageSize, f.color))
+                .from(f)
+                .join(f.template, t)
+                .where(f.id.eq(fileId), t.id.eq(templateId), t.status.eq(TemplateStatus.PUBLISHED))
                 .fetchOne();
 
         return Optional.ofNullable(content);

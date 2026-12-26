@@ -14,4 +14,6 @@ public interface TemplateQueryRepository {
     Optional<TemplateDetailRow> findPublishedById(Long id);
 
     Optional<TemplateDownloadRow> findPublishedForDownload(Long id);
+
+    Optional<TemplateFileDownloadRow> findPublishedFileForDownload(Long templateId, Long fileId);
 }

@@ -8,6 +8,7 @@ import dev.damda.order.domain.RecentDownloads;
 import dev.damda.template.application.TemplateService;
 import dev.damda.template.domain.AccessType;
 import dev.damda.template.domain.DeliveryType;
+import dev.damda.template.domain.file.DownloadLink;
 import dev.damda.template.domain.query.TemplateDownloadRow;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,7 @@ public class DownloadService {
     private final TemplateService templateService;
     private final RecentDownloads recentDownloads;
 
-    public DownloadResult download(Long templateId, @Nullable String email, String clientIp) {
+    public DownloadResult download(Long templateId, @Nullable Long fileId, @Nullable String email, String clientIp) {
         // 잠금 중에는 방문자 IP로 만든 값을 남기지 않는다
         if (!prelaunchGate.isOpenFor(email)) {
             throw new BusinessException(CommonErrorCode.PRELAUNCH_LOCKED);
@@ -35,14 +36,14 @@ public class DownloadService {
             throw new BusinessException(OrderErrorCode.DROP_ONLY_TEMPLATE);
         }
 
-        String linkUrl = template.linkUrl();
-        if (template.format().getDeliveryType() != DeliveryType.LINK || linkUrl == null) {
-            throw new BusinessException(OrderErrorCode.TEMPLATE_NOT_DOWNLOADABLE);
-        }
+        DownloadResult result = switch (template.format().getDeliveryType()) {
+            case LINK -> linkResult(template);
+            case FILE -> fileResult(templateId, fileId);
+        };
 
         countOnce(templateId, clientIp);
 
-        return new DownloadResult(DeliveryType.LINK, linkUrl, null, false);
+        return result;
     }
 
     private void countOnce(Long templateId, String clientIp) {
@@ -53,5 +54,25 @@ public class DownloadService {
         } catch (DataAccessException e) {
             log.error("받은 수를 세지 못함: 템플릿 {}", templateId, e);
         }
+    }
+
+    private DownloadResult linkResult(TemplateDownloadRow template) {
+        String linkUrl = template.linkUrl();
+
+        if (linkUrl == null) {
+            throw new BusinessException(OrderErrorCode.TEMPLATE_NOT_DOWNLOADABLE);
+        }
+
+        return new DownloadResult(DeliveryType.LINK, linkUrl, null, false);
+    }
+
+    private DownloadResult fileResult(Long templateId, @Nullable Long fileId) {
+        if (fileId == null) {
+            throw new BusinessException(OrderErrorCode.TEMPLATE_NOT_DOWNLOADABLE);
+        }
+
+        DownloadLink link = templateService.createDownloadLink(templateId, fileId);
+
+        return new DownloadResult(DeliveryType.FILE, link.url(), link.expiresAt(), false);
     }
 }
