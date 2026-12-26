@@ -216,6 +216,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DownloadRequest: {
+            /** Format: int64 */
+            fileId: number | null;
+        };
         DownloadResponse: {
             addedToLibrary: boolean;
             /** @enum {string} */
@@ -226,7 +230,7 @@ export interface components {
         };
         ErrorResponse: {
             /** @enum {string} */
-            code: "ACCESS_DENIED" | "CSRF_TOKEN_INVALID" | "DROP_ONLY_TEMPLATE" | "INTERNAL_ERROR" | "INVALID_REQUEST" | "INVALID_SIGNUP_CODE" | "INVALID_SIGNUP_TOKEN" | "LIBRARY_ITEM_NOT_FOUND" | "LOGIN_FAILED" | "METHOD_NOT_ALLOWED" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PASSWORD_MISMATCH" | "PRELAUNCH_LOCKED" | "TEMPLATE_NOT_DOWNLOADABLE" | "TEMPLATE_NOT_FOUND" | "TOO_MANY_REQUESTS" | "UNAUTHENTICATED" | "VALIDATION_FAILED" | "WITHDRAWAL_NOT_ALLOWED";
+            code: "ACCESS_DENIED" | "CSRF_TOKEN_INVALID" | "DROP_ONLY_TEMPLATE" | "INTERNAL_ERROR" | "INVALID_REQUEST" | "INVALID_SIGNUP_CODE" | "INVALID_SIGNUP_TOKEN" | "LIBRARY_ITEM_NOT_FOUND" | "LOGIN_FAILED" | "METHOD_NOT_ALLOWED" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PASSWORD_MISMATCH" | "PRELAUNCH_LOCKED" | "TEMPLATE_FILE_NOT_FOUND" | "TEMPLATE_NOT_DOWNLOADABLE" | "TEMPLATE_NOT_FOUND" | "TOO_MANY_REQUESTS" | "UNAUTHENTICATED" | "VALIDATION_FAILED" | "WITHDRAWAL_NOT_ALLOWED";
             detail: string;
             errors?: components["schemas"]["FieldErrorResponse"][];
             /** Format: uri-reference */
@@ -317,6 +321,7 @@ export interface components {
             description: string;
             /** Format: int64 */
             downloadCount: number;
+            files: components["schemas"]["TemplateFileResponse"][];
             /** Format: date-time */
             firstPublishedAt: string;
             /** @enum {string} */
@@ -325,6 +330,21 @@ export interface components {
             id: number;
             thumbnailUrl: string | null;
             title: string;
+            /** @enum {string|null} */
+            tone: "DEEP" | "MUTED" | "PASTEL" | null;
+        };
+        TemplateFileResponse: {
+            /** @enum {string} */
+            color: "BLUE" | "NAVY" | "GREEN" | "YELLOW" | "BRICK" | "RED" | "ROSE" | "CHARCOAL" | "NONE";
+            colorName: string;
+            /** Format: int64 */
+            fileSize: number;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            orientation: "LANDSCAPE" | "PORTRAIT" | "NONE";
+            /** @enum {string} */
+            pageSize: "RATIO_16_10" | "RATIO_4_3" | "A4" | "NONE";
         };
         TemplateSummaryResponse: {
             /** @enum {string} */
@@ -744,7 +764,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DownloadRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

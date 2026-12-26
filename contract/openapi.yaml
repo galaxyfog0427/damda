@@ -314,6 +314,11 @@ paths:
         schema:
           type: integer
           format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DownloadRequest"
       responses:
         "200":
           content:
@@ -331,6 +336,16 @@ paths:
       - download-controller
 components:
   schemas:
+    DownloadRequest:
+      type: object
+      properties:
+        fileId:
+          type:
+          - integer
+          - "null"
+          format: int64
+      required:
+      - fileId
     DownloadResponse:
       type: object
       properties:
@@ -373,6 +388,7 @@ components:
           - NOT_IMPLEMENTED
           - PASSWORD_MISMATCH
           - PRELAUNCH_LOCKED
+          - TEMPLATE_FILE_NOT_FOUND
           - TEMPLATE_NOT_DOWNLOADABLE
           - TEMPLATE_NOT_FOUND
           - TOO_MANY_REQUESTS
@@ -621,6 +637,10 @@ components:
         downloadCount:
           type: integer
           format: int64
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/TemplateFileResponse"
         firstPublishedAt:
           type: string
           format: date-time
@@ -638,6 +658,14 @@ components:
           - "null"
         title:
           type: string
+        tone:
+          type:
+          - string
+          - "null"
+          enum:
+          - DEEP
+          - MUTED
+          - PASTEL
       required:
       - accessType
       - category
@@ -645,11 +673,56 @@ components:
       - deliveryType
       - description
       - downloadCount
+      - files
       - firstPublishedAt
       - format
       - id
       - thumbnailUrl
       - title
+      - tone
+    TemplateFileResponse:
+      type: object
+      properties:
+        color:
+          type: string
+          enum:
+          - BLUE
+          - NAVY
+          - GREEN
+          - YELLOW
+          - BRICK
+          - RED
+          - ROSE
+          - CHARCOAL
+          - NONE
+        colorName:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        id:
+          type: integer
+          format: int64
+        orientation:
+          type: string
+          enum:
+          - LANDSCAPE
+          - PORTRAIT
+          - NONE
+        pageSize:
+          type: string
+          enum:
+          - RATIO_16_10
+          - RATIO_4_3
+          - A4
+          - NONE
+      required:
+      - color
+      - colorName
+      - fileSize
+      - id
+      - orientation
+      - pageSize
     TemplateSummaryResponse:
       type: object
       properties:
