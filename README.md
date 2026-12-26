@@ -61,9 +61,16 @@ cd backend
 ```
 
 ```bash
-# 로컬 파일 창고: 파일을 실제로 내려받아 볼 때만 켠다 (backend/.env에 LocalStack 토큰이 있어야 한다)
+# 로컬에서 파일 받아 보기 1: 출시 전 잠금을 풀고 백엔드를 켠다 (backend/.env에 LocalStack 토큰이 있어야 한다)
+cd backend
+DAMDA_PRELAUNCH_ENABLED=false ./gradlew bootRun
+```
+
+```bash
+# 로컬에서 파일 받아 보기 2: 다른 터미널에서 파일 창고를 켜고, 시험 템플릿 9001을 DB에 넣는다
 cd backend
 docker compose up -d localstack
+docker compose exec -T mysql mysql -udamda -plocal-only-password --default-character-set=utf8mb4 damda < local/sample-files.sql
 ```
 
 ```bash

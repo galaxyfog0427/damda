@@ -110,6 +110,8 @@ public class FileDownloadTest {
                 .andExpect(jsonPath("$.code").value("DROP_ONLY_TEMPLATE"));
 
         assertThat(redisTemplate.keys("download:*")).isEmpty();
+        long downloadCount = statRepository.findById(1010L).orElseThrow().getDownloadCount();
+        assertThat(downloadCount).isZero();
     }
 
     private ResultActions requestDownload(Long templateId, Long fileId) throws Exception {
