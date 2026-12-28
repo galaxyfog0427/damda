@@ -174,4 +174,24 @@ public class TemplateApiTest {
                 .andExpect(jsonPath("$.files[0].color").value("BLUE"))
                 .andExpect(jsonPath("$.files[0].colorName").value("하늘"));
     }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("PDF로 거르면 PDF 템플릿만 나온다")
+    void list_filterFormat_pdf() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("format", "PDF"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id").value(contains(1012)));
+    }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("PDF 템플릿의 상세에는 베이지 파일이 나온다")
+    void detail_pdf_beigeFile() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1012"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deliveryType").value("FILE"))
+                .andExpect(jsonPath("$.files[0].color").value("BEIGE"))
+                .andExpect(jsonPath("$.files[0].colorName").value("베이지"));
+    }
 }
