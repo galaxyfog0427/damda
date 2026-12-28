@@ -1,0 +1,12 @@
+# 서버 자리: /etc/systemd/system/damda-redis-clean.timer (root, 644)
+# 하루 한 번(서버 시각 05시). 04시는 DB 백업 자리라 비켜 둔다(ADR-0015 결정 2)
+# Persistent: 서버가 꺼져 있어 놓친 때는 켜진 뒤 한 번 돈다
+[Unit]
+Description=damda Redis 디스크 기록 정리 하루 한 번
+
+[Timer]
+OnCalendar=*-*-* 05:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

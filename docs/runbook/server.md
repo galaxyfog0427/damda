@@ -17,6 +17,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 11. 재부팅 시험
 12. 첫 배포(손으로), 배포 열쇠, 자동 배포(deploy.md)
 13. 인증서: certbot, 첫 발급, 갱신 타이머(cert.md)
+14. Redis 디스크 정리 타이머(redis.md)
 
 ## 2. NCP 이미지에서 손본 것 (ubuntu-24.04-base, 2026-12)
 
@@ -50,6 +51,10 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 | `/usr/local/sbin/damda-renew` | root, 755 | 저장소 `docker/scripts/renew.sh`의 사본 |
 | `/etc/letsencrypt/renewal-hooks/deploy/damda-reload-nginx.sh` | root, 755 | 저장소 `docker/scripts/reload-nginx.sh`의 사본 |
 | `/etc/systemd/system/damda-renew.service`·`.timer` | root, 644 | 저장소 `docker/systemd/`의 사본 |
+| `/usr/local/sbin/damda-redis-clean` | root, 755 | 저장소 `docker/scripts/redis-clean.sh`의 사본 |
+| `/etc/systemd/system/damda-redis-clean.service`·`.timer` | root, 644 | 저장소 `docker/systemd/`의 사본 |
+
+서버 이미지나 스냅샷을 만들 때는 먼저 Redis 정리를 한 번 돌린다(redis.md 5번). 만료된 값이 디스크에 남은 채로 복사되지 않게 하려는 것이다.
 
 ## 4. 비밀값
 

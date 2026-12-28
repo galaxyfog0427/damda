@@ -33,7 +33,7 @@ damda-renew.timer → damda-renew.service → /usr/local/sbin/damda-renew (저�
 | --- | --- |
 | 인증서 이름·만료일 | `sudo certbot certificates` |
 | 갱신이 실제로 되는지(연습, 스테이징) | `sudo certbot renew --dry-run` |
-| 타이머가 하나만 도는지 | `systemctl list-timers --all`에 `damda-renew.timer`만 있고 `snap.certbot.renew.timer`가 없거나 꺼져 있음 |
+| 갱신 타이머가 하나만 도는지 | `systemctl list-timers --all`에 `damda-renew.timer`가 있고 `snap.certbot.renew.timer`가 없거나 꺼져 있음(`damda-redis-clean.timer`는 Redis 정리다, redis.md) |
 | 갱신 기록 | `sudo journalctl -t damda-renew --no-pager` |
 | certbot 자세한 기록 | `/var/log/letsencrypt/letsencrypt.log` |
 
