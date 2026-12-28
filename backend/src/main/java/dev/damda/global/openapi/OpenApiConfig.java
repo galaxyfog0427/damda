@@ -16,8 +16,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 import org.springframework.context.annotation.Configuration;
@@ -36,6 +41,41 @@ public class OpenApiConfig {
         };
     }
 
+    @Bean
+    OperationCustomizer errorCodesCustomizer() {
+        return (operation, handlerMethod) -> {
+            ErrorCodes annotation = handlerMethod.getMethodAnnotation(ErrorCodes.class);
+
+            if (annotation == null) {
+                return operation;
+            }
+
+            Map<String, ErrorCode> byName =
+                    errorCodes().stream().collect(Collectors.toMap(ErrorCode::name, Function.identity()));
+
+            Map<Integer, String> nameByStatus = Arrays.stream(annotation.value())
+                    .sorted()
+                    .map(name -> findErrorCode(byName, name))
+                    .collect(Collectors.groupingBy(
+                            code -> code.status().value(),
+                            TreeMap::new,
+                            Collectors.mapping(ErrorCode::name, Collectors.joining(", "))));
+
+            nameByStatus.forEach((status, names) ->
+                    operation.getResponses().addApiResponse(String.valueOf(status), problemResponse(names)));
+
+            return operation;
+        };
+    }
+
+    private static ErrorCode findErrorCode(Map<String, ErrorCode> byName, String name) {
+        ErrorCode errorCode = byName.get(name);
+        if (errorCode == null) {
+            throw new IllegalStateException("없는 에러 코드: " + name);
+        }
+        return errorCode;
+    }
+
     private void requireAllProperties(OpenAPI openApi) {
         for (Schema<?> schema : openApi.getComponents().getSchemas().values()) {
             if (schema.getProperties() == null) continue;
@@ -43,7 +83,7 @@ public class OpenApiConfig {
         }
     }
 
-    private List<String> errorCodeNames() {
+    private List<ErrorCode> errorCodes() {
         var scanner = new ClassPathScanningCandidateComponentProvider(false);
         scanner.addIncludeFilter(new AssignableTypeFilter(ErrorCode.class));
 
@@ -51,8 +91,6 @@ public class OpenApiConfig {
                 .map(bd -> ClassUtils.resolveClassName(bd.getBeanClassName(), null))
                 .map(errorCodeClass -> (ErrorCode[]) errorCodeClass.getEnumConstants())
                 .flatMap(Arrays::stream)
-                .map(ErrorCode::name)
-                .sorted()
                 .toList();
     }
 
@@ -69,7 +107,14 @@ public class OpenApiConfig {
                 .addProperty("title", new Schema<>().types(Set.of("string")))
                 .addProperty("status", new Schema<>().types(Set.of("integer")).format("int32"))
                 .addProperty("detail", new Schema<>().types(Set.of("string")))
-                .addProperty("code", new Schema<>().types(Set.of("string"))._enum(errorCodeNames()))
+                .addProperty(
+                        "code",
+                        new Schema<>()
+                                .types(Set.of("string"))
+                                ._enum(errorCodes().stream()
+                                        .map(ErrorCode::name)
+                                        .sorted()
+                                        .toList()))
                 .addProperty("traceId", new Schema<>().types(Set.of("string")))
                 .addProperty(
                         "errors",

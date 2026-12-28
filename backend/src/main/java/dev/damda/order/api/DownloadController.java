@@ -1,5 +1,6 @@
 package dev.damda.order.api;
 
+import dev.damda.global.openapi.ErrorCodes;
 import dev.damda.order.application.DownloadService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,14 @@ public class DownloadController {
     private final DownloadService downloadService;
 
     @PostMapping("/{id}/downloads")
+    @ErrorCodes({
+        "CSRF_TOKEN_INVALID",
+        "PRELAUNCH_LOCKED",
+        "TEMPLATE_NOT_FOUND",
+        "DROP_ONLY_TEMPLATE",
+        "TEMPLATE_NOT_DOWNLOADABLE",
+        "TEMPLATE_FILE_NOT_FOUND"
+    })
     public DownloadResponse download(
             @PathVariable Long id,
             @RequestBody(required = false) @Nullable DownloadRequest body,
