@@ -12,6 +12,7 @@ public enum ThemeColor {
     RED("빨강", "팥색", "산호"),
     ROSE("장미", "자두", "분홍"),
     CHARCOAL("먹색", "회색", "연회색"),
+    BEIGE("베이지", "베이지", "베이지"),
     NONE("", "", "");
 
     private final String deepName;

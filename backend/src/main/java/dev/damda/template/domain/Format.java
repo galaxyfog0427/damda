@@ -5,7 +5,8 @@ import lombok.Getter;
 @Getter
 public enum Format {
     NOTION(DeliveryType.LINK),
-    PPT(DeliveryType.FILE);
+    PPT(DeliveryType.FILE),
+    PDF(DeliveryType.FILE);
 
     private final DeliveryType deliveryType;
 

@@ -27,6 +27,7 @@ export const CATEGORY_SHORT_NAMES: Record<Category, string> = {
 export const FORMAT_NAMES: Record<Format, string> = {
   NOTION: '노션',
   PPT: 'PPT',
+  PDF: 'PDF',
 }
 
 // 화면에 보이는 순서는 위 표의 순서다.
@@ -47,6 +48,7 @@ export type DeliveryType = TemplateDetail['deliveryType']
 export const FORMAT_NEEDS: Record<Format, string> = {
   NOTION: '노션 계정(무료 요금제로 충분해요)',
   PPT: 'PPT 파일을 여는 프로그램',
+  PDF: 'PDF에 필기할 수 있는 앱',
 }
 
 /** 상세의 표 "받는 방식": 받는 방식(deliveryType)별 */

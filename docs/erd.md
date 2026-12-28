@@ -140,7 +140,7 @@ erDiagram
 | creator_id | BIGINT | NOT NULL, FK → creator | ADR-0007 4-3 |
 | title | VARCHAR(100) | NOT NULL [잠정: 길이는 4주 차] | B-3, ADR-0010 결정 4 |
 | description | VARCHAR(2000) | NOT NULL [잠정] | B-4 |
-| format | VARCHAR(20) | NOT NULL, v1은 `NOTION` / `PPT`. 형식마다 받는 방식(파일·링크)이 하나 정해져 있다(아래) | B-2 |
+| format | VARCHAR(20) | NOT NULL, v1은 `NOTION` / `PPT` / `PDF`. 형식마다 받는 방식(파일·링크)이 하나 정해져 있다(아래) | B-2 |
 | category | VARCHAR(30) | NOT NULL, 6개 중 하나 (코드 이름은 아래) | B-2, 용어 사전 |
 | access_type | VARCHAR(20) | NOT NULL, `GENERAL` / `DROP_ONLY` (받는 조건), 기본 `GENERAL` | R-3, 정현 11/14 |
 | status | VARCHAR(20) | NOT NULL, `DRAFT` / `PUBLISHED` / `UNPUBLISHED` (공개 전 / 공개 / 내림) | O-2 |
@@ -187,7 +187,7 @@ V4(#120, 12/18). 템플릿 하나가 방향·크기·색별 파일 여러 개를
 | content_type | VARCHAR(100) | NOT NULL, 서버가 정한 값 | ADR-0010 결정 5 |
 | orientation | VARCHAR(20) | NOT NULL, `LANDSCAPE` / `PORTRAIT` / `NONE` | 10d |
 | page_size | VARCHAR(20) | NOT NULL, `RATIO_16_10` / `RATIO_4_3` / `A4` / `NONE` (세로의 4×3도 같은 이름) | 10d |
-| color | VARCHAR(20) | NOT NULL, `BLUE` / `NAVY` / `GREEN` / `YELLOW` / `BRICK` / `RED` / `ROSE` / `CHARCOAL` / `NONE` | 10d |
+| color | VARCHAR(20) | NOT NULL, `BLUE` / `NAVY` / `GREEN` / `YELLOW` / `BRICK` / `RED` / `ROSE` / `CHARCOAL` / `BEIGE` / `NONE` | 10d |
 | created_at | DATETIME(6) | NOT NULL | |
 
 - `uk_template_file_option (template_id, orientation, page_size, color)`: 같은 템플릿에 같은 고르기가 둘이면 안 된다. 고를 것이 없는 값은 NULL이 아니라 `NONE`이다. MySQL의 UNIQUE는 NULL끼리 같다고 보지 않아 NULL 둘이 함께 들어간다(PostgreSQL의 `NULLS NOT DISTINCT` 같은 기능이 없음). 선례: Shopify 변형의 "Default Title".

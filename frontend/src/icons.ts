@@ -26,6 +26,7 @@ export const FORMAT_ICONS: Record<Format | 'ALL', string> = {
   ALL: GRID,
   NOTION: rect(4, 3, 16, 18, 2.5) + 'M9.5 16V8l5 8V8',
   PPT: rect(3, 4, 18, 12, 2) + 'M12 16v4M8.5 21h7M7 8h10M7 12h6',
+  PDF: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.5 13h7M8.5 17h5',
 }
 
 export const MORE_ICON = 'M6 12h.01M12 12h.01M18 12h.01'

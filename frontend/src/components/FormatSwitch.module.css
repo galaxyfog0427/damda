@@ -19,9 +19,24 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .option[aria-pressed='true'] {
   background: #fff;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+/* 형식이 넷이라 좁은 휴대폰에서는 안쪽 여백을 줄이고 폭을 똑같이 나눈다 */
+@media (max-width: 420px) {
+  .switch {
+    width: 100%;
+  }
+
+  .option {
+    flex: 1;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 6px;
+  }
 }

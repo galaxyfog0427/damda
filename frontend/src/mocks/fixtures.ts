@@ -70,7 +70,7 @@ export const templates: TemplateDetail[] = TITLES.map(([title, category, format]
     category,
     format,
     accessType: id === 2 ? 'DROP_ONLY' : 'GENERAL',
-    deliveryType: format === 'PPT' ? 'FILE' : 'LINK',
+    deliveryType: format === 'NOTION' ? 'LINK' : 'FILE',
     description: `${title} 템플릿이에요.\n\n필요한 칸만 남기고 바로 쓸 수 있게 만들었어요.\n- 첫 쪽에 쓰는 법이 있어요\n- 색과 글은 마음대로 바꿔도 돼요`,
     downloadCount: id % 4 === 0 ? 0 : id * 7,
     thumbnailUrl: thumbnail(id, category),
