@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.transaction.CannotCreateTransactionException;
 
 public class DownloadServiceTest {
 
@@ -39,6 +40,28 @@ public class DownloadServiceTest {
 
         assertThat(result.url()).isEqualTo("https://example.com/1");
         verify(templateService, never()).increaseDownloadCount(any());
-        assertThat(output).contains("받은 수를 세지 못함").doesNotContain("203.0.113.7");
+        assertThat(output).containsPattern("ERROR.*받은 수를 세지 못함").doesNotContain("203.0.113.7");
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("받은 수를 올리는 트랜잭션이 실패해도 링크는 준다")
+    void returnsLinkWhenCountTransactionFails(CapturedOutput output) {
+        TemplateService templateService = mock(TemplateService.class);
+
+        given(templateService.findForDownload(1L))
+                .willReturn(new TemplateDownloadRow(Format.NOTION, AccessType.GENERAL, "https://example.com/1"));
+        willThrow(new CannotCreateTransactionException("DB 연결 실패"))
+                .given(templateService)
+                .increaseDownloadCount(1L);
+
+        RecentDownloads firstVisit = ((templateId, clientIp) -> true);
+
+        DownloadService downloadService = new DownloadService(
+                new PrelaunchGate(new PrelaunchProperties(false, List.of())), templateService, firstVisit);
+        DownloadResult result = downloadService.download(1L, null, null, "203.0.113.7");
+
+        assertThat(result.url()).isEqualTo("https://example.com/1");
+        assertThat(output).containsPattern("ERROR.*받은 수를 세지 못함").doesNotContain("203.0.113.7");
     }
 }

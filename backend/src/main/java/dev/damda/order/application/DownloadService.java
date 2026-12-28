@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
 
 @Slf4j
 @Service
@@ -51,7 +52,7 @@ public class DownloadService {
             if (recentDownloads.addIfAbsent(templateId, clientIp)) {
                 templateService.increaseDownloadCount(templateId);
             }
-        } catch (DataAccessException e) {
+        } catch (DataAccessException | TransactionException e) {
             log.error("받은 수를 세지 못함: 템플릿 {}", templateId, e);
         }
     }
