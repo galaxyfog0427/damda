@@ -666,6 +666,7 @@ components:
           - DEEP
           - MUTED
           - PASTEL
+          - null
       required:
       - accessType
       - category
