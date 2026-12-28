@@ -6,7 +6,7 @@
 
 > **쉽게 말하면**
 > 1. 계정은 회원 / 이메일 로그인 정보 / 역할 / 제작자 프로필로 나눈다(ADR-0007 4-1). 탈퇴하면 회원 줄을 지우고 주문의 회원 칸만 비운다.
-> 2. 템플릿 한 줄에 글 정보·상태·파일 키 또는 링크를 담고, 받은 수는 따로 표에 둔다(잃어버린 갱신 방지). 파일이나 링크로 받는 형식은 더해도 표가 그대로다.
+> 2. 템플릿 한 줄에 글 정보·상태·링크를 담는다. 받을 파일(`template_file`)과 받은 수(`template_stat`, 잃어버린 갱신 방지)는 따로 표에 둔다. 파일이나 링크로 받는 형식은 더해도 표가 그대로다.
 > 3. 드롭은 템플릿 하나에 여러 번 열 수 있다(같은 때에 열린 것은 하나). 끝 시각·수량을 둘 다 비우면 상시 드롭(회원 전용)이다.
 > 4. 주문은 "회원 + 템플릿"마다 하나이고, v1의 상태 값은 COMPLETED 하나다. 라이브러리 = 그 회원의 주문 목록.
 > 5. 코드는 기능별 폴더(member, creator, template, order, drop)로 나누고, 다른 기능은 번호로만 가리킨다.
@@ -268,7 +268,7 @@ V4(#120, 12/18). 템플릿 하나가 방향·크기·색별 파일 여러 개를
 dev.damda.
  member   : member, email_login, member_role   가입·로그인·내 정보·탈퇴
  creator  : creator                            → member
- template : template, template_stat            → creator      목록·상세·제작자 화면·공개·내리기
+ template : template, template_file, template_stat   → creator      목록·상세·제작자 화면·공개·내리기
  order    : orders                             → template     받기 POST·라이브러리·다시 받기
  drop     : drops                              → template, order   드롭 열기·[라이브러리에 추가]
  global   : 보안 설정(패스키 표 둘은 Spring이 씀)
