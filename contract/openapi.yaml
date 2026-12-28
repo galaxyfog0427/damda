@@ -296,6 +296,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/TemplateDetailResponse"
           description: OK
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: TEMPLATE_NOT_FOUND
         default:
           content:
             application/problem+json:
@@ -326,6 +332,24 @@ paths:
               schema:
                 $ref: "#/components/schemas/DownloadResponse"
           description: OK
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: PRELAUNCH_LOCKED
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "TEMPLATE_FILE_NOT_FOUND, TEMPLATE_NOT_FOUND"
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "DROP_ONLY_TEMPLATE, TEMPLATE_NOT_DOWNLOADABLE"
         default:
           content:
             application/problem+json:

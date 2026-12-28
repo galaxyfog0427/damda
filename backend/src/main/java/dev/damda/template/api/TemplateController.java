@@ -1,5 +1,6 @@
 package dev.damda.template.api;
 
+import dev.damda.global.openapi.ErrorCodes;
 import dev.damda.template.application.TemplateDetail;
 import dev.damda.template.application.TemplateService;
 import dev.damda.template.application.ThumbnailUrls;
@@ -40,6 +41,7 @@ public class TemplateController {
     }
 
     @GetMapping("/{id}")
+    @ErrorCodes("TEMPLATE_NOT_FOUND")
     public TemplateDetailResponse detail(@PathVariable Long id) {
         TemplateDetail detail = templateService.detail(id);
         return TemplateDetailResponse.from(
