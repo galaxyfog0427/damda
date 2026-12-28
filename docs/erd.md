@@ -140,7 +140,7 @@ erDiagram
 | creator_id | BIGINT | NOT NULL, FK → creator | ADR-0007 4-3 |
 | title | VARCHAR(100) | NOT NULL [잠정: 길이는 4주 차] | B-3, ADR-0010 결정 4 |
 | description | VARCHAR(2000) | NOT NULL [잠정] | B-4 |
-| format | VARCHAR(20) | NOT NULL, v1은 `NOTION` / `PPT`. 형식마다 받는 방식(파일·링크)이 하나 정해져 있다(아래) | B-2 |
+| format | VARCHAR(20) | NOT NULL, v1은 `NOTION` / `PPT` / `PDF`. 형식마다 받는 방식(파일·링크)이 하나 정해져 있다(아래) | B-2 |
 | category | VARCHAR(30) | NOT NULL, 6개 중 하나 (코드 이름은 아래) | B-2, 용어 사전 |
 | access_type | VARCHAR(20) | NOT NULL, `GENERAL` / `DROP_ONLY` (받는 조건), 기본 `GENERAL` | R-3, 정현 11/14 |
 | status | VARCHAR(20) | NOT NULL, `DRAFT` / `PUBLISHED` / `UNPUBLISHED` (공개 전 / 공개 / 내림) | O-2 |
@@ -157,7 +157,7 @@ erDiagram
   - `ck_template_file_or_link`: 파일과 링크를 동시에 갖지 않는다. `file_key IS NULL OR link_url IS NULL`. 둘 다 비어 있는 것은 된다(파일·링크는 나중에 붙여도 됨, C-1·D-9). 형식 이름을 적지 않으므로 형식을 더해도 이 CHECK를 고치지 않는다.
   - `ck_template_file_together`: 파일 칸 셋(키·크기·콘텐츠 타입)은 함께 비거나 함께 찬다. `(file_key IS NULL) = (file_size IS NULL) AND (file_key IS NULL) = (file_content_type IS NULL)`
   - `ck_template_published_at`: 공개 전(`DRAFT`)과 "처음 공개한 시각이 비어 있음"은 늘 같이 간다. `(status = 'DRAFT') = (first_published_at IS NULL)`
-- **받는 방식은 형식이 정한다** (정현 11/14 밤, 가). 받는 방식(파일·링크, 용어 사전의 `DeliveryType`)은 칸으로 두지 않고, 코드의 형식 enum이 저마다 가진다: `PPT(FILE)`, `NOTION(LINK)`. 칸을 따로 두면 형식과 어긋날 수 있다. API 응답에서는 받는 방식을 내보낸다.
+- **받는 방식은 형식이 정한다** (정현 11/14 밤, 가). 받는 방식(파일·링크, 용어 사전의 `DeliveryType`)은 칸으로 두지 않고, 코드의 형식 enum이 저마다 가진다: `PPT(FILE)`, `PDF(FILE)`, `NOTION(LINK)`. 칸을 따로 두면 형식과 어긋날 수 있다. API 응답에서는 받는 방식을 내보낸다.
   - DB는 파일과 링크를 함께 갖는 것을 막지 않는다(12/18 정현, 3-1-1). 구글 슬라이드 + PPT처럼 링크와 파일을 함께 주는 형식이 생길 수 있어서다. 어느 쪽을 내줄지는 형식의 받는 방식이 정하고, 그런 형식이 생기면 형식 enum의 받는 방식만 넓힌다. 형식과 반대쪽만 채워진 줄(PPT인데 링크만 있음)은 서버가 등록·수정 때 막는다. 테스트를 한 줄씩 둔다.
   - 링크형은 `https` 주소만 받고, 형식마다 허용하는 도메인(노션이면 노션의 공개 도메인)을 둔다 [잠정: 4주 차]. 받는 사람이 누르는 주소라, 아무 사이트로 보내는 링크가 들어가지 않게 한다.
   - 형식 값 자체도 DB가 막지 않는다(0번 규칙, 카테고리와 같음). 모르는 값이 든 줄은 Hibernate가 읽을 때 오류를 낸다. 그래서 형식·카테고리는 코드와 시드로만 넣고, V2 시드의 값은 목록 API 테스트가 한 번 읽어 확인한다(9번).
@@ -187,7 +187,7 @@ V4(#120, 12/18). 템플릿 하나가 방향·크기·색별 파일 여러 개를
 | content_type | VARCHAR(100) | NOT NULL, 서버가 정한 값 | ADR-0010 결정 5 |
 | orientation | VARCHAR(20) | NOT NULL, `LANDSCAPE` / `PORTRAIT` / `NONE` | 10d |
 | page_size | VARCHAR(20) | NOT NULL, `RATIO_16_10` / `RATIO_4_3` / `A4` / `NONE` (세로의 4×3도 같은 이름) | 10d |
-| color | VARCHAR(20) | NOT NULL, `BLUE` / `NAVY` / `GREEN` / `YELLOW` / `BRICK` / `RED` / `ROSE` / `CHARCOAL` / `NONE` | 10d |
+| color | VARCHAR(20) | NOT NULL, `BLUE` / `NAVY` / `GREEN` / `YELLOW` / `BRICK` / `RED` / `ROSE` / `CHARCOAL` / `BEIGE` / `NONE` | 10d |
 | created_at | DATETIME(6) | NOT NULL | |
 
 - `uk_template_file_option (template_id, orientation, page_size, color)`: 같은 템플릿에 같은 고르기가 둘이면 안 된다. 고를 것이 없는 값은 NULL이 아니라 `NONE`이다. MySQL의 UNIQUE는 NULL끼리 같다고 보지 않아 NULL 둘이 함께 들어간다(PostgreSQL의 `NULLS NOT DISTINCT` 같은 기능이 없음). 선례: Shopify 변형의 "Default Title".

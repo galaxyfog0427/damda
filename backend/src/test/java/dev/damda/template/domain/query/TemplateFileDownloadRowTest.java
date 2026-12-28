@@ -74,4 +74,13 @@ class TemplateFileDownloadRowTest {
 
         assertThat(row.downloadName()).isEqualTo("다리 제안서-" + expectedColorName + ".pptx");
     }
+
+    @Test
+    @DisplayName("베이지 PDF의 받는 이름에는 베이지가 들어간다")
+    void namesPdfInBeige() {
+        TemplateFileDownloadRow row = new TemplateFileDownloadRow(
+                "가름끈 점 노트", TemplateTone.PASTEL, "a.pdf", Orientation.PORTRAIT, PageSize.A4, ThemeColor.BEIGE);
+
+        assertThat(row.downloadName()).isEqualTo("가름끈 점 노트-세로-A4-베이지.pdf");
+    }
 }

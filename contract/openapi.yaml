@@ -247,6 +247,7 @@ paths:
           enum:
           - NOTION
           - PPT
+          - PDF
       - in: query
         name: q
         required: false
@@ -462,6 +463,7 @@ components:
           enum:
           - NOTION
           - PPT
+          - PDF
         templateId:
           type: integer
           format: int64
@@ -673,6 +675,7 @@ components:
           enum:
           - NOTION
           - PPT
+          - PDF
         id:
           type: integer
           format: int64
@@ -719,6 +722,7 @@ components:
           - RED
           - ROSE
           - CHARCOAL
+          - BEIGE
           - NONE
         colorName:
           type: string
@@ -778,6 +782,7 @@ components:
           enum:
           - NOTION
           - PPT
+          - PDF
         id:
           type: integer
           format: int64

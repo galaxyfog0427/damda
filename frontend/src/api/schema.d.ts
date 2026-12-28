@@ -246,7 +246,7 @@ export interface components {
         };
         LibraryItemResponse: {
             /** @enum {string} */
-            format: "NOTION" | "PPT";
+            format: "NOTION" | "PPT" | "PDF";
             /** Format: int64 */
             templateId: number;
             thumbnailUrl: string | null;
@@ -325,7 +325,7 @@ export interface components {
             /** Format: date-time */
             firstPublishedAt: string;
             /** @enum {string} */
-            format: "NOTION" | "PPT";
+            format: "NOTION" | "PPT" | "PDF";
             /** Format: int64 */
             id: number;
             thumbnailUrl: string | null;
@@ -335,7 +335,7 @@ export interface components {
         };
         TemplateFileResponse: {
             /** @enum {string} */
-            color: "BLUE" | "NAVY" | "GREEN" | "YELLOW" | "BRICK" | "RED" | "ROSE" | "CHARCOAL" | "NONE";
+            color: "BLUE" | "NAVY" | "GREEN" | "YELLOW" | "BRICK" | "RED" | "ROSE" | "CHARCOAL" | "BEIGE" | "NONE";
             colorName: string;
             /** Format: int64 */
             fileSize: number;
@@ -357,7 +357,7 @@ export interface components {
             /** Format: date-time */
             firstPublishedAt: string;
             /** @enum {string} */
-            format: "NOTION" | "PPT";
+            format: "NOTION" | "PPT" | "PDF";
             /** Format: int64 */
             id: number;
             thumbnailUrl: string | null;
@@ -694,7 +694,7 @@ export interface operations {
         parameters: {
             query?: {
                 category?: "PLANNER" | "STUDY" | "CAREER" | "WORK" | "LIFE" | "PRESENTATION" | null;
-                format?: "NOTION" | "PPT" | null;
+                format?: "NOTION" | "PPT" | "PDF" | null;
                 q?: string | null;
                 page?: number;
             };
