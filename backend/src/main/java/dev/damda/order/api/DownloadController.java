@@ -21,6 +21,7 @@ public class DownloadController {
 
     @PostMapping("/{id}/downloads")
     @ErrorCodes({
+        "CSRF_TOKEN_INVALID",
         "PRELAUNCH_LOCKED",
         "TEMPLATE_NOT_FOUND",
         "DROP_ONLY_TEMPLATE",

@@ -788,7 +788,7 @@ export interface operations {
                     "application/json": components["schemas"]["DownloadResponse"];
                 };
             };
-            /** @description PRELAUNCH_LOCKED */
+            /** @description CSRF_TOKEN_INVALID, PRELAUNCH_LOCKED */
             403: {
                 headers: {
                     [name: string]: unknown;

@@ -337,7 +337,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: PRELAUNCH_LOCKED
+          description: "CSRF_TOKEN_INVALID, PRELAUNCH_LOCKED"
         "404":
           content:
             application/problem+json:
