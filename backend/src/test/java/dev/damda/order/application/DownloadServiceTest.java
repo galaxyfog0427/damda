@@ -40,7 +40,7 @@ public class DownloadServiceTest {
 
         assertThat(result.url()).isEqualTo("https://example.com/1");
         verify(templateService, never()).increaseDownloadCount(any());
-        assertThat(output).contains("받은 수를 세지 못함").doesNotContain("203.0.113.7");
+        assertThat(output).containsPattern("ERROR.*받은 수를 세지 못함").doesNotContain("203.0.113.7");
     }
 
     @Test
@@ -62,6 +62,6 @@ public class DownloadServiceTest {
         DownloadResult result = downloadService.download(1L, null, null, "203.0.113.7");
 
         assertThat(result.url()).isEqualTo("https://example.com/1");
-        assertThat(output).contains("받은 수를 세지 못함").doesNotContain("203.0.113.7");
+        assertThat(output).containsPattern("ERROR.*받은 수를 세지 못함").doesNotContain("203.0.113.7");
     }
 }
