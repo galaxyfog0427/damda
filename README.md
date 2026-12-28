@@ -22,7 +22,7 @@
 
 ## 구성
 
-![damda 배치 그림: 방문자는 HTTPS로 Nginx에 들어오고, Nginx가 Spring Boot와 MySQL로 잇는다. main에 병합하면 GitHub Actions가 이미지를 만들어 서버에 배포한다. Better Stack이 서버 밖에서 감시하고 Slack으로 알린다.](docs/images/architecture.png)
+![damda 배치 그림: 방문자는 HTTPS로 Nginx에 들어오고, Nginx가 Spring Boot로 넘긴다. Spring Boot는 MySQL과 Redis를 쓴다. main에 병합하면 GitHub Actions가 이미지를 만들어 서버에 배포한다. Better Stack이 서버 밖에서 감시하고 Slack으로 알린다.](docs/images/architecture.png)
 
 | 영역 | 기술 |
 | --- | --- |
@@ -89,5 +89,5 @@ cd backend
 ## 문서
 
 - [요구사항](docs/requirements.md), [ERD](docs/erd.md), [용어 사전](docs/glossary.md)
-- [설계 결정 기록(ADR) 15개](docs/adr)
+- [설계 결정 기록(ADR) 16개](docs/adr)
 - [런북](docs/runbook): 서버, 배포와 되돌리기, 인증서
