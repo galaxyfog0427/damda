@@ -59,10 +59,12 @@ sudo docker exec damda-redis-1 grep -rac clean-test-old /data
 | Redis가 대답하지 않음 | 컨테이너가 멈췄거나 켜지는 중이다 | `sudo docker ps -a`, `sudo docker logs damda-redis-1 --tail 50` |
 | BGSAVE(또는 BGREWRITEAOF) 결과가 성공이 아님 | 디스크에 쓰지 못했거나, 저장하는 도중 Redis가 다시 켜졌다 | `df -h /`, 위의 로그. BGSAVE가 실패한 동안 Redis는 새로 쓰기를 거절한다: 받기는 되지만 받은 수가 오르지 않는다 |
 | 저장이 300초 안에 끝나지 않음 | 디스크가 아주 느리다 | `df -h /`, `sudo docker stats --no-stream` |
+| BGSAVE(또는 BGREWRITEAOF) 명령을 Redis가 받지 않음 | 다른 저장과 겹쳤거나, 그 순간 Redis가 멈췄다 | 바로 윗줄의 에러 글. 겹친 것이면 5번으로 한 번 더 |
+| 임시 파일을 지우지 못함, 느린 명령 기록을 비우지 못함, 남은 값의 수를 읽지 못함 | 새로 쓰기는 끝났고 그 뒤에 Redis나 docker가 대답하지 않았다 | `sudo docker ps -a`, 바로 윗줄의 에러 글 |
 | 하트비트를 보내지 못함 | 정리는 끝났고 신호만 못 보냈다 | 서버에서 밖으로 나가는 길, `.env`의 주소 |
-| (05시 뒤에 새 줄이 없음) | 타이머가 꺼졌다 | `systemctl list-timers --all \| grep damda`. 없으면 6번의 마지막 명령 |
+| (05시 뒤에 새 줄이 없음) | docker가 대답하지 않아 systemd가 30분에 끊었거나, 타이머가 꺼졌다 | `sudo journalctl -u damda-redis-clean.service --no-pager`에 `timed out`이 있으면 docker를 본다(`sudo systemctl status docker`). 05시의 줄이 아예 없으면 `systemctl list-timers --all \| grep damda`, 거기에도 없으면 6번의 마지막 명령 |
 
-고친 뒤에는 바로 한 번 돌린다(5번). 그냥 두어도 1시간 안에 다시 시도한다. 상한에 걸린 뒤라면 손으로 돌려야 그날을 거르지 않는다.
+고친 뒤에는 바로 한 번 돌린다(5번). 그냥 두어도 1시간 안에 다시 시도한다. 상한에 걸린 뒤라면 손으로 돌려야 그날을 거르지 않는다. 상한은 첫 시작부터 20시간을 센다. 낮에 켜져 계속 실패했다면 다음 날 05시쯤 상한에 걸려 그 뒤의 다시 시도가 없을 수 있다.
 
 ## 5. 손으로 돌리기
 

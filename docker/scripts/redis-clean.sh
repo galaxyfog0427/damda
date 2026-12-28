@@ -77,7 +77,8 @@ rewrite BGREWRITEAOF aof_rewrites aof_last_bgrewrite_status
 # 2. 임시 파일은 60분 넘게 그대로인 것만 지운다(지금 저장하는 중인 파일을 건드리지 않게)
 docker exec "$CONTAINER" find /data -maxdepth 1 -name 'temp-*' -mmin +60 -print -delete || fail "임시 파일을 지우지 못함"
 redis SLOWLOG RESET >/dev/null || fail "느린 명령 기록을 비우지 못함"
-log "파기 끝: 일기장 ${old_size} → $(value aof_current_size)바이트, 남은 값 $(redis DBSIZE)개"
+left=$(redis DBSIZE) || fail "남은 값의 수를 읽지 못함"
+log "파기 끝: 일기장 ${old_size} → $(value aof_current_size)바이트, 남은 값 ${left}개"
 
 # 3. 하트비트
 url=$(grep '^REDIS_CLEAN_HEARTBEAT_URL=' "$ENV_FILE" | cut -d= -f2- || true)

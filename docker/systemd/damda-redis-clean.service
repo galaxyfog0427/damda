@@ -3,7 +3,7 @@
 Description=damda Redis 디스크 기록 정리
 Wants=network-online.target
 After=network-online.target docker.service
-# 다시 시도의 상한: 20시간 안에 18번(05시부터 22시까지 한 시간마다). 다음 날 05시에는 새로 센다
+# 다시 시도의 상한: 첫 시작부터 20시간 안에 18번. 05시에 시작했으면 22시까지이고, 다음 날 05시에는 새로 센다
 StartLimitIntervalSec=20h
 StartLimitBurst=18
 
