@@ -20,7 +20,7 @@ main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
 | 2 | 운영 파일 셋(`compose.yaml`·`deploy.sh`·`redis.conf`)의 지문 대조(CI만) | 멈춤 + Slack, 아무것도 안 바뀜 → 4번 |
 | 3 | 잠금(배포는 한 번에 하나) | "다른 배포가 도는 중" |
 | 4 | 지금 떠 있는 api의 이름표를 "이전"으로 기억 | |
-| 5 | 이미지 받기 → 띄우기 | 받기 실패면 멈춤 + Slack, 떠 있는 것은 그대로 |
+| 5 | 서버에 없는 이미지만 받기 → 띄우기. api·web은 커밋마다 이름표가 새것이라 늘 받고, DB와 Redis는 `compose.yaml`에서 판을 올렸을 때만 받는다(5번) | 받기 실패면 멈춤 + Slack, 떠 있는 것은 그대로 |
 | 6 | 준비됨(최대 90초) → 화면: http로 들어가 https로 넘겨받고 `/assets/`가 있음 → API: https로 끝나고 5xx가 아님(501은 아직 만들지 않은 기능이라 예외). http에서 바로 답하면 실패(#87) | 이전 이름표로 되돌림 + Slack |
 | 7 | 성공: 만든 지 7일 넘은 이미지 중 지금 쓰지 않는 것을 정리. 직전 이미지도 지워질 수 있지만, 되돌릴 때 GHCR에서 다시 받는다 | |
 
@@ -46,7 +46,7 @@ main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
 | 배포 실패: 새것 (이유) → 이전 것 으로 되돌림 | 사이트는 이전 버전으로 돌고 있다 | 아래 명령으로 원인을 보고, 고치는 PR |
 | … / Flyway 실패 의심 | DB 바꾸기가 중간에 실패했을 수 있다. 표가 반쯤 바뀌었을 수 있다 | ERD 7번: 손으로 되돌림 → `repair` → 다시 배포 |
 | 되돌리기도 실패, 되돌릴 다른 상자 없음 | 사이트가 멈췄을 수 있다 | 바로 서버를 본다 |
-| 이미지를 받지 못함 | 그 이름표의 이미지가 GHCR에 없거나, 서버 `.env`에 값이 빠져 `docker compose`가 받기 전에 멈췄다 | 이름표와 `.env`의 이름을 확인하고, 아래 명령으로 원인을 본다 |
+| 이미지를 받지 못함 | 그 이름표의 이미지가 GHCR에 없거나, `compose.yaml`에서 판을 올린 DB·Redis 이미지를 Docker Hub에서 받지 못했거나, 서버 `.env`에 값이 빠져 `docker compose`가 받기 전에 멈췄다 | `sudo journalctl -t damda-deploy --no-pager`에서 어느 이미지인지 본다. Docker Hub 쪽이면 잠시 뒤 Re-run failed jobs, 아니면 이름표와 `.env`의 이름을 확인한다 |
 
 서버에서 원인 보기(맥에서 `ssh damda` 뒤):
 
@@ -74,6 +74,8 @@ docker compose logs api --tail 100
 
 로그를 이슈·채팅에 붙일 때는 `Using generated security password` 줄과 사용자 정보를 지운다. 같은 이유로 deploy.sh는 Actions 로그(공개)에 앱 로그를 찍지 않는다.
 
+같은 커밋을 Re-run all jobs로 다시 돌리면 이미지가 같은 이름표로 다시 만들어진다. 서버에 그 이름표가 이미 있으면 배포는 새로 받지 않는다. 새로 만든 것이 꼭 필요하면 `export TAG=다시만든이름표`(지금 떠 있는 이름표가 아닐 수 있다) 뒤에 `docker compose pull api web`을 치고 Re-run failed jobs가 아니라 3번의 Run workflow로 그 이름표를 다시 배포한다.
+
 ## 3. 되돌리기
 
 기본: GitHub → Actions → Deploy → Run workflow → 이름표 칸에 되돌릴 이름표 → Run workflow. 평소 배포와 같은 길이라 지문 대조와 확인을 모두 거친다.
@@ -88,9 +90,14 @@ DB는 되돌리지 않는다(결정 8). 표를 바꾸는 변경은 "더하기 �
 
 ## 4. 운영 파일 올리기
 
-`docker/compose.yaml`, `docker/scripts/deploy.sh`, `docker/redis/redis.conf` 가운데 하나라도 바꾼 PR을 병합하면, 자동 배포가 2단계에서 "지문 다름"으로 멈춘다. 정상이다. CI는 서버 파일을 바꿀 수 없게 해 두었다(CI 열쇠로 compose를 바꿀 수 있으면 서버 root를 얻을 수 있다).
+`docker/compose.yaml`, `docker/scripts/deploy.sh`, `docker/redis/redis.conf` 가운데 하나라도 바꾼 PR은 서버에 먼저 올리고 병합한다. 올리지 않고 병합하면 자동 배포가 2단계에서 "지문 다름"으로 멈춘다(사이트는 그대로다). CI는 서버 파일을 바꿀 수 없게 해 두었다(CI 열쇠로 compose를 바꿀 수 있으면 서버 root를 얻을 수 있다).
 
-맥, main을 최신으로 받은 저장소 맨 위에서:
+| 때 | 맥에서 파일을 꺼내는 곳 | 올린 뒤 |
+| --- | --- | --- |
+| 병합하기 전(보통) | CI와 리뷰가 끝난 그 PR의 브랜치. main보다 뒤처졌으면 먼저 `gh pr update-branch PR번호`로 맞추고 받는다(아니면 옛 운영 파일을 올리게 된다). Dependabot PR은 `gh pr checkout PR번호` | 바로 그 PR을 병합한다. 다른 PR을 먼저 병합하면 그 배포가 멈춘다 |
+| 이미 병합해서 멈춘 뒤 | 최신으로 받은 main | Actions의 멈춘 Deploy 실행에서 Re-run failed jobs |
+
+맥, 그 브랜치의 저장소 맨 위에서:
 
 ```
 scp docker/compose.yaml docker/scripts/deploy.sh docker/redis/redis.conf damda:/tmp/
@@ -122,6 +129,60 @@ rm /tmp/compose.yaml /tmp/deploy.sh /tmp/redis.conf
 
 `redis.conf`만 바꿨다면 배포해도 Redis는 옛 설정으로 계속 돈다(Compose는 연결한 파일의 내용이 바뀐 것을 모른다). 올린 뒤 2번처럼 `export TAG`를 하고 `docker compose restart redis`를 친다.
 
-그다음 Actions의 멈춘 Deploy 실행에서 Re-run failed jobs.
+올린 뒤 지문을 맞춰 본다. 맥에서:
+
+```
+cat docker/compose.yaml docker/scripts/deploy.sh docker/redis/redis.conf | shasum -a 256
+```
+
+서버에서:
+
+```
+sudo cat /opt/damda/compose.yaml /opt/damda/deploy.sh /opt/damda/redis/redis.conf | sha256sum
+```
+
+두 값이 같으면 위 표의 "올린 뒤"를 한다.
 
 새 비밀값 이름이 생기는 PR은 병합 전에 서버 `.env`에 먼저 넣는다(server.md 4번).
+
+## 5. DB와 Redis 이미지 새로 받기 (한 달에 한 번)
+
+Docker Hub의 `mysql`과 `redis`는 이름표가 그대로여도 내용이 새로 올라온다(기반 이미지의 보안 고침 등). 2026-12-25에는 배포할 때 이것까지 새로 받아서 DB가 예고 없이 다시 켜졌다. 그래서 배포는 이 둘을 받지 않고, 한 달에 한 번 주간 점검에서 우리가 정한 때에 받는다.
+
+방문자가 적은 때에, 2번처럼 `sudo -iu deploy` → `cd /opt/damda` → `export TAG=지금이름표` 뒤에 아래를 이어서 친다. 끝날 때까지 병합하지 않는다. 받기만 하고 멈추면 다음 배포가 DB를 다시 켠다.
+
+되돌릴 때 쓸 수 있게 지금 이미지에 이름을 하나 더 붙인다(판 번호는 `compose.yaml`과 같게).
+
+```
+docker image tag mysql:8.4.13.1 mysql:before
+```
+
+```
+docker image tag redis:8.12.2 redis:before
+```
+
+```
+docker compose pull mysql redis
+```
+
+```
+docker compose up -d mysql redis
+```
+
+```
+docker compose ps
+```
+
+- 새 이미지가 온 것만 다시 만든다. 데이터는 볼륨에 있어 그대로다. api와 web은 다시 켜지지 않는다.
+- MySQL이 다시 켜지는 몇십 초 동안 목록과 상세가 실패할 수 있다. 마지막 명령에서 `(healthy)`가 된 뒤 사이트의 목록을 한 번 열어 본다.
+- `(healthy)`가 되지 않으면 옛 이미지로 되돌린다. redis도 같은 모양이다. `before`는 다음 배포의 이미지 정리 때 지워질 수 있어서, 병합하기 전에 확인을 끝낸다.
+
+```
+docker image tag mysql:before mysql:8.4.13.1
+```
+
+```
+docker compose up -d mysql
+```
+
+- 판을 올리는 것(예: `redis:8.12.2` → `8.12.3`)은 다르다. Dependabot PR이 `compose.yaml`을 바꾸므로 4번대로 병합하기 전에 서버에 올리고 그 PR을 병합하면, 배포가 새 판을 받아 띄운다.
