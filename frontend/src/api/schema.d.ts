@@ -328,6 +328,7 @@ export interface components {
             format: "NOTION" | "PPT" | "PDF";
             /** Format: int64 */
             id: number;
+            images: components["schemas"]["TemplateImageResponse"][];
             thumbnailUrl: string | null;
             title: string;
             /** @enum {string|null} */
@@ -346,6 +347,14 @@ export interface components {
             /** @enum {string} */
             pageSize: "RATIO_16_10" | "RATIO_4_3" | "A4" | "NONE";
             thumbnailUrl: string | null;
+        };
+        TemplateImageResponse: {
+            caption: string;
+            /** @enum {string} */
+            color: "BLUE" | "NAVY" | "GREEN" | "YELLOW" | "BRICK" | "RED" | "ROSE" | "CHARCOAL" | "BEIGE" | "NONE";
+            /** @enum {string} */
+            orientation: "LANDSCAPE" | "PORTRAIT" | "NONE";
+            url: string;
         };
         TemplateSummaryResponse: {
             /** @enum {string} */

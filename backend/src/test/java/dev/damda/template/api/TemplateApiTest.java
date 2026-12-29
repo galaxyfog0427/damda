@@ -164,7 +164,9 @@ public class TemplateApiTest {
         mockMvc.perform(get("/api/v1/templates/1001"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.files").isArray())
-                .andExpect(jsonPath("$.files").isEmpty());
+                .andExpect(jsonPath("$.files").isEmpty())
+                .andExpect(jsonPath("$.images").isArray())
+                .andExpect(jsonPath("$.images").isEmpty());
     }
 
     @Test
@@ -196,5 +198,18 @@ public class TemplateApiTest {
                 .andExpect(jsonPath("$.deliveryType").value("FILE"))
                 .andExpect(jsonPath("$.files[0].color").value("BEIGE"))
                 .andExpect(jsonPath("$.files[0].colorName").value("베이지"));
+    }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("안쪽 그림은 보이는 순서대로 들어 있다")
+    void detail_images_inSortOrder() throws Exception {
+        mockMvc.perform(get("/api/v1/templates/1008"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.images[*].caption").value(contains("일정", "예산")))
+                .andExpect(jsonPath("$.images[0].orientation").value("NONE"))
+                .andExpect(jsonPath("$.images[0].color").value("NAVY"))
+                .andExpect(jsonPath("$.images[0].url").value(endsWith("/9b3e7f2a-0000-4000-8000-000000000002.webp")))
+                .andExpect(jsonPath("$.images[0].imageKey").doesNotExist());
     }
 }

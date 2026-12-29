@@ -9,6 +9,8 @@ import dev.damda.template.domain.file.DownloadLink;
 import dev.damda.template.domain.file.FileStore;
 import dev.damda.template.domain.file.TemplateFile;
 import dev.damda.template.domain.file.TemplateFileRepository;
+import dev.damda.template.domain.file.TemplateImage;
+import dev.damda.template.domain.file.TemplateImageRepository;
 import dev.damda.template.domain.query.TemplateDetailRow;
 import dev.damda.template.domain.query.TemplateDownloadRow;
 import dev.damda.template.domain.query.TemplateFileDownloadRow;
@@ -35,6 +37,7 @@ public class TemplateService {
     private final TemplateQueryRepository repository;
     private final TemplateStatRepository statRepository;
     private final TemplateFileRepository fileRepository;
+    private final TemplateImageRepository imageRepository;
     private final FileStore fileStore;
 
     public Page<TemplateRow> list(@Nullable Category category, @Nullable Format format, @Nullable String q, int page) {
@@ -47,8 +50,9 @@ public class TemplateService {
                 .orElseThrow(() -> new BusinessException(TemplateErrorCode.TEMPLATE_NOT_FOUND));
 
         List<TemplateFile> files = fileRepository.findByTemplateIdOrderById(id);
+        List<TemplateImage> images = imageRepository.findByTemplateIdOrderBySortOrder(id);
 
-        return new TemplateDetail(template, files);
+        return new TemplateDetail(template, files, images);
     }
 
     public TemplateDownloadRow findForDownload(Long id) {
