@@ -1,0 +1,64 @@
+.options { display: flex; flex-direction: column; gap: 22px; }
+.options fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
+.options legend { margin-bottom: 10px; padding: 0; color: var(--ink-soft); font-size: 15px; }
+.options legend b { margin-left: 6px; color: var(--ink); }
+.options label { position: relative; display: grid; min-width: 0; cursor: pointer; }
+.options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.options input:focus-visible + span { outline: 3px solid var(--vermilion); outline-offset: 2px; border-radius: 12px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.opt { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; min-height: 52px; border: 1px solid var(--line); border-radius: 12px; padding: 6px; color: var(--ink-mid); font-size: 15px; font-weight: 700; }
+.options input:checked + .opt { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.hint { margin: 10px 0 0; color: var(--ink-soft); font-size: 13px; }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; }
+.swatch { display: flex; flex-direction: column; align-items: center; gap: 7px; color: var(--ink-mid); font-size: 13px; }
+.swatch svg { border-radius: 50%; }
+.check { opacity: 0; }
+.options input:checked + .swatch { color: var(--ink); font-weight: 700; }
+.options input:checked + .swatch svg { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
+.options input:checked + .swatch .check { opacity: 1; }
+
+.action { display: flex; flex-direction: column; gap: 12px; }
+.picked { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.picked img { display: none; border: 1px solid var(--line-soft); border-radius: 6px; object-fit: cover; }
+.picked p { margin: 0; color: var(--ink-mid); font-size: 14px; text-align: center; }
+.picked b { margin-left: 4px; color: var(--ink); }
+.picked span { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 13px; }
+/* 좁은 화면에서는 색을 고를 때 큰 그림이 위로 벗어난다. 작은 그림으로 바뀐 색을 보여 준다. */
+@media (max-width: 899px) { .picked img { display: block; } .picked:has(img) { justify-content: flex-start; } .picked:has(img) p { text-align: left; } }
+.button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 56px; border: 0; border-radius: 14px; background: var(--vermilion); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+.button:disabled { background: #eeeae5; color: #7d7670; cursor: not-allowed; }
+.closed { margin: 0; color: var(--ink-soft); font-size: 14px; text-align: center; }
+.button[aria-disabled='true'] { cursor: progress; }
+
+.result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; border-radius: 14px; padding: 14px 16px; background: var(--peach); font-size: 14px; line-height: 1.55; }
+.result svg { margin-top: 1px; color: var(--vermilion-deep); }
+.result strong { font-size: 15px; }
+.result p { grid-column: 2; margin: 0; color: var(--ink-mid); }
+.result a { text-decoration: underline; font-weight: 700; }
+.fail { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.fail svg { color: var(--ink); }
+.trace { color: var(--ink-soft); font-size: 12px; }
+
+@media (max-width: 599px) { .opt { flex-direction: column; min-height: 68px; } }
+
+.spinner { animation: spin 800ms linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* 안내: 자리가 열리면서 서서히 나타난다. */
+.slot { display: grid; grid-template-rows: 0fr; margin-top: -12px; scroll-margin-bottom: 24px; }
+.slot > div { min-height: 0; overflow: hidden; }
+.open { grid-template-rows: 1fr; transition: grid-template-rows 220ms ease-out; }
+.open .result { margin-top: 12px; animation: appear 220ms ease-out; }
+@keyframes appear { from { opacity: 0; } }
+.draw { stroke-dasharray: 1; animation: draw 240ms 100ms ease-out backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* 색 그림 */
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; border: 1px solid var(--line-soft); border-radius: 16px; object-fit: cover; }
+.fade { animation: appear 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .open { transition: none; }
+  .open .result, .draw, .fade, .spinner { animation: none; }
+}

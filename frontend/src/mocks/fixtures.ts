@@ -23,13 +23,13 @@ const TITLES: [string, Category, TemplateSummary['format']][] = [
   ['가계부', 'LIFE', 'NOTION'],
   ['연구 발표 PPT', 'PRESENTATION', 'PPT'],
   ['회의록 모음', 'WORK', 'NOTION'],
-  ['오답 노트', 'STUDY', 'NOTION'],
+  ['오답 노트', 'STUDY', 'PDF'],
   ['월간 일정표', 'PLANNER', 'NOTION'],
   ['면접 복기 노트', 'CAREER', 'NOTION'],
   ['사업 제안서 PPT', 'PRESENTATION', 'PPT'],
   ['업무 인수인계 문서', 'WORK', 'NOTION'],
   ['여행 계획표', 'LIFE', 'NOTION'],
-  ['강의 필기 정리', 'STUDY', 'NOTION'],
+  ['강의 필기 정리', 'STUDY', 'PDF'],
   ['습관 체크 달력', 'PLANNER', 'NOTION'],
   ['포트폴리오 PPT', 'CAREER', 'PPT'],
   ['식단 기록', 'LIFE', 'NOTION'],
@@ -50,6 +50,78 @@ function thumbnail(id: number, category: Category): string | null {
     `<rect x="360" y="290" width="480" height="24" rx="12" fill="#E8E2DC"/>` +
     `<rect x="360" y="350" width="420" height="24" rx="12" fill="#E8E2DC"/></svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+type TemplateFile = TemplateDetail['files'][number]
+type FileColor = [TemplateFile['color'], string, string] // 색, colorName, 칠할 값
+
+const DEEP: FileColor[] = [
+  ['BLUE', '파랑', '#337EA9'], ['NAVY', '남색', '#26406B'], ['GREEN', '초록', '#41795C'], ['YELLOW', '노랑', '#F2C14E'],
+  ['BRICK', '벽돌', '#B2553C'], ['RED', '빨강', '#BF4A4C'], ['ROSE', '장미', '#B4526B'], ['CHARCOAL', '먹색', '#46535C'],
+]
+const MUTED: FileColor[] = [
+  ['BLUE', '청회색', '#78909E'], ['NAVY', '남회색', '#7F8697'], ['GREEN', '풀빛', '#829282'], ['YELLOW', '모래', '#CEB885'],
+  ['BRICK', '흙색', '#A88676'], ['RED', '팥색', '#AA7C7A'], ['ROSE', '자두', '#A08292'], ['CHARCOAL', '회색', '#84888C'],
+]
+const PASTEL: FileColor[] = [
+  ['BLUE', '하늘', '#A8CCE2'], ['NAVY', '연남색', '#AABBDD'], ['GREEN', '연두', '#B2D2BA'], ['YELLOW', '레몬', '#F7DF98'],
+  ['BRICK', '살구', '#EFC2A8'], ['RED', '산호', '#F2B0AD'], ['ROSE', '분홍', '#ECC0D1'], ['CHARCOAL', '연회색', '#CAD1D5'],
+  ['BEIGE', '베이지', '#E2D3BD'],
+]
+
+function filePicture(paint: string, label: string): string {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">` +
+    `<rect width="1200" height="630" fill="${paint}"/>` +
+    `<rect x="300" y="135" width="600" height="360" rx="32" fill="#fff"/>` +
+    `<text x="600" y="335" font-size="64" text-anchor="middle" fill="#22201E">${label}</text></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+/** 방향 × 크기 × 색의 파일 목록. picture가 null을 주면 색 그림이 없는 파일이다. */
+function makeFiles(
+  templateId: number,
+  orientations: TemplateFile['orientation'][],
+  sizes: TemplateFile['pageSize'][],
+  colors: FileColor[],
+  picture: (color: FileColor, orientation: TemplateFile['orientation']) => string | null,
+): TemplateFile[] {
+  const files: TemplateFile[] = []
+  for (const orientation of orientations) {
+    for (const pageSize of sizes) {
+      for (const color of colors) {
+        files.push({
+          id: templateId * 100 + files.length + 1,
+          orientation,
+          pageSize,
+          color: color[0],
+          colorName: color[1],
+          fileSize: 190_000 + files.length * 12_345,
+          thumbnailUrl: picture(color, orientation),
+        })
+      }
+    }
+  }
+  return files
+}
+
+const SIZES: TemplateFile['pageSize'][] = ['RATIO_16_10', 'RATIO_4_3', 'A4']
+const pdfPicture = ([, name, paint]: FileColor, orientation: TemplateFile['orientation']) =>
+  filePicture(paint, `${orientation === 'PORTRAIT' ? '세로' : '가로'} ${name}`)
+
+// 번호별 파일 목록과 톤. 없는 번호는 파일이 없다.
+const FILES: Record<number, { files: TemplateFile[]; tone: TemplateDetail['tone'] }> = {
+  // PPT 8색. 장미는 없는 주소: 그림을 못 받으면 보던 그림이 남는지 확인
+  9: {
+    tone: null,
+    files: makeFiles(9, ['NONE'], ['NONE'], DEEP, ([color, name, paint]) =>
+      color === 'ROSE' ? '/mock-missing-color.png' : filePicture(paint, name),
+    ),
+  },
+  11: { tone: 'MUTED', files: makeFiles(11, ['LANDSCAPE', 'PORTRAIT'], SIZES, MUTED, pdfPicture) },
+  14: { tone: null, files: makeFiles(14, ['NONE'], ['NONE'], DEEP, () => null) },
+  17: { tone: 'PASTEL', files: makeFiles(17, ['LANDSCAPE'], SIZES, PASTEL, pdfPicture) },
+  22: { tone: null, files: makeFiles(22, ['NONE'], ['NONE'], DEEP, () => null) },
 }
 
 // 최신순. 앞의 8개는 한국 날짜가 같은 12월 17일이다(NEW는 7개까지만).
@@ -76,7 +148,7 @@ export const templates: TemplateDetail[] = TITLES.map(([title, category, format]
     thumbnailUrl: thumbnail(id, category),
     creator: id % 5 === 0 ? { name: '민트노트', official: false } : { name: 'damda', official: true },
     firstPublishedAt: firstPublishedAt(index),
-    files: [],
-    tone: null,
+    files: FILES[id]?.files ?? [],
+    tone: FILES[id]?.tone ?? null,
   }
 })

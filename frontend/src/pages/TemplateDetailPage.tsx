@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiProblem } from '../api/problem'
 import { templateDetailQuery, type TemplateDetail } from '../api/templates'
@@ -6,11 +7,15 @@ import CategoryName from '../components/CategoryName'
 import HowToReceive from '../components/HowToReceive'
 import NotFound from '../components/NotFound'
 import ProblemView from '../components/ProblemView'
+import ColorPicture from '../components/receive/ColorPicture'
+import FileOptions from '../components/receive/FileOptions'
+import type { TemplateFile } from '../components/receive/files'
+import ReceiveAction from '../components/receive/ReceiveAction'
+import { useShownPicture, type ShownPicture } from '../components/receive/useShownPicture'
 import RelatedTemplates from '../components/RelatedTemplates'
 import Thumbnail from '../components/Thumbnail'
-import { RECEIVE_OPEN } from '../flags'
 import { formatKoreaDate } from '../koreaDate'
-import { CATEGORY_NAMES, DELIVERY_TEXTS, FORMAT_NAMES, FORMAT_NEEDS } from '../labels'
+import { CATEGORY_NAMES, DELIVERY_TEXTS, FORMAT_APPS, FORMAT_NAMES } from '../labels'
 import { FIND_ID, listPath } from '../listParams'
 import { readPreview, type Preview } from '../navigation'
 import { useDocumentTitle } from '../useDocumentTitle'
@@ -29,13 +34,20 @@ export default function TemplateDetailPage() {
 
   // id가 이상하면 API를 부르지 않는다.
   if (id === null) return <NotFound message="템플릿을 찾을 수 없어요." />
-  return <Detail id={id} preview={preview} />
+  // 다른 템플릿으로 옮기면 고른 파일과 안내를 처음부터 다시 시작한다.
+  return <Detail key={id} id={id} preview={preview} />
 }
 
 function Detail({ id, preview }: { id: number; preview: Preview | null }) {
   const { data, error, isPending, refetch } = useQuery(templateDetailQuery(id))
 
   useDocumentTitle(error ? undefined : data?.title)
+
+  // 고르기 전에는 서버가 준 첫 파일이다.
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const selected = data?.files.find((file) => file.id === selectedId) ?? data?.files[0]
+  const pictureUrl = selected?.thumbnailUrl ?? null
+  const shown = useShownPicture(pictureUrl)
 
   if (error) {
     if (error instanceof ApiProblem && error.status === 404) {
@@ -68,11 +80,17 @@ function Detail({ id, preview }: { id: number; preview: Preview | null }) {
           ) : (
             <div className={styles.skeletonMedia} />
           )}
+          {pictureUrl !== null && <ColorPicture shown={shown} />}
         </div>
         {isPending ? (
           <div className={`${styles.aside} ${styles.skeletonAside}`} role="status" aria-label="불러오는 중" />
         ) : (
-          <Info template={data} />
+          <Info
+            template={data}
+            selected={selected}
+            onSelect={(file) => setSelectedId(file.id)}
+            picture={pictureUrl === null ? null : shown.now}
+          />
         )}
         {data && (
           <section className={styles.about}>
@@ -83,7 +101,7 @@ function Detail({ id, preview }: { id: number; preview: Preview | null }) {
       </article>
       {data && (
         <>
-          <HowToReceive deliveryType={data.deliveryType} />
+          <HowToReceive format={data.format} />
           <RelatedTemplates id={id} category={data.category} />
         </>
       )}
@@ -106,8 +124,17 @@ function Breadcrumb({ category }: { category?: TemplateDetail['category'] }) {
   )
 }
 
-function Info({ template }: { template: TemplateDetail }) {
-  const { title, category, format, deliveryType, downloadCount, creator, firstPublishedAt } = template
+interface InfoProps {
+  template: TemplateDetail
+  /** 파일 목록이 비면 없다. */
+  selected: TemplateFile | undefined
+  onSelect: (file: TemplateFile) => void
+  /** 고른 파일의 그림. 보여 줄 것이 없으면 null */
+  picture: ShownPicture['now']
+}
+
+function Info({ template, selected, onSelect, picture }: InfoProps) {
+  const { title, category, format, deliveryType, downloadCount, creator, firstPublishedAt, files, tone } = template
 
   return (
     <aside className={styles.aside}>
@@ -129,8 +156,8 @@ function Info({ template }: { template: TemplateDetail }) {
             <dd>{DELIVERY_TEXTS[deliveryType]}</dd>
           </>
         )}
-        <dt>필요한 것</dt>
-        <dd>{FORMAT_NEEDS[format]}</dd>
+        <dt>쓸 수 있는 앱</dt>
+        <dd>{FORMAT_APPS[format]}</dd>
         {downloadCount >= 1 && (
           <>
             <dt>받은 수</dt>
@@ -142,11 +169,16 @@ function Info({ template }: { template: TemplateDetail }) {
           <time dateTime={firstPublishedAt}>{formatKoreaDate(firstPublishedAt)}</time>
         </dd>
       </dl>
-      {/* 받기는 아직 연결하지 않는다(#89 범위 밖). */}
-      <button type="button" className={styles.receive} disabled={!RECEIVE_OPEN}>
-        무료로 받기
-      </button>
-      {!RECEIVE_OPEN && <p className={styles.note}>받기는 곧 열려요</p>}
+      {selected && (
+        <FileOptions
+          files={files}
+          tone={tone}
+          onePicture={selected.thumbnailUrl === null}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      )}
+      <ReceiveAction template={template} selected={selected} picture={picture} />
     </aside>
   )
 }
