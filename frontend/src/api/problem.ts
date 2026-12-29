@@ -3,7 +3,7 @@ import type { components } from './schema'
 export type ErrorResponse = components['schemas']['ErrorResponse']
 
 const UNREACHABLE = '서버에 연결하지 못했어요.'
-const SERVER_FAULT = '서버에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.'
+export const SERVER_FAULT = '서버에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.'
 
 /** 화면에 보여 줄 실패. message는 그대로 화면 문장이다. */
 export class ApiProblem extends Error {

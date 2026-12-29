@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { requestDownload } from '../../api/downloads'
-import { ApiProblem } from '../../api/problem'
+import { ApiProblem, SERVER_FAULT } from '../../api/problem'
 import type { TemplateDetail } from '../../api/templates'
 import { RECEIVE_OPEN } from '../../flags'
 import { FORMAT_NAMES } from '../../labels'
@@ -53,10 +53,7 @@ export default function ReceiveAction({ template, selected, picture }: Props) {
     busy.current = true
     setPending(true)
 
-    // 노션: 누른 그 순간에 빈 창을 먼저 연다. 응답을 기다린 뒤에 열면 브라우저가 팝업으로 막는다.
-    const popup = link ? window.open('', '_blank') : null
-    if (popup) popup.opener = null
-
+    let popup: Window | null = null
     let shownAt: number | null = null
     const timer = setTimeout(() => {
       shownAt = performance.now()
@@ -64,6 +61,11 @@ export default function ReceiveAction({ template, selected, picture }: Props) {
     }, SPINNER_DELAY)
 
     try {
+      // 노션: 누른 그 순간(첫 await 전)에 빈 창을 먼저 연다. 응답을 기다린 뒤에 열면 브라우저가 팝업으로 막는다.
+      // 여는 것이 예외를 던져도 finally에서 버튼이 풀리도록 try 안에 둔다.
+      if (link) popup = window.open('', '_blank')
+      if (popup) popup.opener = null
+
       const { url } = await requestDownload(id, file?.id)
       if (!link) {
         // 같은 창. 응답 머리글 때문에 화면은 그대로고 내려받기만 된다.
@@ -78,8 +80,9 @@ export default function ReceiveAction({ template, selected, picture }: Props) {
       }
     } catch (error) {
       popup?.close()
-      if (!(error instanceof ApiProblem)) throw error
-      setNotice({ kind: 'fail', problem: error })
+      // 예상하지 못한 예외도 안내 칸에 보이고, 원인은 콘솔에 남긴다.
+      if (!(error instanceof ApiProblem)) console.error(error)
+      setNotice({ kind: 'fail', problem: error instanceof ApiProblem ? error : new ApiProblem(SERVER_FAULT) })
     } finally {
       clearTimeout(timer)
       const rest = shownAt === null ? 0 : SPINNER_MINIMUM - (performance.now() - shownAt)
