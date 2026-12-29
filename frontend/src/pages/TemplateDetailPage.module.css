@@ -28,7 +28,10 @@
 
 .media {
   grid-area: media;
-  /* 색 그림을 썸네일 위에 겹치는 기준 */
+}
+
+/* 고른 그림을 썸네일 위에 겹치는 기준. 작은 그림 줄은 이 밖에 둔다. */
+.stage {
   position: relative;
 }
 
