@@ -679,6 +679,10 @@ components:
         id:
           type: integer
           format: int64
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/TemplateImageResponse"
         thumbnailUrl:
           type:
           - string
@@ -705,6 +709,7 @@ components:
       - firstPublishedAt
       - format
       - id
+      - images
       - thumbnailUrl
       - title
       - tone
@@ -757,6 +762,37 @@ components:
       - orientation
       - pageSize
       - thumbnailUrl
+    TemplateImageResponse:
+      type: object
+      properties:
+        caption:
+          type: string
+        color:
+          type: string
+          enum:
+          - BLUE
+          - NAVY
+          - GREEN
+          - YELLOW
+          - BRICK
+          - RED
+          - ROSE
+          - CHARCOAL
+          - BEIGE
+          - NONE
+        orientation:
+          type: string
+          enum:
+          - LANDSCAPE
+          - PORTRAIT
+          - NONE
+        url:
+          type: string
+      required:
+      - caption
+      - color
+      - orientation
+      - url
     TemplateSummaryResponse:
       type: object
       properties:

@@ -2,6 +2,7 @@
 
 -- 시드(V2·V3)가 넣은 템플릿을 먼저 지운다. 테스트는 자기가 넣은 줄만 본다(ERD 7번). 테스트가 끝나면 되돌려져 시드는 남는다.
 -- 파일 줄과 받은 수 줄이 템플릿을 가리키므로(외래 키) 그 둘부터 지운다. TRUNCATE는 외래 키에 막히고, 되돌릴 수도 없다.
+DELETE FROM template_image;
 DELETE FROM template_file;
 DELETE FROM template_stat;
 DELETE FROM template;

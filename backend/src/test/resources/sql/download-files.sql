@@ -24,3 +24,9 @@ VALUES
   (2014, 1010, '6f1c2a9e-0000-4000-8000-000000000014.pptx', 260000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'NAVY', NULL, NOW(6)),
   (2015, 1011, '6f1c2a9e-0000-4000-8000-000000000015.pptx', 260000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'LANDSCAPE', 'RATIO_16_10', 'BLUE', NULL, NOW(6)),
   (2016, 1012, '6f1c2a9e-0000-4000-8000-000000000016.pdf',  190000, 'application/pdf', 'PORTRAIT', 'A4', 'BEIGE', NULL, NOW(6));
+
+-- 1008의 안쪽 그림 둘. 번호와 보이는 순서가 거꾸로다 → 순서대로 나오는지 본다
+INSERT INTO template_image(id, template_id, orientation, color, image_key, caption, sort_order, created_at)
+VALUES
+  (3001, 1008, 'NONE', 'NAVY', '9b3e7f2a-0000-4000-8000-000000000001.webp', '예산', 2, NOW(6)),
+  (3002, 1008, 'NONE', 'NAVY', '9b3e7f2a-0000-4000-8000-000000000002.webp', '일정', 1, NOW(6));

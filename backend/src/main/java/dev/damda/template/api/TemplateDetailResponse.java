@@ -25,7 +25,8 @@ public record TemplateDetailResponse(
         DeliveryType deliveryType,
         Instant firstPublishedAt,
         @Nullable TemplateTone tone,
-        List<TemplateFileResponse> files) {
+        List<TemplateFileResponse> files,
+        List<TemplateImageResponse> images) {
 
     public static TemplateDetailResponse from(TemplateDetail detail, ThumbnailUrls thumbnailUrls) {
         TemplateDetailRow row = detail.template();
@@ -45,6 +46,9 @@ public record TemplateDetailResponse(
                 detail.files().stream()
                         .map(file -> TemplateFileResponse.from(
                                 file, row.tone(), thumbnailUrls.urlOf(file.getThumbnailKey())))
+                        .toList(),
+                detail.images().stream()
+                        .map(image -> TemplateImageResponse.from(image, thumbnailUrls.urlOf(image.getImageKey())))
                         .toList());
     }
 }
