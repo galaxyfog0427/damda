@@ -109,6 +109,34 @@ const SIZES: TemplateFile['pageSize'][] = ['RATIO_16_10', 'RATIO_4_3', 'A4']
 const pdfPicture = ([, name, paint]: FileColor, orientation: TemplateFile['orientation']) =>
   filePicture(paint, `${orientation === 'PORTRAIT' ? '세로' : '가로'} ${name}`)
 
+type TemplateImage = TemplateDetail['images'][number]
+const INNER = ['첫째 쪽', '둘째 쪽', '셋째 쪽', '넷째 쪽']
+
+/** 파일마다 안쪽 그림 네 장. 크기만 다른 파일은 그림을 함께 쓴다. */
+function makeImages(files: TemplateFile[]): TemplateImage[] {
+  return files
+    .filter((file, i) => files.findIndex((f) => f.orientation === file.orientation && f.color === file.color) === i)
+    .flatMap(({ orientation, color, colorName }) => {
+      const paint = [...DEEP, ...MUTED, ...PASTEL].find(([c, name]) => c === color && name === colorName)?.[2] ?? '#787774'
+      const side = { LANDSCAPE: '가로 ', PORTRAIT: '세로 ', NONE: '' }[orientation]
+      return INNER.map((caption) => ({ orientation, color, caption, url: filePicture(paint, `${side}${colorName} ${caption}`) }))
+    })
+}
+
+const NOTION_IMAGES: TemplateImage[] = INNER.map((caption) => ({
+  orientation: 'NONE',
+  color: 'NONE',
+  caption,
+  url: filePicture('#787774', caption),
+}))
+
+// 안쪽 그림이 있는 번호. 3은 썸네일이 없는 템플릿, 14는 색 그림(files의 thumbnailUrl)이 없는 템플릿이다.
+const IMAGES: Record<number, TemplateImage[]> = {
+  1: NOTION_IMAGES,
+  3: NOTION_IMAGES,
+  4: NOTION_IMAGES,
+}
+
 // 번호별 파일 목록과 톤. 없는 번호는 파일이 없다.
 const FILES: Record<number, { files: TemplateFile[]; tone: TemplateDetail['tone'] }> = {
   // PPT 8색. 장미는 없는 주소: 그림을 못 받으면 보던 그림이 남는지 확인
@@ -123,6 +151,8 @@ const FILES: Record<number, { files: TemplateFile[]; tone: TemplateDetail['tone'
   17: { tone: 'PASTEL', files: makeFiles(17, ['LANDSCAPE'], SIZES, PASTEL, pdfPicture) },
   22: { tone: null, files: makeFiles(22, ['NONE'], ['NONE'], DEEP, () => null) },
 }
+
+for (const id of [9, 11, 14]) IMAGES[id] = makeImages(FILES[id].files)
 
 // 최신순. 앞의 8개는 한국 날짜가 같은 12월 17일이다(NEW는 7개까지만).
 // 7·8번째는 UTC로는 12월 16일이라, 시간대 변환이 틀리면 7번째의 NEW가 사라진다.
@@ -149,7 +179,7 @@ export const templates: TemplateDetail[] = TITLES.map(([title, category, format]
     creator: id % 5 === 0 ? { name: '민트노트', official: false } : { name: 'damda', official: true },
     firstPublishedAt: firstPublishedAt(index),
     files: FILES[id]?.files ?? [],
-    images: [],
+    images: IMAGES[id] ?? [],
     tone: FILES[id]?.tone ?? null,
   }
 })

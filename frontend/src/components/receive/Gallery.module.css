@@ -1,0 +1,79 @@
+.gallery {
+  margin-top: 12px;
+}
+
+.gallery ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery button {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* 누르는 자리를 위아래로 7px씩 넓힌다. */
+.gallery button::after {
+  position: absolute;
+  inset: -7px 0;
+  content: '';
+}
+
+.gallery img,
+.empty {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.91;
+  border-radius: 9px;
+  background: var(--line-soft);
+  object-fit: cover;
+  opacity: 0.72;
+  transition: opacity 120ms ease-out;
+}
+
+.gallery button:hover > *,
+.gallery button[aria-pressed='true'] > * {
+  opacity: 1;
+}
+
+.gallery button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--ink);
+}
+
+.gallery button:focus-visible {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 5px;
+}
+
+.gallery p {
+  margin: 12px 0 0;
+  color: var(--ink-mid);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 599px) {
+  .gallery ul {
+    gap: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery img,
+  .empty {
+    transition: none;
+  }
+}

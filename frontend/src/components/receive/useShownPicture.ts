@@ -11,6 +11,9 @@ export interface ShownPicture {
 export function useShownPicture(url: string | null): ShownPicture {
   const [shown, setShown] = useState<ShownPicture>({ now: null, before: null })
 
+  // 보여 줄 것이 없어지면 비운다. 다음 그림이 올 때 옛 그림이 잠깐 비치지 않는다.
+  if (url === null && shown.now !== null) setShown({ now: null, before: null })
+
   useEffect(() => {
     if (url === null) return
     let stale = false

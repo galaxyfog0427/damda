@@ -10,6 +10,7 @@ import ProblemView from '../components/ProblemView'
 import ColorPicture from '../components/receive/ColorPicture'
 import FileOptions from '../components/receive/FileOptions'
 import type { TemplateFile } from '../components/receive/files'
+import Gallery, { type Picture } from '../components/receive/Gallery'
 import ReceiveAction from '../components/receive/ReceiveAction'
 import { useShownPicture, type ShownPicture } from '../components/receive/useShownPicture'
 import RelatedTemplates from '../components/RelatedTemplates'
@@ -49,6 +50,19 @@ function Detail({ id, preview }: { id: number; preview: Preview | null }) {
   const pictureUrl = selected?.thumbnailUrl ?? null
   const shown = useShownPicture(pictureUrl)
 
+  // 안쪽 그림: 고른 파일과 방향·색이 같은 것만. 파일이 없는 템플릿(노션)은 전부다. 순서는 서버가 준 그대로 쓴다.
+  const inner = (data?.images ?? []).filter(
+    (image) => !selected || (image.orientation === selected.orientation && image.color === selected.color),
+  )
+  // 0은 표지. 색·방향을 바꿔도 보던 자리를 지키고, 새 색에 그 자리가 없을 때만 표지로 간다.
+  const [viewed, setViewed] = useState(0)
+  const current = viewed <= inner.length ? viewed : 0
+  const cover = pictureUrl ?? data?.thumbnailUrl ?? null
+  const pictures: Picture[] = [{ url: cover, caption: '표지' }, ...inner]
+  // 표지인데 색 그림이 없으면 null: 겹친 그림을 걷어 밑의 썸네일이 보인다.
+  const stageUrl = current > 0 ? inner[current - 1].url : pictureUrl
+  const stage = useShownPicture(stageUrl)
+
   if (error) {
     if (error instanceof ApiProblem && error.status === 404) {
       return <NotFound message={error.message} />
@@ -69,18 +83,21 @@ function Detail({ id, preview }: { id: number; preview: Preview | null }) {
       <Breadcrumb category={data?.category} />
       <article className={styles.layout} aria-busy={isPending}>
         <div className={styles.media}>
-          {picture ? (
-            <Thumbnail
-              variant="detail"
-              transitionId={id}
-              thumbnailUrl={picture.thumbnailUrl}
-              category={picture.category}
-              title={picture.title}
-            />
-          ) : (
-            <div className={styles.skeletonMedia} />
-          )}
-          {pictureUrl !== null && <ColorPicture shown={shown} />}
+          <div className={styles.stage}>
+            {picture ? (
+              <Thumbnail
+                variant="detail"
+                transitionId={id}
+                thumbnailUrl={picture.thumbnailUrl}
+                category={picture.category}
+                title={picture.title}
+              />
+            ) : (
+              <div className={styles.skeletonMedia} />
+            )}
+            {stageUrl !== null && <ColorPicture shown={stage} />}
+          </div>
+          {inner.length > 0 && <Gallery pictures={pictures} current={current} onSelect={setViewed} />}
         </div>
         {isPending ? (
           <div className={`${styles.aside} ${styles.skeletonAside}`} role="status" aria-label="불러오는 중" />
