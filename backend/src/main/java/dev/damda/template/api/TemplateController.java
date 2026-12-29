@@ -44,7 +44,6 @@ public class TemplateController {
     @ErrorCodes("TEMPLATE_NOT_FOUND")
     public TemplateDetailResponse detail(@PathVariable Long id) {
         TemplateDetail detail = templateService.detail(id);
-        return TemplateDetailResponse.from(
-                detail, thumbnailUrls.urlOf(detail.template().thumbnailKey()));
+        return TemplateDetailResponse.from(detail, thumbnailUrls);
     }
 }

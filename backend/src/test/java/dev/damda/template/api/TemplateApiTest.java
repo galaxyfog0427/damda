@@ -151,6 +151,9 @@ public class TemplateApiTest {
                 .andExpect(jsonPath("$.files[0].colorName").value("남색"))
                 .andExpect(jsonPath("$.files[0].fileSize").value(262000))
                 .andExpect(jsonPath("$.files[0].fileKey").doesNotExist())
+                .andExpect(jsonPath("$.files[0].thumbnailUrl")
+                        .value(endsWith("/7a0d5c1e-0000-4000-8000-000000000011.webp")))
+                .andExpect(jsonPath("$.files[1].thumbnailUrl").value(nullValue()))
                 .andExpect(jsonPath("$.tone").value(nullValue()));
     }
 

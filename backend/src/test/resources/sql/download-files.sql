@@ -16,11 +16,11 @@ VALUES
 
 INSERT INTO template_stat (template_id, download_count) VALUES (1008, 0), (1010, 0), (1011, 0), (1012, 0);
 
-INSERT INTO template_file (id, template_id, file_key, file_size, content_type, orientation, page_size, color, created_at)
+INSERT INTO template_file (id, template_id, file_key, file_size, content_type, orientation, page_size, color, thumbnail_key, created_at)
 VALUES
-  (2011, 1008, '6f1c2a9e-0000-4000-8000-000000000011.pptx', 262000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'NAVY', NOW(6)),
-  (2012, 1008, '6f1c2a9e-0000-4000-8000-000000000012.pptx', 261000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'BLUE', NOW(6)),
-  (2013, 1009, '6f1c2a9e-0000-4000-8000-000000000013.pptx', 260000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'NAVY', NOW(6)),
-  (2014, 1010, '6f1c2a9e-0000-4000-8000-000000000014.pptx', 260000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'NAVY', NOW(6)),
-  (2015, 1011, '6f1c2a9e-0000-4000-8000-000000000015.pptx', 260000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'LANDSCAPE', 'RATIO_16_10', 'BLUE', NOW(6)),
-  (2016, 1012, '6f1c2a9e-0000-4000-8000-000000000016.pdf',  190000, 'application/pdf', 'PORTRAIT', 'A4', 'BEIGE', NOW(6));
+  (2011, 1008, '6f1c2a9e-0000-4000-8000-000000000011.pptx', 262000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'NAVY', '7a0d5c1e-0000-4000-8000-000000000011.webp', NOW(6)),
+  (2012, 1008, '6f1c2a9e-0000-4000-8000-000000000012.pptx', 261000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'BLUE', NULL, NOW(6)),
+  (2013, 1009, '6f1c2a9e-0000-4000-8000-000000000013.pptx', 260000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'NAVY', NULL, NOW(6)),
+  (2014, 1010, '6f1c2a9e-0000-4000-8000-000000000014.pptx', 260000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'NONE',      'NONE',        'NAVY', NULL, NOW(6)),
+  (2015, 1011, '6f1c2a9e-0000-4000-8000-000000000015.pptx', 260000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'LANDSCAPE', 'RATIO_16_10', 'BLUE', NULL, NOW(6)),
+  (2016, 1012, '6f1c2a9e-0000-4000-8000-000000000016.pdf',  190000, 'application/pdf', 'PORTRAIT', 'A4', 'BEIGE', NULL, NOW(6));
