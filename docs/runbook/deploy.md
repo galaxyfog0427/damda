@@ -74,7 +74,7 @@ docker compose logs api --tail 100
 
 로그를 이슈·채팅에 붙일 때는 `Using generated security password` 줄과 사용자 정보를 지운다. 같은 이유로 deploy.sh는 Actions 로그(공개)에 앱 로그를 찍지 않는다.
 
-같은 커밋을 Re-run all jobs로 다시 돌리면 이미지가 같은 이름표로 다시 만들어진다. 서버에 그 이름표가 이미 있으면 배포는 새로 받지 않는다. 새로 만든 것이 꼭 필요하면 위의 `export TAG` 뒤에 `docker compose pull api web`을 치고 Re-run failed jobs가 아니라 3번의 Run workflow로 그 이름표를 다시 배포한다.
+같은 커밋을 Re-run all jobs로 다시 돌리면 이미지가 같은 이름표로 다시 만들어진다. 서버에 그 이름표가 이미 있으면 배포는 새로 받지 않는다. 새로 만든 것이 꼭 필요하면 `export TAG=다시만든이름표`(지금 떠 있는 이름표가 아닐 수 있다) 뒤에 `docker compose pull api web`을 치고 Re-run failed jobs가 아니라 3번의 Run workflow로 그 이름표를 다시 배포한다.
 
 ## 3. 되돌리기
 
@@ -94,7 +94,7 @@ DB는 되돌리지 않는다(결정 8). 표를 바꾸는 변경은 "더하기 �
 
 | 때 | 맥에서 파일을 꺼내는 곳 | 올린 뒤 |
 | --- | --- | --- |
-| 병합하기 전(보통) | CI와 리뷰가 끝난 그 PR의 브랜치. Dependabot PR은 `gh pr checkout PR번호` | 바로 그 PR을 병합한다. 다른 PR을 먼저 병합하면 그 배포가 멈춘다 |
+| 병합하기 전(보통) | CI와 리뷰가 끝난 그 PR의 브랜치. main보다 뒤처졌으면 먼저 `gh pr update-branch PR번호`로 맞추고 받는다(아니면 옛 운영 파일을 올리게 된다). Dependabot PR은 `gh pr checkout PR번호` | 바로 그 PR을 병합한다. 다른 PR을 먼저 병합하면 그 배포가 멈춘다 |
 | 이미 병합해서 멈춘 뒤 | 최신으로 받은 main | Actions의 멈춘 Deploy 실행에서 Re-run failed jobs |
 
 맥, 그 브랜치의 저장소 맨 위에서:
