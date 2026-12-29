@@ -20,7 +20,7 @@ main에 병합하면 몇 분 뒤 서버에 새 버전이 뜬다.
 | 2 | 운영 파일 셋(`compose.yaml`·`deploy.sh`·`redis.conf`)의 지문 대조(CI만) | 멈춤 + Slack, 아무것도 안 바뀜 → 4번 |
 | 3 | 잠금(배포는 한 번에 하나) | "다른 배포가 도는 중" |
 | 4 | 지금 떠 있는 api의 이름표를 "이전"으로 기억 | |
-| 5 | 이미지 받기 → 띄우기 | 받기 실패면 멈춤 + Slack, 떠 있는 것은 그대로 |
+| 5 | 서버에 없는 이미지만 받기 → 띄우기. api·web은 커밋마다 이름표가 새것이라 늘 받고, DB와 Redis는 `compose.yaml`에서 판을 올렸을 때만 받는다(5번) | 받기 실패면 멈춤 + Slack, 떠 있는 것은 그대로 |
 | 6 | 준비됨(최대 90초) → 화면: http로 들어가 https로 넘겨받고 `/assets/`가 있음 → API: https로 끝나고 5xx가 아님(501은 아직 만들지 않은 기능이라 예외). http에서 바로 답하면 실패(#87) | 이전 이름표로 되돌림 + Slack |
 | 7 | 성공: 만든 지 7일 넘은 이미지 중 지금 쓰지 않는 것을 정리. 직전 이미지도 지워질 수 있지만, 되돌릴 때 GHCR에서 다시 받는다 | |
 
@@ -125,3 +125,25 @@ rm /tmp/compose.yaml /tmp/deploy.sh /tmp/redis.conf
 그다음 Actions의 멈춘 Deploy 실행에서 Re-run failed jobs.
 
 새 비밀값 이름이 생기는 PR은 병합 전에 서버 `.env`에 먼저 넣는다(server.md 4번).
+
+## 5. DB와 Redis 이미지 새로 받기 (한 달에 한 번)
+
+Docker Hub의 `mysql`과 `redis`는 이름표가 그대로여도 내용이 새로 올라온다(기반 이미지의 보안 고침 등). 2026-12-25에는 배포할 때 이것까지 새로 받아서 DB가 예고 없이 다시 켜졌다. 그래서 배포는 이 둘을 받지 않고, 한 달에 한 번 주간 점검에서 우리가 정한 때에 받는다.
+
+방문자가 적은 때에, 2번처럼 `sudo -iu deploy` → `cd /opt/damda` → `export TAG=지금이름표` 뒤에:
+
+```
+docker compose pull mysql redis
+```
+
+```
+docker compose up -d mysql redis
+```
+
+```
+docker compose ps
+```
+
+- 새 이미지가 온 것만 다시 만든다. 데이터는 볼륨에 있어 그대로다. api와 web은 다시 켜지지 않는다.
+- MySQL이 다시 켜지는 몇십 초 동안 목록과 상세가 실패할 수 있다. 셋째 명령에서 `(healthy)`가 된 뒤 사이트의 목록을 한 번 열어 본다.
+- 판을 올리는 것(예: `redis:8.12.2` → `8.12.3`)은 다르다. Dependabot PR이 `compose.yaml`을 바꾸므로 4번대로 서버에 먼저 놓고 병합하면, 배포가 새 판을 받아 띄운다.

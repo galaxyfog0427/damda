@@ -175,7 +175,9 @@ prev="${prev_image##*:}"
 cd "$APP_DIR"
 log "시작: ${prev:-없음} → $tag"
 export TAG="$tag"
-if ! docker compose pull --quiet 2>&1 | logger -t "$LOG_TAG"; then
+# 서버에 없는 이미지만 받는다. api·web은 커밋마다 이름표가 새것이라 늘 받는다.
+# mysql·redis는 같은 이름표로 다시 올라와도 받지 않는다. 받으면 배포할 때 DB가 다시 켜진다(12/25). 새로 받는 때는 우리가 정한다(런북 deploy.md 5번)
+if ! docker compose pull --quiet --policy missing 2>&1 | logger -t "$LOG_TAG"; then
   log "이미지 받기 실패"
   notify "배포 실패: $tag 이미지를 받지 못함 (떠 있는 것은 그대로)"
   exit 1
