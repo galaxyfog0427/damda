@@ -14,6 +14,7 @@ import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Getter
@@ -40,6 +41,8 @@ public class TemplateFile {
 
     @Enumerated(EnumType.STRING)
     private ThemeColor color;
+
+    private @Nullable String thumbnailKey;
 
     private Instant createdAt;
 }

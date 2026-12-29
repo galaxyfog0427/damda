@@ -1,6 +1,7 @@
 package dev.damda.template.api;
 
 import dev.damda.template.application.TemplateDetail;
+import dev.damda.template.application.ThumbnailUrls;
 import dev.damda.template.domain.AccessType;
 import dev.damda.template.domain.Category;
 import dev.damda.template.domain.DeliveryType;
@@ -26,12 +27,12 @@ public record TemplateDetailResponse(
         @Nullable TemplateTone tone,
         List<TemplateFileResponse> files) {
 
-    public static TemplateDetailResponse from(TemplateDetail detail, @Nullable String thumbnailUrl) {
+    public static TemplateDetailResponse from(TemplateDetail detail, ThumbnailUrls thumbnailUrls) {
         TemplateDetailRow row = detail.template();
         return new TemplateDetailResponse(
                 row.id(),
                 row.title(),
-                thumbnailUrl,
+                thumbnailUrls.urlOf(row.thumbnailKey()),
                 row.format(),
                 row.category(),
                 row.accessType(),
@@ -42,7 +43,8 @@ public record TemplateDetailResponse(
                 row.firstPublishedAt(),
                 row.tone(),
                 detail.files().stream()
-                        .map(file -> TemplateFileResponse.from(file, row.tone()))
+                        .map(file -> TemplateFileResponse.from(
+                                file, row.tone(), thumbnailUrls.urlOf(file.getThumbnailKey())))
                         .toList());
     }
 }

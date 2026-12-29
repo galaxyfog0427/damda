@@ -345,6 +345,7 @@ export interface components {
             orientation: "LANDSCAPE" | "PORTRAIT" | "NONE";
             /** @enum {string} */
             pageSize: "RATIO_16_10" | "RATIO_4_3" | "A4" | "NONE";
+            thumbnailUrl: string | null;
         };
         TemplateSummaryResponse: {
             /** @enum {string} */

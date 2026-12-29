@@ -745,6 +745,10 @@ components:
           - RATIO_4_3
           - A4
           - NONE
+        thumbnailUrl:
+          type:
+          - string
+          - "null"
       required:
       - color
       - colorName
@@ -752,6 +756,7 @@ components:
       - id
       - orientation
       - pageSize
+      - thumbnailUrl
     TemplateSummaryResponse:
       type: object
       properties:
