@@ -103,7 +103,7 @@ export const handlers = [
 
     switch (id) {
       case '5':
-        return response(403).json(problem(id, 403, 'PRELAUNCH_LOCKED', '출시 준비 중이라 아직 받을 수 없어요.'), { headers: PROBLEM })
+        return response(403).json(problem(id, 403, 'PRELAUNCH_LOCKED', '지금은 템플릿을 받을 수 없어요. 조금 뒤에 다시 시도해 주세요.'), { headers: PROBLEM })
       case '6':
         return response(404).json(problem(id, 404, 'TEMPLATE_NOT_FOUND', '템플릿을 찾을 수 없어요.'), { headers: PROBLEM })
       case '8':

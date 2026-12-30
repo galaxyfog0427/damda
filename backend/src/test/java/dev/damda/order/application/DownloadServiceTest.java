@@ -35,7 +35,7 @@ public class DownloadServiceTest {
         });
 
         DownloadService downloadService = new DownloadService(
-                new PrelaunchGate(new PrelaunchProperties(false, List.of())), templateService, brokenRedis);
+                new PrelaunchGate(new PrelaunchProperties(false, true, List.of())), templateService, brokenRedis);
         DownloadResult result = downloadService.download(1L, null, null, "203.0.113.7");
 
         assertThat(result.url()).isEqualTo("https://example.com/1");
@@ -58,7 +58,7 @@ public class DownloadServiceTest {
         RecentDownloads firstVisit = ((templateId, clientIp) -> true);
 
         DownloadService downloadService = new DownloadService(
-                new PrelaunchGate(new PrelaunchProperties(false, List.of())), templateService, firstVisit);
+                new PrelaunchGate(new PrelaunchProperties(false, true, List.of())), templateService, firstVisit);
         DownloadResult result = downloadService.download(1L, null, null, "203.0.113.7");
 
         assertThat(result.url()).isEqualTo("https://example.com/1");

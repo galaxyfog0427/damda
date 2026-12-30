@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest(properties = "damda.prelaunch.enabled=false")
+@SpringBootTest(properties = "damda.prelaunch.download-locked=false")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Transactional

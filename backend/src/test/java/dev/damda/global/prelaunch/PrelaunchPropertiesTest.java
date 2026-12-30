@@ -18,7 +18,8 @@ class PrelaunchPropertiesTest {
         Binder binder = new Binder(new MapConfigurationPropertySource());
         PrelaunchProperties properties = binder.bindOrCreate("damda.prelaunch", PrelaunchProperties.class);
 
-        assertThat(properties.enabled()).isTrue();
+        assertThat(properties.downloadLocked()).isTrue();
+        assertThat(properties.mailLocked()).isTrue();
         assertThat(properties.allowlist()).isEmpty();
     }
 
@@ -28,13 +29,31 @@ class PrelaunchPropertiesTest {
         var envSource = new SystemEnvironmentPropertySource(
                 "systemEnvironment",
                 Map.<String, Object>of(
-                        "DAMDA_PRELAUNCH_ENABLED", "false",
+                        "DAMDA_PRELAUNCH_DOWNLOAD_LOCKED", "false",
                         "DAMDA_PRELAUNCH_ALLOWLIST", " A@Example.com,b@example.com"));
 
         Binder binder = new Binder(ConfigurationPropertySource.from(envSource));
         PrelaunchProperties properties = binder.bindOrCreate("damda.prelaunch", PrelaunchProperties.class);
 
-        assertThat(properties.enabled()).isFalse();
+        assertThat(properties.downloadLocked()).isFalse();
+        assertThat(properties.mailLocked()).isTrue();
+        assertThat(properties.allowlist()).containsExactly("a@example.com", "b@example.com");
+    }
+
+    @Test
+    @DisplayName("메일 값만 넣으면 메일만 열린다")
+    void bindOrCreate_whenSystemEnvironmentVariablesProvided_bindsMailLockedFromEnvironment() {
+        var envSource = new SystemEnvironmentPropertySource(
+                "systemEnvironment",
+                Map.of(
+                        "DAMDA_PRELAUNCH_MAIL_LOCKED", "false",
+                        "DAMDA_PRELAUNCH_ALLOWLIST", " A@Example.com,b@example.com"));
+
+        Binder binder = new Binder(ConfigurationPropertySource.from(envSource));
+        PrelaunchProperties properties = binder.bindOrCreate("damda.prelaunch", PrelaunchProperties.class);
+
+        assertThat(properties.downloadLocked()).isTrue();
+        assertThat(properties.mailLocked()).isFalse();
         assertThat(properties.allowlist()).containsExactly("a@example.com", "b@example.com");
     }
 }

@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(
         properties = {
-            "damda.prelaunch.enabled=true",
+            "damda.prelaunch.download-locked=true",
             "damda.prelaunch.allowlist=Allowed@Example.com, second@example.com"
         })
 @AutoConfigureMockMvc

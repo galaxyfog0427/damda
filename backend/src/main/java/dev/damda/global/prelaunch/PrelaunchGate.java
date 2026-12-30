@@ -11,14 +11,15 @@ public class PrelaunchGate {
 
     private final PrelaunchProperties properties;
 
-    public boolean isOpenFor(@Nullable String email) {
-        if (!properties.enabled()) {
-            return true;
-        }
-        if (email == null) {
-            return false;
-        }
+    public boolean isDownloadOpenFor(@Nullable String email) {
+        return !properties.downloadLocked() || isAllowlisted(email);
+    }
 
-        return properties.allowlist().contains(email.strip().toLowerCase(Locale.ROOT));
+    public boolean isMailOpenFor(String recipient) {
+        return !properties.mailLocked() || isAllowlisted(recipient);
+    }
+
+    private boolean isAllowlisted(@Nullable String email) {
+        return email != null && properties.allowlist().contains(email.strip().toLowerCase(Locale.ROOT));
     }
 }
