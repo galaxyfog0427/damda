@@ -41,7 +41,7 @@
 | 카테고리 | 템플릿의 용도 분류(플래너·일정, 공부·노트, 취업·커리어, 업무·프로젝트, 생활·기록, 발표·문서). 템플릿마다 하나다 | 카테고리(첫 화면 타일은 플래너·공부·취업·업무·생활·발표) | Category (PLANNER, STUDY, CAREER, WORK, LIFE, PRESENTATION: 앞의 여섯과 같은 순서) |
 | 형식 | 템플릿을 여는 프로그램(노션, PPT, PDF). 형식마다 받는 방식이 하나 정해져 있다(노션 → 링크, PPT와 PDF → 파일). 새 형식은 표를 바꾸지 않고 코드 한 줄로 더한다(ERD 3-1) | 노션 / PPT / PDF | Format (NOTION, PPT, PDF) |
 | 화면 셋 | 공개 화면(누구나 둘러보기·받기, 회원은 라이브러리, 로그인한 회원은 드롭), 제작자 화면(템플릿 등록·수정), 운영 화면(운영 권한이 있는 계정만). 한 앱 안의 구역으로 나눈다(ADR-0005). 구역 이름은 제작자 `/studio`, 운영 `/admin`(ADR-0006) | — | — |
-| 출시 전 잠금 | M3(사이트 공개) 전까지 운영 설정값 하나로 거는 잠금. 메일은 허용 목록에만 실제로 보내고(응답은 누구에게나 같음), 받기 POST는 허용 목록 계정만 통과시키며(아니면 403 `PRELAUNCH_LOCKED`), 가입·받기·라이브러리 버튼을 화면에서 숨긴다. 사이트(목록·상세)는 그대로 열린다. 설정값이 없으면 잠긴다(fail-closed). M3에 푼다(X-1, ADR-0013 결정 13) | 받기 버튼은 회색, "받기는 곧 열려요" | PrelaunchGate, 설정 `damda.prelaunch.enabled`·`damda.prelaunch.allowlist` |
+| 출시 전 잠금 | 운영 설정값 둘로 거는 잠금. 하나는 받기, 하나는 메일을 잠근다. 메일은 허용 목록에만 실제로 보내고(응답은 누구에게나 같음), 받기 POST는 허용 목록 계정만 통과시키며(아니면 403 `PRELAUNCH_LOCKED`), 가입·받기·라이브러리 버튼을 화면에서 숨긴다. 사이트(목록·상세)는 그대로 열린다. 설정값이 없으면 잠긴다(fail-closed). 받기를 먼저 열고 메일은 가입을 여는 M3에 푼다(X-1, 런북 prelaunch.md) | 받기 버튼은 회색, "받기는 곧 열려요" | PrelaunchGate, 설정 `damda.prelaunch.download-locked`·`damda.prelaunch.mail-locked`·`damda.prelaunch.allowlist` |
  
 ### 쓰지 않는 말
  

@@ -63,7 +63,7 @@ cd backend
 ```bash
 # 로컬에서 파일 받아 보기 1: 출시 전 잠금을 풀고 백엔드를 켠다 (backend/.env에 LocalStack 토큰이 있어야 한다)
 cd backend
-DAMDA_PRELAUNCH_ENABLED=false ./gradlew bootRun
+DAMDA_PRELAUNCH_DOWNLOAD_LOCKED=false ./gradlew bootRun
 ```
 
 ```bash
@@ -90,4 +90,4 @@ cd backend
 
 - [요구사항](docs/requirements.md), [ERD](docs/erd.md), [용어 사전](docs/glossary.md)
 - [설계 결정 기록(ADR) 16개](docs/adr)
-- [런북](docs/runbook): 서버, 배포와 되돌리기, 인증서, Redis 디스크 정리
+- [런북](docs/runbook): 서버, 배포와 되돌리기, 인증서, Redis 디스크 정리, 출시 전 잠금
