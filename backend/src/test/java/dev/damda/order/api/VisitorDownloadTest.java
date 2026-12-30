@@ -92,6 +92,18 @@ public class VisitorDownloadTest {
                 .andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
     }
 
+    @Test
+    @DisplayName("한도를 넘으면 없는 템플릿도 404가 아니라 429를 준다")
+    void checksLimitBeforeFindingTemplate() throws Exception {
+        for (int i = 0; i < 100; i++) {
+            downloadLimiter.tryAcquire("203.0.113.6");
+        }
+
+        mockMvc.perform(post("/api/v1/templates/999999/downloads").with(xsrf()).remoteAddress("203.0.113.6"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
+    }
+
     private ResultActions requestDownload(String ip) throws Exception {
         return mockMvc.perform(
                 post("/api/v1/templates/1/downloads").with(xsrf()).remoteAddress(ip));

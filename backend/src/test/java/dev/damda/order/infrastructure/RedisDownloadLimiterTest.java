@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 
 import dev.damda.TestcontainersConfiguration;
 import dev.damda.order.domain.DownloadLimiter;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -69,6 +70,18 @@ public class RedisDownloadLimiterTest {
             assertThat(key).startsWith("limit:download:").doesNotContain(IP);
             assertThat(redisTemplate.getExpire(key)).isBetween(590L, 600L);
         }
+    }
+
+    @Test
+    @DisplayName("다시 받아도 10분이 새로 시작되지 않는다")
+    void doesNotExtendWindow() {
+        acquire(IP, 1);
+        String key = redisTemplate.keys("limit:*").iterator().next();
+        redisTemplate.expire(key, Duration.ofSeconds(60));
+
+        acquire(IP, 1);
+
+        assertThat(redisTemplate.getExpire(key)).isBetween(1L, 60L);
     }
 
     @Test
