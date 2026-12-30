@@ -23,6 +23,7 @@ public class DownloadController {
     @ErrorCodes({
         "CSRF_TOKEN_INVALID",
         "PRELAUNCH_LOCKED",
+        "TOO_MANY_REQUESTS",
         "TEMPLATE_NOT_FOUND",
         "DROP_ONLY_TEMPLATE",
         "TEMPLATE_NOT_DOWNLOADABLE",

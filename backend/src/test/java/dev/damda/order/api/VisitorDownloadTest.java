@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import dev.damda.TestcontainersConfiguration;
+import dev.damda.order.domain.DownloadLimiter;
 import dev.damda.template.domain.TemplateStatRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,9 +35,13 @@ public class VisitorDownloadTest {
     @Autowired
     TemplateStatRepository statRepository;
 
+    @Autowired
+    DownloadLimiter downloadLimiter;
+
     @BeforeEach
     void cleanDownloadKeys() {
         redisTemplate.delete(redisTemplate.keys("download:*"));
+        redisTemplate.delete(redisTemplate.keys("limit:*"));
     }
 
     @Test
@@ -73,6 +78,18 @@ public class VisitorDownloadTest {
 
         long afterDownloadCount = statRepository.findById(1L).orElseThrow().getDownloadCount();
         assertThat(afterDownloadCount).isEqualTo(beforeDownloadCount + 2);
+    }
+
+    @Test
+    @DisplayName("한도를 넘은 방문자는 429를 받는다")
+    void returns429WhenLimitExceeded() throws Exception {
+        for (int i = 0; i < 100; i++) {
+            downloadLimiter.tryAcquire("203.0.113.5");
+        }
+
+        requestDownload("203.0.113.5")
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
     }
 
     private ResultActions requestDownload(String ip) throws Exception {

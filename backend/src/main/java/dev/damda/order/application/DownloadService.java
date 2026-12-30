@@ -3,6 +3,7 @@ package dev.damda.order.application;
 import dev.damda.global.error.BusinessException;
 import dev.damda.global.error.CommonErrorCode;
 import dev.damda.global.prelaunch.PrelaunchGate;
+import dev.damda.order.domain.DownloadLimiter;
 import dev.damda.order.domain.OrderErrorCode;
 import dev.damda.order.domain.RecentDownloads;
 import dev.damda.template.application.TemplateService;
@@ -23,6 +24,7 @@ import org.springframework.transaction.TransactionException;
 public class DownloadService {
 
     private final PrelaunchGate prelaunchGate;
+    private final DownloadLimiter downloadLimiter;
     private final TemplateService templateService;
     private final RecentDownloads recentDownloads;
 
@@ -30,6 +32,10 @@ public class DownloadService {
         // 잠금 중에는 방문자 IP로 만든 값을 남기지 않는다
         if (!prelaunchGate.isDownloadOpenFor(email)) {
             throw new BusinessException(CommonErrorCode.PRELAUNCH_LOCKED);
+        }
+
+        if (!isWithinLimit(clientIp)) {
+            throw new BusinessException(CommonErrorCode.TOO_MANY_REQUESTS);
         }
 
         TemplateDownloadRow template = templateService.findForDownload(templateId);
@@ -54,6 +60,16 @@ public class DownloadService {
             }
         } catch (DataAccessException | TransactionException e) {
             log.error("받은 수를 세지 못함: 템플릿 {}", templateId, e);
+        }
+    }
+
+    private boolean isWithinLimit(String clientIp) {
+        try {
+            return downloadLimiter.tryAcquire(clientIp);
+        } catch (DataAccessException e) {
+            // Redis가 멈췄다고 모두의 받기를 막지 않는다
+            log.error("받기 횟수를 세지 못함", e);
+            return true;
         }
     }
 
