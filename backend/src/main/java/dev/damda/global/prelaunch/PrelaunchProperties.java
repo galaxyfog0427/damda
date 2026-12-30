@@ -6,7 +6,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("damda.prelaunch")
-public record PrelaunchProperties(@DefaultValue("true") boolean enabled, List<String> allowlist) {
+public record PrelaunchProperties(
+        @DefaultValue("true") boolean downloadLocked,
+        @DefaultValue("true") boolean mailLocked,
+        List<String> allowlist) {
 
     public PrelaunchProperties {
         if (allowlist == null) {

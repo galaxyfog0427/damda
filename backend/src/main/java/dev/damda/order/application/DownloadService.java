@@ -28,7 +28,7 @@ public class DownloadService {
 
     public DownloadResult download(Long templateId, @Nullable Long fileId, @Nullable String email, String clientIp) {
         // 잠금 중에는 방문자 IP로 만든 값을 남기지 않는다
-        if (!prelaunchGate.isOpenFor(email)) {
+        if (!prelaunchGate.isDownloadOpenFor(email)) {
             throw new BusinessException(CommonErrorCode.PRELAUNCH_LOCKED);
         }
 

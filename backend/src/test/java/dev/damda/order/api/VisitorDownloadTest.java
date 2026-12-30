@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest(properties = "damda.prelaunch.enabled=false")
+@SpringBootTest(properties = "damda.prelaunch.download-locked=false")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 public class VisitorDownloadTest {
