@@ -1,6 +1,6 @@
 import type { Change } from './ChangeTable'
 
-// 2026. 12. 25. 판에서 2027. 1. 2. 판으로 바뀌는 것(이슈 #139 문구 M).
+// 2026. 12. 25. 판에서 2027. 1. 2. 판으로 바뀌는 것(이슈 #139 문구 M, 이슈 #170 문구 I~O).
 export const change20270102: Change = {
   beforeTitle: '바뀌기 전 (2026. 12. 25. 판)',
   afterTitle: '바뀐 뒤 (2027. 1. 2. 판)',
