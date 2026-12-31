@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class TemplateService {
 
-    private static final int PAGE_SIZE = 20;
+    private static final int PAGE_SIZE = 24;
     private static final Duration LINK_VALIDITY = Duration.ofMinutes(5);
     private final TemplateQueryRepository repository;
     private final TemplateStatRepository statRepository;
