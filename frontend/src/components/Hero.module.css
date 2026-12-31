@@ -53,6 +53,7 @@
 .collage {
   display: block;
   flex: 1 1 460px;
+  max-width: 552px;
   min-width: 0;
   color: var(--ink);
 }

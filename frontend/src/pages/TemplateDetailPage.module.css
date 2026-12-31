@@ -17,7 +17,7 @@
 /* 오른쪽 상자가 설명을 읽는 동안 따라오도록, 상자가 그림과 설명 두 줄에 걸친다. */
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 31%, 380px);
   grid-template-rows: auto 1fr;
   grid-template-areas:
     'media aside'
