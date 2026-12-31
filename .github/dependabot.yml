@@ -63,3 +63,6 @@ updates:
         update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
       - dependency-name: "redis"
         update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
+      # Prometheus는 LTS 버전(3.13)의 패치만 받는다. 다음 LTS로는 직접 올린다
+      - dependency-name: "prom/prometheus"
+        update-types: [ "version-update:semver-major", "version-update:semver-minor" ]

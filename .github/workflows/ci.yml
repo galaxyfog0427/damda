@@ -135,6 +135,17 @@ jobs:
           REDIS_PASSWORD: ci
         run: docker compose -f docker/compose.yaml config --quiet
 
+      # 서버와 같은 이미지로 본다. 규칙 테스트가 실패하면 알림이 울려야 할 때 조용하거나, 조용해야 할 때 울린다는 뜻이다
+      - name: 모니터링 설정과 알림 규칙 (promtool, amtool)
+        env:
+          SLACK_WEBHOOK_URL: https://example.com/slack
+          MONITORING_HEARTBEAT_URL: https://example.com/heartbeat
+        run: |
+          docker network create damda_default
+          docker compose -f docker/compose.monitoring.yaml run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+          docker compose -f docker/compose.monitoring.yaml run --rm --no-deps --entrypoint promtool prometheus test rules /etc/prometheus/alerts.test.yml
+          docker compose -f docker/compose.monitoring.yaml run --rm --no-deps --entrypoint amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
+
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       # 캐시는 읽기만 한다. 쓰는 곳은 Deploy의 images job 하나 (#100). 공개 패키지라 로그인 없이 읽는다

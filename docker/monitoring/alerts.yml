@@ -1,0 +1,33 @@
+# 알림 규칙 (ADR-0014 결정 5). 서버 자리: /opt/damda/monitoring/alerts.yml
+# 규칙을 고치면 alerts.test.yml도 함께 고친다. CI가 promtool로 둘을 검사한다
+# annotations의 세 칸을 Slack 글로 쓴다: summary(제목), action(할 일), resolved(멎었을 때의 제목)
+groups:
+  - name: damda-api
+    rules:
+      # 앱은 ERROR 로그를 "우리 잘못"에만 쓴다 (ADR-0004 결정 3). 그래서 한 줄이라도 늘면 알린다
+      # increase는 앱이 다시 켜져 횟수가 0으로 돌아가도 늘어난 만큼만 센다
+      - alert: ErrorLogs
+        expr: increase(logback_events_total{job="damda-api", level="error"}[5m]) > 0
+        annotations:
+          summary: 'api에 ERROR 로그가 생겼어요 (최근 5분에 약 {{ $value | printf "%.0f" }}줄)'
+          action: |-
+            서버에서 원인 보기:
+            ```sudo journalctl -t damda-api-1 --since yesterday --no-pager | grep -E ' ERROR |Caused by' | tail -20```
+          resolved: '5분 동안 새 ERROR 로그가 없어요 (고쳐졌다는 뜻은 아니에요)'
+
+      # 메트릭을 읽지 못하면 ERROR가 나도 위 규칙은 조용하다. 조용한 것과 고장 난 것을 구별한다
+      # api가 멈춤, 보안 규칙에 막힘(401), 메트릭 이름이 바뀜이 모두 여기에 걸린다
+      - alert: ApiMetricsMissing
+        expr: absent(logback_events_total{job="damda-api", level="error"})
+        for: 5m
+        annotations:
+          summary: 'api의 메트릭을 5분 넘게 읽지 못했어요. 지금은 ERROR가 나도 알림이 오지 않아요'
+          action: |-
+            서버에서 상태 코드 보기 (200이 정상, 401이면 보안 규칙, 000이면 api가 멈춤):
+            ```curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/actuator/prometheus```
+          resolved: 'api의 메트릭을 다시 읽고 있어요'
+
+      # 늘 켜져 있는 알림. Slack이 아니라 서버 밖 모니터링의 하트비트로 간다 (alertmanager.yml)
+      # Prometheus나 Alertmanager가 멈추면 이 신호가 끊기고, Better Stack이 알린다
+      - alert: Watchdog
+        expr: vector(1)

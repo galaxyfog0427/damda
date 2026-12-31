@@ -89,5 +89,5 @@ cd backend
 ## 문서
 
 - [요구사항](docs/requirements.md), [ERD](docs/erd.md), [용어 사전](docs/glossary.md)
-- [설계 결정 기록(ADR) 16개](docs/adr)
-- [런북](docs/runbook): 서버, 배포와 되돌리기, 인증서, Redis 디스크 정리, 출시 전 잠금
+- [설계 결정 기록(ADR) 17개](docs/adr)
+- [런북](docs/runbook): 서버, 배포와 되돌리기, 인증서, Redis 디스크 정리, 출시 전 잠금, 모니터링
