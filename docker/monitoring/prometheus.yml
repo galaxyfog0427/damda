@@ -1,0 +1,19 @@
+# Prometheus 설정 (ADR-0014 결정 5). 서버 자리: /opt/damda/monitoring/prometheus.yml
+global:
+  scrape_interval: 15s                 # 메트릭을 읽는 간격
+  evaluation_interval: 15s             # 알림 규칙을 계산하는 간격
+
+rule_files:
+  - alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # 관리 포트 8081은 Docker 네트워크와 서버 안에서만 닿는다 (ADR-0013 결정 10)
+  - job_name: damda-api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api:8081"]

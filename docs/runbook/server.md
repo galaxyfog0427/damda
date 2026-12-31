@@ -18,6 +18,7 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 12. 첫 배포(손으로), 배포 열쇠, 자동 배포(deploy.md)
 13. 인증서: certbot, 첫 발급, 갱신 타이머(cert.md)
 14. Redis 디스크 정리 타이머(redis.md)
+15. 서버 안 모니터링(monitoring.md)
 
 ## 2. NCP 이미지에서 손본 것 (ubuntu-24.04-base, 2026-12)
 
@@ -40,6 +41,8 @@ ADR-0013 결정 2·7·9. 공개 문서라 IP, 메일, tailnet 이름, 계정 이
 | `/opt/damda/compose.yaml` | deploy, 640 | 저장소 `docker/compose.yaml`의 사본(deploy.md 4번으로만 바꿈) |
 | `/opt/damda/deploy.sh` | deploy, 750 | 저장소 `docker/scripts/deploy.sh`의 사본(같음) |
 | `/opt/damda/redis/redis.conf` | deploy, 644 | 저장소 `docker/redis/redis.conf`의 사본(같음). 컨테이너의 redis 사용자가 읽는다 |
+| `/opt/damda/compose.monitoring.yaml` | deploy, 640 | 저장소 `docker/compose.monitoring.yaml`의 사본(monitoring.md 3번으로 바꿈) |
+| `/opt/damda/monitoring/` | deploy, 폴더 755·파일 644 | 저장소 `docker/monitoring/`의 `prometheus.yml`·`alerts.yml`·`alertmanager.yml`의 사본. 컨테이너의 nobody 사용자가 읽는다 |
 | `/opt/damda/.env` | deploy, 600 | 비밀값. 저장소에는 이름만(`docker/.env.example`) |
 | `/home/deploy/.ssh/authorized_keys` | deploy, 600 | CI 열쇠 한 줄. `restrict,from="100.64.0.0/10",command="/opt/damda/deploy.sh"` |
 | `/etc/ssh/sshd_config.d/00-damda.conf` | root | 열쇠 로그인만, root 금지, `AllowUsers` |

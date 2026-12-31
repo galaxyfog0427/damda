@@ -1,0 +1,56 @@
+# 알림 규칙의 테스트. CI가 promtool test rules로 실행한다
+# values 읽는 법: 한 칸이 15초다. 3x40은 3이 41번 이어짐, _x4는 네 번 읽지 못함(배포 중)
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: ERROR 로그가 한 줄 늘면 바로 울리고, 5분 동안 더 늘지 않으면 멎는다
+    interval: 15s
+    input_series:
+      - series: 'logback_events_total{job="damda-api", instance="api:8081", level="error"}'
+        values: '3x40 4x40'            # 10분 15초에 3 → 4
+    promql_expr_test:
+      - { eval_time: 10m, expr: 'count(ALERTS{alertname="ErrorLogs"})', exp_samples: [] }
+      - { eval_time: 10m15s, expr: 'count(ALERTS{alertname="ErrorLogs", alertstate="firing"})', exp_samples: [{ labels: '{}', value: 1 }] }
+      - { eval_time: 15m15s, expr: 'count(ALERTS{alertname="ErrorLogs"})', exp_samples: [] }
+
+  - name: 배포로 앱이 다시 켜져 횟수가 0으로 돌아가도 울리지 않는다
+    interval: 15s
+    input_series:
+      - series: 'logback_events_total{job="damda-api", instance="api:8081", level="error"}'
+        values: '3x40 _x4 0x40'
+    promql_expr_test:
+      - { eval_time: 12m, expr: 'count(ALERTS{alertname="ErrorLogs"})', exp_samples: [] }
+      - { eval_time: 12m, expr: 'count(ALERTS{alertname="ApiMetricsMissing", alertstate="firing"})', exp_samples: [] }
+
+  - name: 다시 켜진 뒤의 첫 ERROR도 놓치지 않는다
+    interval: 15s
+    input_series:
+      - series: 'logback_events_total{job="damda-api", instance="api:8081", level="error"}'
+        values: '3x40 _x4 0x4 1x40'
+    promql_expr_test:
+      - { eval_time: 13m, expr: 'count(ALERTS{alertname="ErrorLogs", alertstate="firing"})', exp_samples: [{ labels: '{}', value: 1 }] }
+
+  # 앞의 앱에서 1, 새 앱에서도 처음 읽은 값이 1. 새 앱은 10분 30초(630초)에 켜졌다
+  - name: 켜지자마자 난 ERROR는 앞의 횟수와 같아도 놓치지 않는다
+    interval: 15s
+    input_series:
+      - series: 'logback_events_total{job="damda-api", instance="api:8081", level="error"}'
+        values: '1x40 _x4 1x60'
+      - series: 'process_start_time_seconds{job="damda-api", instance="api:8081"}'
+        values: '0x40 _x4 630x60'
+    promql_expr_test:
+      - { eval_time: 10m, expr: 'count(ALERTS{alertname="ErrorLogs"})', exp_samples: [] }
+      - { eval_time: 11m15s, expr: 'count(ALERTS{alertname="ErrorLogs", alertstate="firing"})', exp_samples: [{ labels: '{}', value: 1 }] }
+      - { eval_time: 16m, expr: 'count(ALERTS{alertname="ErrorLogs"})', exp_samples: [] }
+
+  - name: 메트릭을 5분 넘게 읽지 못하면 울린다
+    interval: 15s
+    input_series:
+      - series: 'logback_events_total{job="damda-api", instance="api:8081", level="error"}'
+        values: '0x20 stale'           # 5분까지만 읽힘
+    promql_expr_test:
+      - { eval_time: 10m, expr: 'count(ALERTS{alertname="ApiMetricsMissing", alertstate="firing"})', exp_samples: [] }
+      - { eval_time: 10m30s, expr: 'count(ALERTS{alertname="ApiMetricsMissing", alertstate="firing"})', exp_samples: [{ labels: '{}', value: 1 }] }
