@@ -21,7 +21,8 @@ public class SecurityConfig {
                         "/swagger-ui.html",
                         "/error",
                         "/v3/api-docs.yaml",
-                        "/actuator/health/**")
+                        "/actuator/health/**",
+                        "/actuator/prometheus")
                 .permitAll()
                 .requestMatchers("/api/*/admin/**")
                 .hasRole("ADMIN")

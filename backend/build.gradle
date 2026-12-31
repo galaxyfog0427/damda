@@ -58,6 +58,7 @@ dependencies {
 	// 추적 번호 traceId (ADR-0006 결정 5, #63): 보내는 부품 없이
 	implementation 'org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry'
 	runtimeOnly 'io.micrometer:micrometer-tracing-bridge-otel'
+	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
 
 	//QueryDSL (OpenFeign 포크, ADR-0003)
 	implementation 'io.github.openfeign.querydsl:querydsl-jpa'
