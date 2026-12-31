@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import dev.damda.TestcontainersConfiguration;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,8 +28,7 @@ public class TemplateSeedTest {
         mockMvc.perform(get("/api/v1/templates").param("format", "NOTION"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page.totalElements").value(18))
-                .andExpect(jsonPath("$.content[*].id")
-                        .value(contains(18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1)))
+                .andExpect(jsonPath("$.content[*].id").value(contains(down(18, 1))))
                 .andExpect(jsonPath("$.content[*].thumbnailUrl")
                         .value(everyItem(startsWith("https://kr.object.ncloudstorage.com/damda-thumbnails"))))
                 .andExpect(jsonPath("$.content[*].thumbnailUrl")
@@ -60,14 +60,11 @@ public class TemplateSeedTest {
         mockMvc.perform(get("/api/v1/templates").param("format", "PPT"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page.totalElements").value(36))
-                .andExpect(jsonPath("$.content[*].id")
-                        .value(contains(
-                                54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33,
-                                32, 31)));
+                .andExpect(jsonPath("$.content[*].id").value(contains(down(54, 31))));
 
         mockMvc.perform(get("/api/v1/templates").param("format", "PPT").param("page", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[*].id").value(contains(30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19)));
+                .andExpect(jsonPath("$.content[*].id").value(contains(down(30, 19))));
     }
 
     @Test
@@ -86,5 +83,47 @@ public class TemplateSeedTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.images[?(@.color == 'RED')].caption")
                         .value(contains("기록 차트", "열두 달 돌아보기", "올해의 약속", "한 해 계획")));
+    }
+
+    @Test
+    @DisplayName("PDF 63개를 세 페이지로 나눠 정한 순서로 읽는다")
+    void seed_pdfInOrder() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("page", "0").param("format", "PDF"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(63))
+                .andExpect(jsonPath("$.content[*].id").value(contains(down(117, 94))));
+
+        mockMvc.perform(get("/api/v1/templates").param("page", "1").param("format", "PDF"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id").value(contains(down(93, 70))));
+
+        mockMvc.perform(get("/api/v1/templates").param("page", "2").param("format", "PDF"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id").value(contains(down(69, 55))));
+    }
+
+    @Test
+    @DisplayName("PDF 63개는 톤과 색별 표지, 안쪽 그림이 있다")
+    void seed_pdfFilesAndImages() throws Exception {
+        for (int id = 55; id <= 117; id++) {
+            mockMvc.perform(get("/api/v1/templates/{id}", id))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.tone").value(notNullValue()))
+                    .andExpect(jsonPath("$.files[*].thumbnailUrl")
+                            .value(everyItem(matchesPattern(".*/[0-9a-f-]{36}\\.webp"))))
+                    .andExpect(jsonPath("$.images.length()").value(greaterThanOrEqualTo(16)));
+        }
+
+        mockMvc.perform(get("/api/v1/templates/117"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tone").value("PASTEL"))
+                .andExpect(jsonPath("$.files.length()").value(30))
+                .andExpect(jsonPath("$.images.length()").value(40))
+                .andExpect(jsonPath("$.images[?(@.orientation == 'LANDSCAPE' && @.color == 'BLUE')].caption")
+                        .value(contains("달마다 달력", "한 해 한눈에", "월요일부터 시작", "쓰는 법")));
+    }
+
+    private static Integer[] down(int from, int to) {
+        return IntStream.rangeClosed(to, from).map(i -> from + to - i).boxed().toArray(Integer[]::new);
     }
 }

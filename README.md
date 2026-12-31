@@ -1,6 +1,6 @@
 # damda (담다)
 
-필요한 노션·PPT 템플릿을 골라 담아 가는 무료 템플릿 사이트다. **https://damda.dev** 에서 운영하고 있다.
+필요한 노션·PPT·PDF 템플릿을 골라 담아 가는 무료 템플릿 사이트다. **https://damda.dev** 에서 운영하고 있다.
 
 [![CI](https://github.com/galaxyfog0427/damda/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/galaxyfog0427/damda/actions/workflows/ci.yml)
 [![Deploy](https://github.com/galaxyfog0427/damda/actions/workflows/deploy.yml/badge.svg)](https://github.com/galaxyfog0427/damda/actions/workflows/deploy.yml)
