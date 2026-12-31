@@ -42,7 +42,10 @@ public class TemplateSeedTest {
             mockMvc.perform(get("/api/v1/templates/{id}", id))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.images.length()").value(4))
-                    .andExpect(jsonPath("$.images[*].url").value(everyItem(matchesPattern(".*/[0-9a-f-]{36}\\.webp"))));
+                    .andExpect(jsonPath("$.images[*].url").value(everyItem(matchesPattern(".*/[0-9a-f-]{36}\\.webp"))))
+                    .andExpect(jsonPath("$.images[0].caption").value("첫 화면"))
+                    .andExpect(jsonPath("$.images[*].orientation").value(everyItem(is("NONE"))))
+                    .andExpect(jsonPath("$.images[*].color").value(everyItem(is("NONE"))));
         }
 
         mockMvc.perform(get("/api/v1/templates/8"))
