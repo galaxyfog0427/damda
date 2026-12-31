@@ -1,0 +1,91 @@
+-- V7: 노션 템플릿 4개와 노션 18개의 안쪽 그림
+-- 맥의 upload-kit/prepare.py가 만든 파일이다. 손으로 고치지 않는다. 병합한 뒤에도 고치지 않는다(Flyway가 체크섬을 기억함).
+-- 여기 적힌 파일과 그림은 이 SQL이 배포되기 전에 창고에 모두 올라가 있어야 한다.
+-- 목록은 같은 시각이면 번호가 큰 것이 앞이다: 만다라트, 방학 계획표, 하루 공부 기록, 학기·학점 플래너.
+
+INSERT INTO template (id, creator_id, title, description, format, category, access_type, status, first_published_at, thumbnail_key, link_url, tone, created_at, updated_at)
+VALUES
+  (15, 1, '학기·학점 플래너', '이번 학기 과목과 마감, 그리고 졸업까지 남은 학점을 한 화면에서 보는 대학생 플래너예요. 성적을 넣으면 학기 평점과 전체 평점이 저절로 계산되고, 졸업 요건마다 몇 학점이 남았는지 막대로 보여요.', 'NOTION', 'STUDY', 'GENERAL', 'PUBLISHED', UTC_TIMESTAMP(6), '3a6a0513-a112-40b2-9e6d-3146f776e024.webp', 'https://chalk-cause-fb8.notion.site/441fd786785b8185811bda544a72fc92', NULL, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+  (16, 1, '하루 공부 기록', '하루에 한 줄, 과목마다 공부한 시간과 한 줄 일기를 함께 남기는 기록이에요. 이번 주에 얼마나 했는지 막대로 보고, 달력에서 지난날의 공부와 기분을 돌아봐요.', 'NOTION', 'STUDY', 'GENERAL', 'PUBLISHED', UTC_TIMESTAMP(6), '80dc8c55-56eb-4bed-b8f5-0d11fc663e1f.webp', 'https://chalk-cause-fb8.notion.site/441fd786785b81a2a496e1d4176e70cf', NULL, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+  (17, 1, '방학 계획표', '방학이 며칠 남았는지 보면서 하고 싶은 일을 조금씩 채워 가는 계획표예요. 목표마다 몇 번 했는지 막대로 보이고, 못 한 일은 따로 모여서 날짜만 다시 정하면 돼요.', 'NOTION', 'STUDY', 'GENERAL', 'PUBLISHED', UTC_TIMESTAMP(6), '1bdcd7b0-8300-41bb-95eb-927bbb973117.webp', 'https://chalk-cause-fb8.notion.site/441fd786785b81c48d1cdd423dbd0c03', NULL, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+  (18, 1, '새해 목표 만다라트', '올해 목표 하나를 여덟 갈래로 나누고, 갈래마다 할 일을 여덟 개씩 적는 목표표예요. 가운데 칸에서 갈래마다 얼마나 해냈는지 막대로 보고, 이번 달에 할 것만 따로 모아 볼 수 있어요.', 'NOTION', 'PLANNER', 'GENERAL', 'PUBLISHED', UTC_TIMESTAMP(6), '670579b7-de77-487b-aaa4-f58cae393774.webp', 'https://chalk-cause-fb8.notion.site/441fd786785b81cf9918d80c2138967e', NULL, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6));
+
+-- 받은 수 줄: 템플릿마다 하나, 0에서 시작 (ERD 3-2)
+INSERT INTO template_stat (template_id, download_count)
+VALUES (15, 0), (16, 0), (17, 0), (18, 0);
+
+-- 안쪽 그림: 템플릿마다 네 장. 노션은 방향과 색이 없어 NONE이다
+INSERT INTO template_image (template_id, orientation, color, image_key, caption, sort_order, created_at)
+VALUES
+  (1, 'NONE', 'NONE', '4523d5b5-e43c-4147-9ccf-9f361bce11d5.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (1, 'NONE', 'NONE', '240db158-31ca-427f-a3e5-ba7642672fa7.webp', '준비 단계 보드', 2, UTC_TIMESTAMP(6)),
+  (1, 'NONE', 'NONE', '7905785c-bf3c-409d-a931-308db6377f2a.webp', '발표 페이지', 3, UTC_TIMESTAMP(6)),
+  (1, 'NONE', 'NONE', 'a1b11cd3-6f0f-4951-a6c3-e3d5c28f7d77.webp', '발표 전날 확인', 4, UTC_TIMESTAMP(6)),
+  (2, 'NONE', 'NONE', 'beb780cd-f60e-49cb-a796-0508d48a7e89.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (2, 'NONE', 'NONE', 'ac9a8edf-740d-4568-a63f-15549c50d769.webp', '책장', 2, UTC_TIMESTAMP(6)),
+  (2, 'NONE', 'NONE', '588cf6d0-eaec-41fa-b824-3b88ba72ee06.webp', '읽는 흐름', 3, UTC_TIMESTAMP(6)),
+  (2, 'NONE', 'NONE', 'c7889099-4a87-4617-afc2-014119c171ce.webp', '모든 책', 4, UTC_TIMESTAMP(6)),
+  (3, 'NONE', 'NONE', 'daafa0b7-840f-4fda-94c0-5307466832d3.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (3, 'NONE', 'NONE', '630ffeef-11f1-4174-b23b-c71ab3d6f0f2.webp', '상태 보드', 2, UTC_TIMESTAMP(6)),
+  (3, 'NONE', 'NONE', 'a0dc8fd0-581e-4d84-a722-3a088bdacf09.webp', '일정', 3, UTC_TIMESTAMP(6)),
+  (3, 'NONE', 'NONE', '556da0ad-6549-415c-b3e1-5db33a900c57.webp', '회의록과 할 일 표', 4, UTC_TIMESTAMP(6)),
+  (4, 'NONE', 'NONE', '2cbd09c8-d098-41db-947b-b0659bcd036f.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (4, 'NONE', 'NONE', '0d91451a-6004-4e50-8bd2-dac455436013.webp', '경험 카드', 2, UTC_TIMESTAMP(6)),
+  (4, 'NONE', 'NONE', '74b56051-2413-40b0-998a-76aecf6348ae.webp', '역량별 경험', 3, UTC_TIMESTAMP(6)),
+  (4, 'NONE', 'NONE', '5ed5348e-eed2-4344-9379-227abd54ebb5.webp', '자기소개서 문항', 4, UTC_TIMESTAMP(6)),
+  (5, 'NONE', 'NONE', 'f08fe151-6e98-4b87-ad03-5cbb415d4fcc.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (5, 'NONE', 'NONE', 'f2ad23e2-a3cf-408c-acc7-55df903a5670.webp', '연습할 질문', 2, UTC_TIMESTAMP(6)),
+  (5, 'NONE', 'NONE', 'bf39bd2f-9088-441a-a071-3c235a999b3b.webp', '분류별 면접 질문', 3, UTC_TIMESTAMP(6)),
+  (5, 'NONE', 'NONE', 'acac7f6d-4323-459b-92e6-3bf5cba4889f.webp', '회사 페이지', 4, UTC_TIMESTAMP(6)),
+  (6, 'NONE', 'NONE', 'a6125f42-2191-48b2-ad53-c1e5302cd4da.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (6, 'NONE', 'NONE', '3f0f530a-534e-4334-8648-d23850691577.webp', '마감 달력', 2, UTC_TIMESTAMP(6)),
+  (6, 'NONE', 'NONE', 'c57c787c-1ab4-4d6d-9bfd-74341e6e2d52.webp', '노트와 과제', 3, UTC_TIMESTAMP(6)),
+  (6, 'NONE', 'NONE', '47e3094a-5d80-4c01-a266-0dfc3a653ee4.webp', '과목 카드', 4, UTC_TIMESTAMP(6)),
+  (7, 'NONE', 'NONE', '0353603c-35a5-42ec-b1a9-d0f41a92caa4.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (7, 'NONE', 'NONE', 'daa36821-a32d-4519-ac93-53af66d12dfc.webp', '이번 주 보드', 2, UTC_TIMESTAMP(6)),
+  (7, 'NONE', 'NONE', 'af69427d-a69c-4042-ba68-65b61be9ab69.webp', '달력', 3, UTC_TIMESTAMP(6)),
+  (7, 'NONE', 'NONE', '93212685-0d93-438c-8b0a-556d8114c3c2.webp', '목표와 돌아보기', 4, UTC_TIMESTAMP(6)),
+  (8, 'NONE', 'NONE', 'bc455ef2-59da-4f17-ba4d-a6b67ca1ab63.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (8, 'NONE', 'NONE', 'a5eb10a1-a650-491c-994a-9d1e4bae4243.webp', '이번 달 예산', 2, UTC_TIMESTAMP(6)),
+  (8, 'NONE', 'NONE', 'bec77a09-f24e-4c79-ad66-dce74edd99b4.webp', '쓴 날 달력', 3, UTC_TIMESTAMP(6)),
+  (8, 'NONE', 'NONE', '00884923-8b93-4078-a312-632a2a25d9b0.webp', '고정 지출과 달마다 정리', 4, UTC_TIMESTAMP(6)),
+  (9, 'NONE', 'NONE', 'b0c3cbbe-110b-406a-8b54-6182e9938031.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (9, 'NONE', 'NONE', 'e3d9cd05-29f9-4b2d-9f78-e26a3d6b3ec6.webp', '요일마다 할 일', 2, UTC_TIMESTAMP(6)),
+  (9, 'NONE', 'NONE', 'af58abcf-45c4-4a79-8ae0-3325b968d04d.webp', '모든 할 일', 3, UTC_TIMESTAMP(6)),
+  (9, 'NONE', 'NONE', 'bff50682-8d3e-4bb2-9b2c-e561bf79e74e.webp', '끝낸 일', 4, UTC_TIMESTAMP(6)),
+  (10, 'NONE', 'NONE', '3d98e4ec-ea35-43b9-8491-b44f6aa7e483.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (10, 'NONE', 'NONE', '2120b5a5-a0d0-44d8-b1fa-1e2c08e6323a.webp', '이번 주 습관표', 2, UTC_TIMESTAMP(6)),
+  (10, 'NONE', 'NONE', '357b9c19-abae-401d-b9f3-2d4eaf8aab32.webp', '언제, 얼마나 작게', 3, UTC_TIMESTAMP(6)),
+  (10, 'NONE', 'NONE', '974259b3-3854-4eab-87f1-f84abfdc006b.webp', '습관 고르기', 4, UTC_TIMESTAMP(6)),
+  (11, 'NONE', 'NONE', '542d7aff-667c-4e4c-9eab-d4818c2618c4.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (11, 'NONE', 'NONE', '4c0f7ea6-4150-4430-a552-107f03780626.webp', '회의록 페이지', 2, UTC_TIMESTAMP(6)),
+  (11, 'NONE', 'NONE', 'c994b65c-28bd-4a0d-8a60-956e608ba4e6.webp', '회의록과 업무 일지', 3, UTC_TIMESTAMP(6)),
+  (11, 'NONE', 'NONE', 'f40d1309-006f-436c-aac8-a78c996cd354.webp', '모든 할 일', 4, UTC_TIMESTAMP(6)),
+  (12, 'NONE', 'NONE', 'eeef603f-f70f-44c9-bdee-5e6a80a0e0f7.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (12, 'NONE', 'NONE', '261b4327-8e3e-4878-ab75-88065ac0380b.webp', '질문 연습 보드', 2, UTC_TIMESTAMP(6)),
+  (12, 'NONE', 'NONE', '0512dae0-b5c1-47b2-86cd-310657b39d58.webp', '면접 페이지', 3, UTC_TIMESTAMP(6)),
+  (12, 'NONE', 'NONE', '54b5500b-b3ab-4e8c-93c3-9f08514bd6dd.webp', '전날 점검표와 복기', 4, UTC_TIMESTAMP(6)),
+  (13, 'NONE', 'NONE', '65c815d0-c17c-45e5-a2cc-64b65b1fc6ae.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (13, 'NONE', 'NONE', '733a2dd3-3926-4464-916a-55e8f9c30f62.webp', '이해 보드', 2, UTC_TIMESTAMP(6)),
+  (13, 'NONE', 'NONE', 'f9ac5180-b1c1-4264-ac2b-aae262388468.webp', '오답 노트와 단원 표', 3, UTC_TIMESTAMP(6)),
+  (13, 'NONE', 'NONE', '4f8c58de-3e2c-4530-8f59-fd56d22b70e9.webp', '시험 페이지', 4, UTC_TIMESTAMP(6)),
+  (14, 'NONE', 'NONE', '31e2f9a3-4f8d-4ca9-8d7a-0bf1f9778bfe.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (14, 'NONE', 'NONE', 'c5d618c4-e2b2-4c52-bd01-ea39f78e9cc3.webp', '이번 달 달력', 2, UTC_TIMESTAMP(6)),
+  (14, 'NONE', 'NONE', 'a549692a-3347-4dc3-bd0d-a9df4596e371.webp', '앞으로 한 달', 3, UTC_TIMESTAMP(6)),
+  (14, 'NONE', 'NONE', '255a1ba7-7af5-4d0a-931a-323899ff6aea.webp', '목표와 달 기록', 4, UTC_TIMESTAMP(6)),
+  (15, 'NONE', 'NONE', 'c30c4ad4-f61c-4da0-894c-7789015aaf56.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (15, 'NONE', 'NONE', '2e2d5d78-47df-43ad-a6d1-b037768e9d6a.webp', '졸업까지 남은 학점', 2, UTC_TIMESTAMP(6)),
+  (15, 'NONE', 'NONE', 'a79840ce-d19f-4d21-a4af-4c638a65a66b.webp', '시간표', 3, UTC_TIMESTAMP(6)),
+  (15, 'NONE', 'NONE', 'a01c633c-774a-4d06-b7c1-92ef2563a6e4.webp', '성적과 평점', 4, UTC_TIMESTAMP(6)),
+  (16, 'NONE', 'NONE', '5e40232b-45b0-4be0-b2f0-9d63488912ab.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (16, 'NONE', 'NONE', '2696c632-b366-4201-bc89-63ddfbc6d662.webp', '요즘 기록', 2, UTC_TIMESTAMP(6)),
+  (16, 'NONE', 'NONE', 'b297e93d-faae-4f09-9434-ad3c17478272.webp', '한 줄 일기', 3, UTC_TIMESTAMP(6)),
+  (16, 'NONE', 'NONE', 'ddd5bbfd-c690-4421-90c8-4ddfa81780fd.webp', '주마다 기록', 4, UTC_TIMESTAMP(6)),
+  (17, 'NONE', 'NONE', '2a26aed6-4d8e-4dda-8a0a-dedebce66092.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (17, 'NONE', 'NONE', 'b620e059-3851-4c2c-ad3e-d1ff01978f4d.webp', '방학 목표', 2, UTC_TIMESTAMP(6)),
+  (17, 'NONE', 'NONE', '39a3edd4-b506-4317-83cf-8202e87a25ba.webp', '방학 달력', 3, UTC_TIMESTAMP(6)),
+  (17, 'NONE', 'NONE', '4a16e8d2-43d2-4f44-8cf9-84a91200b429.webp', '하루 시간표와 방학 숙제', 4, UTC_TIMESTAMP(6)),
+  (18, 'NONE', 'NONE', 'c99062ce-dd79-47b2-936e-94a068a7cc78.webp', '첫 화면', 1, UTC_TIMESTAMP(6)),
+  (18, 'NONE', 'NONE', 'c1cf6ad5-b5e7-40b5-ba82-638cb968fcee.webp', '가운데 칸', 2, UTC_TIMESTAMP(6)),
+  (18, 'NONE', 'NONE', '1039c430-c269-4878-8a64-e39d938d2804.webp', '이번 달에 할 것', 3, UTC_TIMESTAMP(6)),
+  (18, 'NONE', 'NONE', '22aa3b2a-98ba-4ec8-8e23-8ae6c119e274.webp', '여덟 갈래', 4, UTC_TIMESTAMP(6));
