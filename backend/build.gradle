@@ -21,7 +21,7 @@ repositories {
 // QueryDSL 판은 BOM이 정한다: 보안 판은 고친 모듈만 나와서 모듈마다 판이 다르다
 dependencyManagement {
 	imports {
-		mavenBom 'io.github.openfeign.querydsl:querydsl-bom:7.8.2'
+		mavenBom 'io.github.openfeign.querydsl:querydsl-bom:7.9'
 
 		// AWS SDK 판은 BOM이 정한다 (S3 호환 창고, ADR-0010)
 		mavenBom 'software.amazon.awssdk:bom:2.61.7'
