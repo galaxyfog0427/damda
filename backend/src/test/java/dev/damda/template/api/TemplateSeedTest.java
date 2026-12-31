@@ -62,12 +62,12 @@ public class TemplateSeedTest {
                 .andExpect(jsonPath("$.page.totalElements").value(36))
                 .andExpect(jsonPath("$.content[*].id")
                         .value(contains(
-                                54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35)));
+                                54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33,
+                                32, 31)));
 
         mockMvc.perform(get("/api/v1/templates").param("format", "PPT").param("page", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[*].id")
-                        .value(contains(34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19)));
+                .andExpect(jsonPath("$.content[*].id").value(contains(30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19)));
     }
 
     @Test

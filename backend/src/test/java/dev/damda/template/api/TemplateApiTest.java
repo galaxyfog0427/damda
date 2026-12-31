@@ -113,13 +113,13 @@ public class TemplateApiTest {
     }
 
     @Test
-    @DisplayName("한 쪽은 20개")
+    @DisplayName("한 쪽은 24개")
     @Sql({"/sql/templates.sql", "/sql/templates-page.sql"})
-    void list_pageSize20() throws Exception {
+    void list_pageSize24() throws Exception {
         mockMvc.perform(get("/api/v1/templates"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.length()").value(20))
-                .andExpect(jsonPath("$.page.totalElements").value(21))
+                .andExpect(jsonPath("$.content.length()").value(24))
+                .andExpect(jsonPath("$.page.totalElements").value(25))
                 .andExpect(jsonPath("$.page.totalPages").value(2));
     }
 
