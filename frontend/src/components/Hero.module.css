@@ -53,6 +53,7 @@
 .collage {
   display: block;
   flex: 1 1 460px;
+  /* 더 넓어지면 그림이 커져 높이 300px인 .stack 밖으로 나가 아래가 잘린다. */
   max-width: 552px;
   min-width: 0;
   color: var(--ink);
