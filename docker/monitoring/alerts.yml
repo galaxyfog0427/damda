@@ -6,8 +6,13 @@ groups:
     rules:
       # 앱은 ERROR 로그를 "우리 잘못"에만 쓴다 (ADR-0004 결정 3). 그래서 한 줄이라도 늘면 알린다
       # increase는 앱이 다시 켜져 횟수가 0으로 돌아가도 늘어난 만큼만 센다
+      # 그래도 앞의 앱과 새 앱의 첫 값이 같으면(1과 1) 늘어난 것이 0이다. 그래서 켜진 지 5분이 안 된 앱은 횟수가 0보다 크면 알린다
       - alert: ErrorLogs
-        expr: increase(logback_events_total{job="damda-api", level="error"}[5m]) > 0
+        expr: |-
+          increase(logback_events_total{job="damda-api", level="error"}[5m]) > 0
+          or
+          (logback_events_total{job="damda-api", level="error"} > 0
+            and on (instance) time() - process_start_time_seconds{job="damda-api"} < 300)
         annotations:
           summary: 'api에 ERROR 로그가 생겼어요 (최근 5분에 약 {{ $value | printf "%.0f" }}줄)'
           action: |-

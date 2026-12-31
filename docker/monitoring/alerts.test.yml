@@ -33,6 +33,19 @@ tests:
     promql_expr_test:
       - { eval_time: 13m, expr: 'count(ALERTS{alertname="ErrorLogs", alertstate="firing"})', exp_samples: [{ labels: '{}', value: 1 }] }
 
+  # 앞의 앱에서 1, 새 앱에서도 처음 읽은 값이 1. 새 앱은 10분 30초(630초)에 켜졌다
+  - name: 켜지자마자 난 ERROR는 앞의 횟수와 같아도 놓치지 않는다
+    interval: 15s
+    input_series:
+      - series: 'logback_events_total{job="damda-api", instance="api:8081", level="error"}'
+        values: '1x40 _x4 1x60'
+      - series: 'process_start_time_seconds{job="damda-api", instance="api:8081"}'
+        values: '0x40 _x4 630x60'
+    promql_expr_test:
+      - { eval_time: 10m, expr: 'count(ALERTS{alertname="ErrorLogs"})', exp_samples: [] }
+      - { eval_time: 11m15s, expr: 'count(ALERTS{alertname="ErrorLogs", alertstate="firing"})', exp_samples: [{ labels: '{}', value: 1 }] }
+      - { eval_time: 16m, expr: 'count(ALERTS{alertname="ErrorLogs"})', exp_samples: [] }
+
   - name: 메트릭을 5분 넘게 읽지 못하면 울린다
     interval: 15s
     input_series:
