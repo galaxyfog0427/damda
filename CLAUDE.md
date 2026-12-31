@@ -1,6 +1,6 @@
 # damda: AI 작업 규칙
 
-무료 노션·PPT 템플릿 모음 사이트(https://damda.dev)의 저장소다. 백엔드(Spring)는 정현이 직접 쓰고, 프론트엔드(React)는 프론트 AI가 쓴다. 이 규칙의 이유는 `docs/adr/0012-ai-team-roles-and-permissions.md`에 있다.
+무료 노션·PPT·PDF 템플릿 모음 사이트(https://damda.dev)의 저장소다. 백엔드(Spring)는 정현이 직접 쓰고, 프론트엔드(React)는 프론트 AI가 쓴다. 이 규칙의 이유는 `docs/adr/0012-ai-team-roles-and-permissions.md`에 있다.
 
 ## 역할
 
