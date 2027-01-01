@@ -705,6 +705,7 @@ export interface operations {
             query?: {
                 category?: "PLANNER" | "STUDY" | "CAREER" | "WORK" | "LIFE" | "PRESENTATION" | null;
                 format?: "NOTION" | "PPT" | "PDF" | null;
+                tone?: "DEEP" | "MUTED" | "PASTEL" | null;
                 q?: string | null;
                 page?: number;
             };

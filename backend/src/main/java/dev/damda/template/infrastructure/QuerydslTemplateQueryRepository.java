@@ -10,6 +10,7 @@ import dev.damda.template.domain.Format;
 import dev.damda.template.domain.QTemplate;
 import dev.damda.template.domain.QTemplateStat;
 import dev.damda.template.domain.TemplateStatus;
+import dev.damda.template.domain.TemplateTone;
 import dev.damda.template.domain.file.QTemplateFile;
 import dev.damda.template.domain.query.TemplateDetailRow;
 import dev.damda.template.domain.query.TemplateDownloadRow;
@@ -38,7 +39,11 @@ public class QuerydslTemplateQueryRepository implements TemplateQueryRepository 
 
     @Override
     public Page<TemplateRow> findPublished(
-            @Nullable Category category, @Nullable Format format, @Nullable String q, Pageable pageable) {
+            @Nullable Category category,
+            @Nullable Format format,
+            @Nullable TemplateTone tone,
+            @Nullable String q,
+            Pageable pageable) {
         List<TemplateRow> content = queryFactory
                 .select(Projections.constructor(
                         TemplateRow.class,
@@ -57,13 +62,14 @@ public class QuerydslTemplateQueryRepository implements TemplateQueryRepository 
                 .on(c.id.eq(t.creatorId))
                 .leftJoin(s)
                 .on(s.templateId.eq(t.id))
-                .where(listConditions(category, format, q))
+                .where(listConditions(category, format, tone, q))
                 .orderBy(t.firstPublishedAt.desc(), t.id.desc())
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
 
-        JPAQuery<Long> countQuery = queryFactory.select(t.count()).from(t).where(listConditions(category, format, q));
+        JPAQuery<Long> countQuery =
+                queryFactory.select(t.count()).from(t).where(listConditions(category, format, tone, q));
 
         return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
     }
@@ -128,14 +134,22 @@ public class QuerydslTemplateQueryRepository implements TemplateQueryRepository 
         return format != null ? t.format.eq(format) : null;
     }
 
+    private @Nullable BooleanExpression toneEq(@Nullable TemplateTone tone) {
+        return tone != null ? t.tone.eq(tone) : null;
+    }
+
     private @Nullable BooleanExpression titleContains(@Nullable String q) {
         return q == null || q.isBlank() ? null : t.title.contains(q.strip());
     }
 
     private @Nullable BooleanExpression[] listConditions(
-            @Nullable Category category, @Nullable Format format, @Nullable String q) {
+            @Nullable Category category, @Nullable Format format, @Nullable TemplateTone tone, @Nullable String q) {
         return new BooleanExpression[] {
-            t.status.eq(TemplateStatus.PUBLISHED), categoryEq(category), formatEq(format), titleContains(q)
+            t.status.eq(TemplateStatus.PUBLISHED),
+            categoryEq(category),
+            formatEq(format),
+            toneEq(tone),
+            titleContains(q)
         };
     }
 }

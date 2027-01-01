@@ -249,6 +249,17 @@ paths:
           - PPT
           - PDF
       - in: query
+        name: tone
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - DEEP
+          - MUTED
+          - PASTEL
+      - in: query
         name: q
         required: false
         schema:

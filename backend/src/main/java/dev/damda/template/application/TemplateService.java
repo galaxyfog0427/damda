@@ -5,6 +5,7 @@ import dev.damda.template.domain.Category;
 import dev.damda.template.domain.Format;
 import dev.damda.template.domain.TemplateErrorCode;
 import dev.damda.template.domain.TemplateStatRepository;
+import dev.damda.template.domain.TemplateTone;
 import dev.damda.template.domain.file.DownloadLink;
 import dev.damda.template.domain.file.FileStore;
 import dev.damda.template.domain.file.TemplateFile;
@@ -40,8 +41,13 @@ public class TemplateService {
     private final TemplateImageRepository imageRepository;
     private final FileStore fileStore;
 
-    public Page<TemplateRow> list(@Nullable Category category, @Nullable Format format, @Nullable String q, int page) {
-        return repository.findPublished(category, format, q, PageRequest.of(page, PAGE_SIZE));
+    public Page<TemplateRow> list(
+            @Nullable Category category,
+            @Nullable Format format,
+            @Nullable TemplateTone tone,
+            @Nullable String q,
+            int page) {
+        return repository.findPublished(category, format, tone, q, PageRequest.of(page, PAGE_SIZE));
     }
 
     public TemplateDetail detail(Long id) {
