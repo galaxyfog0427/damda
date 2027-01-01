@@ -7,6 +7,7 @@ import Hero from '../components/Hero'
 import Pagination from '../components/Pagination'
 import ProblemView from '../components/ProblemView'
 import TemplateCard from '../components/TemplateCard'
+import ToneFilter from '../components/ToneFilter'
 import { CATEGORY_NAMES } from '../labels'
 import { FIND_ID, listPath, readListParams, type ListParams } from '../listParams'
 import { useNewTemplateIds } from '../newBadge'
@@ -19,9 +20,9 @@ export default function TemplateListPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const params = readListParams(searchParams)
-  const { category, format, q, page } = params
+  const { category, format, tone, q, page } = params
   const { data, error, isPending, refetch } = useQuery(
-    templateListQuery({ category, format, q, page: page - 1 }),
+    templateListQuery({ category, format, tone, q, page: page - 1 }),
   )
 
   const newIds = useNewTemplateIds()
@@ -45,6 +46,7 @@ export default function TemplateListPage() {
           </h2>
           <FormatSwitch selected={format} onSelect={(next) => choose({ format: next })} />
         </div>
+        {format === 'PDF' && <ToneFilter selected={tone} onSelect={(next) => choose({ tone: next })} />}
         {error ? (
           <ProblemView error={error} onRetry={() => void refetch()} />
         ) : isPending ? (
@@ -76,13 +78,20 @@ export default function TemplateListPage() {
           <p className={styles.empty}>
             이 쪽에는 템플릿이 없어요. <Link to={listPath({ ...params, page: 1 })}>1쪽으로 가기</Link>
           </p>
+        ) : tone ? (
+          <div className={styles.empty}>
+            <p>고른 색에서는 맞는 템플릿을 찾지 못했어요.</p>
+            <button type="button" className={styles.reset} onClick={() => choose({ tone: undefined })}>
+              모든 색 보기
+            </button>
+          </div>
         ) : category || format || q ? (
           <div className={styles.empty}>
             <p>이 조건에 맞는 템플릿은 아직 없어요. 형식이나 카테고리를 바꿔 보세요.</p>
             <button
               type="button"
               className={styles.reset}
-              onClick={() => choose({ category: undefined, format: undefined, q: undefined })}
+              onClick={() => choose({ category: undefined, format: undefined, tone: undefined, q: undefined })}
             >
               필터 풀기
             </button>

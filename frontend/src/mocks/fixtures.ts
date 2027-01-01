@@ -1,6 +1,6 @@
 import type { TemplateDetail, TemplateSummary } from '../api/templates'
 
-// 개발 화면용 가짜 템플릿 23개 (쪽 크기 20 → 2쪽).
+// 개발 화면용 가짜 템플릿 55개 (쪽 크기 24 → 3쪽). 24번부터는 색 필터 확인용 PDF다.
 type Category = TemplateSummary['category']
 
 const COLORS: Record<Category, string> = {
@@ -164,7 +164,7 @@ function firstPublishedAt(index: number): string {
   return new Date(Date.UTC(2026, 11, 1) - (index - 8) * 86_400_000).toISOString()
 }
 
-export const templates: TemplateDetail[] = TITLES.map(([title, category, format], index) => {
+const numbered: TemplateDetail[] = TITLES.map(([title, category, format], index) => {
   const id = index + 1
   return {
     id,
@@ -183,3 +183,45 @@ export const templates: TemplateDetail[] = TITLES.map(([title, category, format]
     tone: FILES[id]?.tone ?? null,
   }
 })
+
+// 색 필터 확인용 PDF. 앞의 번호(1~23)가 바뀌지 않게 뒤에 붙인다. 상세의 파일 목록은 없다.
+// PDF 전체는 파스텔 27개(17번 포함, 2쪽), 차분한 색 4개(11번 포함), 진한 색 3개다.
+// 진한 색에는 생활이 없다: 생활 + PDF + 진한 색의 빈 화면 확인용
+const TONE_SETS: [NonNullable<TemplateDetail['tone']>, string, FileColor[], number, Category[]][] = [
+  ['PASTEL', '파스텔', PASTEL, 26, ['LIFE', 'PLANNER', 'STUDY']],
+  ['MUTED', '차분한 색', MUTED, 3, ['LIFE', 'PLANNER', 'STUDY']],
+  ['DEEP', '진한 색', DEEP, 3, ['PLANNER', 'STUDY', 'WORK']],
+]
+
+const tonedPdfs = TONE_SETS.flatMap(([tone, toneName, colors, count, categories]) =>
+  Array.from({ length: count }, (_, index) => ({
+    tone,
+    title: `${toneName} PDF ${index + 1}`,
+    category: categories[index % categories.length],
+    paint: colors[index % colors.length][2],
+  })),
+)
+
+export const templates: TemplateDetail[] = [
+  ...numbered,
+  ...tonedPdfs.map(({ tone, title, category, paint }, index): TemplateDetail => {
+    const id = numbered.length + index + 1
+    return {
+      id,
+      title,
+      category,
+      format: 'PDF',
+      accessType: 'GENERAL',
+      deliveryType: 'FILE',
+      description: `${title} 템플릿이에요.`,
+      downloadCount: id,
+      thumbnailUrl: filePicture(paint, title),
+      creator: { name: 'damda', official: true },
+      // 23번(2025-12-01)보다 오래되게 해서 최신순을 지킨다.
+      firstPublishedAt: new Date(Date.UTC(2025, 10, 30) - index * 86_400_000).toISOString(),
+      files: [],
+      images: [],
+      tone,
+    }
+  }),
+]

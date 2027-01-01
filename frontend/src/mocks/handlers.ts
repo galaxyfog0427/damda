@@ -6,7 +6,7 @@ import { templates } from './fixtures'
 
 const http = createOpenApiHttp<paths>()
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 24
 const PROBLEM = { 'Content-Type': 'application/problem+json' }
 
 // 가짜 CSRF 쿠키. 가짜 응답에는 서버가 없어서 여기서 심는다.
@@ -30,11 +30,13 @@ export const handlers = [
     const number = Number(query.get('page') ?? 0)
     const category = query.get('category')
     const format = query.get('format')
+    const tone = query.get('tone')
     const q = query.get('q')?.toLowerCase()
     const found = templates.filter(
       (template) =>
         (category === null || template.category === category) &&
         (format === null || template.format === format) &&
+        (tone === null || template.tone === tone) &&
         (q === undefined || template.title.toLowerCase().includes(q)),
     )
     const content = found
