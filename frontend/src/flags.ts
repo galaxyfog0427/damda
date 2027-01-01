@@ -4,7 +4,7 @@
 export const SHOW_DROP: boolean = false
 
 /** 운영에서 받기를 여는 날 true로 바꾼다. */
-const OPEN_IN_PRODUCTION = false
+const OPEN_IN_PRODUCTION = true
 
 /** "무료로 받기" 버튼. 개발 화면에서는 늘 켠다. */
 export const RECEIVE_OPEN: boolean = import.meta.env.DEV || OPEN_IN_PRODUCTION
