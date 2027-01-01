@@ -205,6 +205,10 @@ public class TemplateApiTest {
         mockMvc.perform(get("/api/v1/templates").param("format", "PDF").param("tone", "PASTEL"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[*].id").value(contains(1012)));
+
+        mockMvc.perform(get("/api/v1/templates").param("format", "PPT").param("tone", "PASTEL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id").value(contains(1011)));
     }
 
     @Test
