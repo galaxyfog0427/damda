@@ -1,4 +1,5 @@
 import type { TemplateDetail, TemplateSummary } from './api/templates'
+import type { Tone } from './components/receive/files'
 
 export type Category = TemplateSummary['category']
 export type Format = TemplateSummary['format']
@@ -30,9 +31,17 @@ export const FORMAT_NAMES: Record<Format, string> = {
   PDF: 'PDF',
 }
 
+/** PDF 템플릿의 색 느낌 */
+export const TONE_NAMES: Record<Tone, string> = {
+  DEEP: '진한 색',
+  MUTED: '차분한 색',
+  PASTEL: '파스텔',
+}
+
 // 화면에 보이는 순서는 위 표의 순서다.
 export const CATEGORIES = Object.keys(CATEGORY_NAMES).filter(isCategory)
 export const FORMATS = Object.keys(FORMAT_NAMES).filter(isFormat)
+export const TONES = Object.keys(TONE_NAMES).filter(isTone)
 
 export function isCategory(value: unknown): value is Category {
   return typeof value === 'string' && Object.hasOwn(CATEGORY_NAMES, value)
@@ -40,6 +49,10 @@ export function isCategory(value: unknown): value is Category {
 
 export function isFormat(value: unknown): value is Format {
   return typeof value === 'string' && Object.hasOwn(FORMAT_NAMES, value)
+}
+
+export function isTone(value: unknown): value is Tone {
+  return typeof value === 'string' && Object.hasOwn(TONE_NAMES, value)
 }
 
 export type DeliveryType = TemplateDetail['deliveryType']
