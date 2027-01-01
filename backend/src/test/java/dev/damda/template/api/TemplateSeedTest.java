@@ -8,6 +8,8 @@ import dev.damda.TestcontainersConfiguration;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -121,6 +123,15 @@ public class TemplateSeedTest {
                 .andExpect(jsonPath("$.images.length()").value(40))
                 .andExpect(jsonPath("$.images[?(@.orientation == 'LANDSCAPE' && @.color == 'BLUE')].caption")
                         .value(contains("달마다 달력", "한 해 한눈에", "월요일부터 시작", "쓰는 법")));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DEEP, 7", "MUTED, 11", "PASTEL, 45"})
+    @DisplayName("톤 별로 실제 시드의 개수가 나온다")
+    void seed_countByTone(String tone, int expected) throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("tone", tone))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(expected));
     }
 
     private static Integer[] down(int from, int to) {

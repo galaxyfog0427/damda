@@ -191,6 +191,42 @@ public class TemplateApiTest {
 
     @Test
     @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("톤으로 걸러지고, 시각이 같으면 번호가 큰 것부터 나온다")
+    void list_filterTone() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("tone", "PASTEL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id").value(contains(1012, 1011)));
+    }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("톤을 포함한 조건이 AND로 걸러진다")
+    void list_filterFormatAndTone() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("format", "PDF").param("tone", "PASTEL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id").value(contains(1012)));
+    }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
+    @DisplayName("톤에 맞는 템플릿이 없으면 에러가 아니라 빈 목록이 나온다")
+    void list_filterTone_empty() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("tone", "DEEP"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.page.totalElements").value(0));
+    }
+
+    @Test
+    @DisplayName("없는 톤은 400")
+    void list_unknownTone_400() throws Exception {
+        mockMvc.perform(get("/api/v1/templates").param("tone", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    @Sql({"/sql/templates.sql", "/sql/download-files.sql"})
     @DisplayName("PDF 템플릿의 상세에는 베이지 파일이 나온다")
     void detail_pdf_beigeFile() throws Exception {
         mockMvc.perform(get("/api/v1/templates/1012"))
